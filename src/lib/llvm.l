@@ -391,7 +391,7 @@ End Safe *Safe)
                      (prinl
                         "  " Typ " " (eval X)
                         (unless (== I Len) ",") ) )
-                  (prinl "]") ) ) ) ) ) )
+                  (prinl "], align 16") ) ) ) ) ) )
 
 (de table Args
    (let
