@@ -49,9 +49,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           min/fails.sh \
-            '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
-            'error: expected type$' \
-            '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
+            1 '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
+            1 'error: expected type$' \
+            1 '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
             -- min/branch.sh both "dbFetch dbTouch" _Put _Prop _SetCol _PropCol _Def
 
       - name: Excluded calls ending one branch
@@ -62,19 +62,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           min/fails.sh \
-            '^\[main\.l:712\] "call void @llvm\.donothing\(\)" -- Bad type$' \
-            '^generator exit status 1, ' \
+            1 '^\[main\.l:712\] "call void @llvm\.donothing\(\)" -- Bad type$' \
+            1 '^generator exit status 1, ' \
             -- min/flags.sh flags
 
       - name: Option 1's exclusions without the callees used as values, invalid phi in 5 functions only
         if: ${{ !cancelled() }}
         run: |
           min/fails.sh \
-            '^generator exit status 0, ' \
-            '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
-            '^other operands that are an excluded call or void, by function: none$' \
-            'error: expected type$' \
-            '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
+            1 '^generator exit status 0, ' \
+            1 '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
+            1 '^other operands that are an excluded call or void, by function: none$' \
+            1 'error: expected type$' \
+            1 '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
             -- min/flags.sh branches
 
       - name: armv7 make so with P1 and P2 only, libc calls in the assembly
@@ -267,11 +267,27 @@ jobs:
         if: ${{ !cancelled() }}
         run: min/android.sh run androidx64
 
-      - name: Fork under the emulator's ARM translation, failures reported only
+      - name: Fork under the emulator's armv7 translation fails with EFAULT
         if: ${{ !cancelled() }}
         run: |
-          min/android.sh fork android || echo "armv7: exit status $?"
-          min/android.sh fork android64 || echo "arm64: exit status $?"
+          min/fails.sh \
+            1 '^FAIL _exit: fork -> Bad address$' \
+            1 '^FAIL write: fork -> Bad address$' \
+            1 '^FAIL stdio: fork -> Bad address$' \
+            2 "^Can't fork$" \
+            -- min/android.sh fork android
+
+      - name: Fork under the emulator's arm64 translation kills the child with SIGSEGV
+        if: ${{ !cancelled() }}
+        run: |
+          min/fails.sh \
+            1 '^FAIL _exit: child [0-9]+ killed by signal 11 \(Segmentation fault\)$' \
+            1 '^FAIL write: child [0-9]+ killed by signal 11 \(Segmentation fault\)$' \
+            1 '^FAIL stdio: child [0-9]+ killed by signal 11 \(Segmentation fault\)$' \
+            2 '^FAIL \(prog \(off \*Locked\) .* -> \(NIL NIL\)$' \
+            2 '^     \(and \(info "child\.log"\) .*\) -> NIL$' \
+            2 '^ok   \(prog \(unless \(fork\) \(sync\) \(bye\)\) .* -> T$' \
+            -- min/android.sh fork android64
 
       - name: Emulator log
         if: failure()
