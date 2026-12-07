@@ -151,6 +151,8 @@ jobs:
             (cd a64/run/$k && ./sotest)
           done
           min/calls.sh a64/run
+          clang -O2 -o a64/run/forktest min/forktest.c
+          (cd a64/run && ./forktest)
 
   android:
     name: Android emulator
@@ -243,11 +245,17 @@ jobs:
 
       - name: arm64 checks, libc calls and frame buffer on the emulator, translated
         if: ${{ !cancelled() }}
-        run: min/android.sh run android64 || echo "exit status $?"
+        run: min/android.sh run android64
 
-      - name: x86-64 checks, libc calls and frame buffer on the emulator, native
+      - name: x86-64 checks, libc calls, fork and frame buffer on the emulator, native
         if: ${{ !cancelled() }}
         run: min/android.sh run androidx64
+
+      - name: Fork under the emulator's ARM translation, failures reported only
+        if: ${{ !cancelled() }}
+        run: |
+          min/android.sh fork android || echo "armv7: exit status $?"
+          min/android.sh fork android64 || echo "arm64: exit status $?"
 
       - name: Emulator log
         if: failure()

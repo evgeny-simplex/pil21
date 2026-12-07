@@ -6,7 +6,7 @@ ndk=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64
 dir=/data/local/tmp/$v
 case $v in
    android) target=armv7a-linux-androideabi26 ptr32=1 cpu=armv7l fork=nofork ;;
-   android64) target=aarch64-linux-android26 ptr32= cpu=aarch64 fork= ;;
+   android64) target=aarch64-linux-android26 ptr32= cpu=aarch64 fork=nofork ;;
    androidx64) target=x86_64-linux-android26 ptr32= cpu=x86_64 fork= ;;
 esac
 
@@ -16,6 +16,26 @@ link() {
    "$ndk/bin/llvm-strip" "$2"
 }
 
+calls() {
+   for k in so min; do
+      adb logcat -c
+      if ! adb shell "cd $dir/$k && HOME=$dir/$k ./calls $1"; then
+         status=1
+         adb logcat -d -b crash | tail -n 40
+         adb logcat -d -b main -b system | grep -iE 'ndk_translation|native_bridge|fork|fcntl' | tail -n 30 || true
+      fi
+   done
+}
+
+forktest() {
+   adb logcat -c
+   if ! adb shell "cd $dir && ./forktest"; then
+      status=1
+      adb logcat -d -b crash | tail -n 40
+   fi
+}
+
+status=0
 case $1 in
    build)
       vars=(TARGET=$target PTR32=$ptr32 OS=Android CPU=$cpu "CC=clang --sysroot=$ndk/sysroot")
@@ -26,11 +46,12 @@ case $1 in
       link "$v/minlib/src/picolisp.so" "$v/minlib/lib/picolisp.so"
       min/stage.sh "$v" "$dir" "$ndk/bin/clang" --target=$target
       "$ndk/bin/clang" --target=x86_64-linux-android26 -O2 -o "$v/run/wall" min/wall.c
+      "$ndk/bin/clang" --target=$target -O2 -o "$v/run/forktest" min/forktest.c
       ;;
    run)
       adb shell rm -rf "$dir"
       adb push "$v/run" "$dir"
-      adb shell "chmod 755 $dir/wall $dir/*/sotest $dir/*/empty $dir/so/calls $dir/min/calls"
+      adb shell "chmod 755 $dir/wall $dir/forktest $dir/*/sotest $dir/*/empty $dir/so/calls $dir/min/calls"
       for k in minlib so min; do
          adb shell "cd $dir/$k && ./sotest"
       done
@@ -38,15 +59,14 @@ case $1 in
          adb shell "cd $dir && sh rounds.sh $3" | tee "$v/rounds.log"
          node min/summary.mjs < "$v/rounds.log"
       fi
-      status=0
-      for k in so min; do
-         adb logcat -c
-         if ! adb shell "cd $dir/$k && HOME=$dir/$k ./calls $fork"; then
-            status=1
-            adb logcat -d -b crash | tail -n 40
-            adb logcat -d -b main -b system | grep -iE 'ndk_translation|native_bridge|fork|fcntl' | tail -n 30 || true
-         fi
-      done
-      exit $status
+      calls "$fork"
+      if [ -z "$fork" ]; then
+         forktest
+      fi
+      ;;
+   fork)
+      forktest
+      calls ""
       ;;
 esac
+exit $status
