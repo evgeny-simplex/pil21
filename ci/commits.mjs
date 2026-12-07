@@ -29,7 +29,7 @@ const out = {
   arm32: arm < 0 ? [] : tested.slice(arm).map(row),
   android: arm < 0 ? [] : pick(arm, last).map(row),
   coverage: pick(at('test'), firstCore - 1, extEnd, last).map((c) => ({ ...row(c), core: tested.indexOf(c) <= extEnd ? tested[extEnd].sha : c.sha })),
-  macos: pick(firstCore - 1, extEnd, last).map(row),
+  macos: pick(0, firstCore - 1, extEnd, last).map(row),
   regen: firstCore < 0 ? null : { from: git('rev-parse', `${tested[firstCore].sha}^`), to: tested[extEnd].sha },
   stages: [],
 };
