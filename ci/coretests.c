@@ -22,12 +22,20 @@ static char *slurp(char *name, long *len) {
    return buf;
 }
 
+static void show(char *exp) {
+   char *r = evaluate(exp);
+
+   printf("%s\n", r);
+   free(r);
+}
+
 int main(int ac, char *av[]) {
    _Alignas(16) char stack[1024 * 1024];
    static char *init[] = {"coretests", "lib.l", "lib/misc.l", NULL};
+   static char pre[] = "(prog (off *CtOk) (setq *CtRes (catch '(NIL) ", post[] = " (on *CtOk))) (if *CtOk T *CtRes))";
    long len;
-   char *forms = slurp(ac > 1 ? av[1] : "core.forms", &len), *p, *r;
-   int n = 0;
+   char *forms = slurp(ac > 1 ? av[1] : "core.forms", &len), *p, *e, *r, buf[64];
+   int n = 0, i;
 
    setvbuf(stdout, NULL, _IONBF, 0);
    if (!forms) {
@@ -44,21 +52,31 @@ int main(int ac, char *av[]) {
       " (bind (fish pat? \"Pat\")"
       " (let \"R\" (catch '(NIL) (run \"Prg\"))"
       " (unless (match \"Pat\" \"R\")"
-      " (queue '*Failed (cons \"Prg\" \"R\")) ) ) ) )" ));
+      " (queue '*Failed (cons *CtN \"Prg\")) ) ) ) )" ));
    for (p = forms; p < forms + len; p += strlen(p) + 1) {
-      r = evaluate(p);
-      if (strcmp(r, "-ERR-") == 0)
-         printf("ERR  %d %.100s\n", n, p);
+      e = malloc(strlen(p) + 64);
+      sprintf(e, "(setq *CtN %d)", n);
+      free(evaluate(e));
+      sprintf(e, "%s%s%s", pre, p, post);
+      r = evaluate(e);
+      if (strcmp(r, "T") != 0)
+         printf("ERR %d %s\n", n, r);
       free(r);
+      free(e);
       ++n;
    }
-   printf("%d forms\n", n);
+   printf("FORMS %d\n", n);
    r = evaluate("(length *Failed)");
-   printf("%s tests failed\n", r);
+   n = atoi(r);
    free(r);
-   r = evaluate("(make (for X *Failed (link (sym (car X)))))");
-   printf("%s\n", r);
-   free(r);
+   for (i = 1; i <= n; ++i) {
+      sprintf(buf, "(caar (nth *Failed %d))", i);
+      r = evaluate(buf);
+      printf("FAIL %s ", r);
+      free(r);
+      sprintf(buf, "(cdar (nth *Failed %d))", i);
+      show(buf);
+   }
    stoplisp();
    return 0;
 }
