@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-v=$2
+v=${2:-switch}
 ndk=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64
 dir=/data/local/tmp/$v
 mode=
@@ -46,5 +46,13 @@ case $1 in
   probe)
     run probe || true
     run probe-static || true
+    ;;
+  switch)
+    mkdir -p switch
+    "$ndk/bin/clang" --target=$target -marm -O2 -o switch/switch armv7/switch.c
+    adb shell mkdir -p "$dir"
+    adb push switch/switch "$dir/"
+    adb shell chmod 755 "$dir/switch"
+    run switch
     ;;
 esac

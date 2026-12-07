@@ -56,7 +56,7 @@
  
  (de void stoplisp ()
     (let P (val $Heaps)
-@@ -1191,18 +1199,24 @@
+@@ -1191,21 +1199,29 @@
  (noinline serve)
  
  (de NIL serve ((i32 . Ac) (i8** . Av))
@@ -80,8 +80,14 @@
 +   (stderrMsg ($ "trace %s\n") ($ "loadAll done"))
     (set $Ret
        (case (setjmp QuitRst)
-          (0 (longjmp SoRst 1))
-@@ -1223,8 +1237,10 @@
+-         (0 (longjmp SoRst 1))
++         (0
++            (stderrMsg ($ "trace %s\n") ($ "longjmp SoRst 1"))
++            (longjmp SoRst 1) )
+          (1 (any (strdup ($ "-ERR-"))))
+          (2  # 2: evaluate
+             (let E
+@@ -1223,12 +1239,16 @@
     (longjmp SoRst 1) )
  
  (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
@@ -92,3 +98,10 @@
           (stack (ofs Stk Siz))
           (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
           (serve Ac Av) )
+-      (1 YES)
++      (1
++         (stderrMsg ($ "trace %s\n") ($ "picolisp resumed"))
++         YES )
+       (T NO) ) )
+ 
+ (de i8* evaluate ((i8* . Str))

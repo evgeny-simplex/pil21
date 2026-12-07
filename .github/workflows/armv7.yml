@@ -51,6 +51,11 @@ jobs:
           clang -O2 -o x86/sotest armv7/sotest.c -L x86/minlib/lib -l:picolisp.so -Wl,-rpath,"$PWD/x86/minlib/lib"
           time x86/sotest
 
+      - name: C stack switch under qemu-arm
+        run: |
+          clang --target=armv7a-linux-gnueabihf -marm -O2 -o switch armv7/switch.c
+          qemu-arm -L /usr/arm-linux-gnueabihf ./switch || echo "exit status $?"
+
       - name: armv7 checks under qemu-arm
         run: armv7/qemu.sh full
 
@@ -150,6 +155,9 @@ jobs:
           adb shell getprop ro.dalvik.vm.native.bridge
           adb shell getprop ro.enable.native.bridge.exec
           adb shell grep -m 1 "'model name'" /proc/cpuinfo
+
+      - name: C stack switch on the emulator
+        run: armv7/android.sh switch || echo "exit status $?"
 
       - name: armv7 checks on the emulator
         run: armv7/android.sh run full
