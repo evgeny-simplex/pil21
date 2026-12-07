@@ -1,4 +1,5 @@
 (off *Failed)
+(setq *CMD (cmd))
 
 (de test ("Pat" . "Prg")
    (out 2 (println '> "Prg") (flush))
