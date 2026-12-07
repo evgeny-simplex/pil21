@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-typedef _Alignas(8) uint32_t buf_t[32];
+typedef uint32_t buf_t[32];
 
 __attribute__((naked, noinline, returns_twice)) static int save(buf_t b) {
    __asm__ volatile (
@@ -24,7 +24,7 @@ __attribute__((naked, noinline, noreturn)) static void restore(buf_t b, int v) {
       "bx lr\n\t" );
 }
 
-static buf_t back, resume;
+static _Alignas(8) buf_t back, resume;
 static _Alignas(16) char stack[1024 * 1024];
 
 __attribute__((noinline, noreturn)) static void serve(void) {

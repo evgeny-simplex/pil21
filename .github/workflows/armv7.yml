@@ -78,7 +78,7 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libreadline-dev libffi-dev pkg-config libpulse0 libegl1
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config libpulse0 libegl1 qemu-user
           armv7/llvm.sh "$LLVM"
           cat "$ANDROID_NDK_LATEST_HOME/source.properties"
           "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --version
@@ -160,6 +160,9 @@ jobs:
 
       - name: armv7 build with a startup trace
         run: armv7/android.sh build trace || echo "exit status $?"
+
+      - name: armv7 Android binaries under qemu-arm with the emulator's ARM bionic
+        run: armv7/bionic.sh
 
       - name: armv7 checks on the emulator
         run: armv7/android.sh run full
