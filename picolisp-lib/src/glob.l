@@ -23,8 +23,8 @@
 (var $Stdout i8* null)                 # Stdout frame
 (var $LinePtr i8* null)                # Console line pointer
 (var $LineBuf i8* null)                # Console line buffer
-(var $Ret 0)                           # Secondary return value
-(var $Ret2 0)                          # Tertiary return value
+(var $Ret 0)                           # Secondary return values
+(var $Ret2 0)
 (var $InFDs i32 0)                     # Number of input files
 (var $InFiles i8** null)               # Input files
 (var $OutFiles i8** null)              # Output files
