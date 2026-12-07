@@ -316,7 +316,7 @@ int readyOut(struct pollfd *p) {
 }
 
 // Locking
-int32_t rdLock(int32_t fd, off_t n, off_t len, int wait) {
+int32_t rdLock(int32_t fd, int64_t n, int64_t len, int wait) {
    struct flock fl;
 
    fl.l_type = F_RDLCK;
@@ -326,7 +326,7 @@ int32_t rdLock(int32_t fd, off_t n, off_t len, int wait) {
    return (int32_t)fcntl(fd, wait? F_SETLKW : F_SETLK, &fl);
 }
 
-int32_t wrLock(int32_t fd, off_t n, off_t len, int wait) {
+int32_t wrLock(int32_t fd, int64_t n, int64_t len, int wait) {
    struct flock fl;
 
    fl.l_type = F_WRLCK;
@@ -336,7 +336,7 @@ int32_t wrLock(int32_t fd, off_t n, off_t len, int wait) {
    return (int32_t)fcntl(fd, wait? F_SETLKW : F_SETLK, &fl);
 }
 
-int32_t unLock(int32_t fd, off_t n, off_t len) {
+int32_t unLock(int32_t fd, int64_t n, int64_t len) {
    struct flock fl;
 
    fl.l_type = F_UNLCK;
@@ -346,7 +346,7 @@ int32_t unLock(int32_t fd, off_t n, off_t len) {
    return (int32_t)fcntl(fd, F_SETLK, &fl);
 }
 
-int32_t getLock(int32_t fd, off_t n, off_t len) {
+int32_t getLock(int32_t fd, int64_t n, int64_t len) {
    struct flock fl;
 
    fl.l_type = F_WRLCK;
@@ -364,4 +364,28 @@ int32_t getLock(int32_t fd, off_t n, off_t len) {
 
 void *dlOpen(char *lib) {
    return dlopen(lib, RTLD_LAZY | RTLD_GLOBAL);
+}
+
+char *gGetcwd(char *buf, int64_t n) {
+   return getcwd(buf, n);
+}
+
+int64_t gPread(int32_t fd, void *buf, int64_t n, int64_t ofs) {
+   return pread(fd, buf, n, ofs);
+}
+
+int64_t gPwrite(int32_t fd, void *buf, int64_t n, int64_t ofs) {
+   return pwrite(fd, buf, n, ofs);
+}
+
+int32_t gFread(void *p, int64_t siz, int64_t cnt, FILE *fp) {
+   return (int32_t)fread(p, siz, cnt, fp);
+}
+
+int32_t gFwrite(void *p, int64_t siz, int64_t cnt, FILE *fp) {
+   return (int32_t)fwrite(p, siz, cnt, fp);
+}
+
+int64_t gStrlen(char *s) {
+   return strlen(s);
 }
