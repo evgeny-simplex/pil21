@@ -752,6 +752,12 @@ void *gRealloc(void *p, int64_t n) {
    return realloc(p, n);
 }
 
+void *alignedAlloc(int64_t n) {
+   void *p;
+
+   return posix_memalign(&p, 16, n)? NULL : p;
+}
+
 char *gGetcwd(char *buf, int64_t n) {
    return getcwd(buf, n);
 }

@@ -91,7 +91,7 @@ strrchr setjmp longjmp exit)
 (var TgOS i8 NIL)  # Target OS
 (var TgCPU i8 NIL)  # Target CPU
 
-(local) (getStdin putStdout putStderr stderrMsg gPrintf gRealloc)
+(local) (getStdin putStdout putStderr stderrMsg gPrintf gRealloc alignedAlloc)
 
 (de T i32 getStdin ())
 (de T i32 putStdout (i32))
@@ -99,6 +99,7 @@ strrchr setjmp longjmp exit)
 (de T i8* stderrMsg (i8* i8*))
 (de T void gPrintf (i8* i32 i8* i8*))
 (de T i8* gRealloc (i8* i64))
+(de T i8* alignedAlloc (i64))
 
 # Catch and Throw
 (local) (JmpBufSize QuitRst SoRst)
