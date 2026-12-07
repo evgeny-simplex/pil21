@@ -22,6 +22,7 @@ defaults:
 
 env:
   HEAD: ${{ inputs.head || 'c9da3383abb67328dcf824819be51a3927d56086' }}
+  MINLIB_SHA256: 2ecd6f10ef2a9c3d4a16f2c196409f52ee300ba9d793e47d1a372187e75dc9c6
 
 jobs:
   qemu:

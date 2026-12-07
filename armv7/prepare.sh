@@ -9,7 +9,7 @@ git diff c271fb901fafa0f3968dd14c9c39da585ed8e63d^ c271fb901fafa0f3968dd14c9c39d
 diff -u pil21/src/lib/llvm.l pil21-noalign/src/lib/llvm.l || true
 
 curl -fsSL --retry 3 -o minlib.tgz https://software-lab.de/minlib.tgz
-echo "b44d7da3993841bd591f73425cf591a899fcaba4958b0b52f9bf0528c0eec986  minlib.tgz" | sha256sum -c
+echo "$MINLIB_SHA256  minlib.tgz" | sha256sum -c
 
 for v in "$@"; do
   mkdir "$v"
