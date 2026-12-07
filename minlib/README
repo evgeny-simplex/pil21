@@ -1,0 +1,114 @@
+# 16jul26 Software Lab. Alexander Burger
+
+The Minlib library is a stripped-down version of PicoLisp. It implements
+only the core language, where all POSIX dependent parts are removed, and
+just a plain stdio interface remains.
+
+It should be usable on many systems. The following example shows how to
+build it on Debian Linux.
+
+   $ sudo apt install binutils make clang llvm
+   $ curl -O https://software-lab.de/minlib.tgz  &&  tar xfz minlib.tgz
+   $ cd minlib/
+   $ (cd src; make)
+
+Contrary to full PicoLisp, Minlib contains functions for frame buffer
+access in src/lib.fb.c and src/fb.l (available for normal Picolisp
+separately in https://software-lab.de/fb.tgz).
+
+A stand-alone frame buffer GUI is in lib/gui.l.
+
+The above build procedure encapsulates all these files in the
+lib/picolisp.so library, so that no additional files are needed at
+runtime.
+
+
+A program supporting a C ABI can communicate with Minlib by calling the
+following functions:
+
+   // Init the library
+   int picolisp(char*, int, int, char**);
+
+   // Evaluate a Lisp expression
+   char *evaluate(char*);
+
+   // Terminate PicoLisp
+   void stoplisp(void);
+
+   // Init the Scalable Screen Font library
+   void ssfn(uint32_t *, int, int);
+
+
+To test the frame buffer GUI, the TGZ contains also a C program
+sdl2gui.c, which uses SDL2 to create a frame buffer in a window and
+sends keyboard and mouse events to the Minlib library.
+
+To build it, do
+
+   $ sudo apt install libsdl2-dev
+   $ ./mkGui
+
+The resulting sdl2gui executable shows an empty window with a background
+gradation. It accepts arbitrary expressions on the command line, which
+are executed after the window is displayed.
+
+To show a minimal form with a single "OK" button
+
+   $ ./sdl2gui "(co 'gui (fonts \"FreeSansB\") (form 2 3 6 5 (1 1 (okButton))))"
+
+2 and 3 is the position of the form, and 6 and 5 is its size. Inside the
+form, the button is shown at position 1 and 1.
+
+For testing, two simple demo forms, test1.l and test2.l, are also
+included in the library.
+
+   $ ./sdl2gui "(co 'gui (load \"test1.l\"))"
+   $ ./sdl2gui "(co 'gui (load \"test2.l\"))"
+
+
+When Minlib is initialized in debug mode (via the "+" argument at the
+end of the init[] array), hitting INS in the GUI window drops into a
+REPL in the terminal. It allows to inspect or modify the current
+environment. To exit the REPL and continue the GUI, enter () or NIL.
+
+
+A program that wants to use the GUI must first start a coroutine with
+the tag 'gui', and then open a form. That form may in turn open other
+forms, but only one form is on top at a given moment and will receive
+events.
+
+In addition to the position and size arguments, 'form' takes a list
+defining its contents and behavior. This fifth argument is evaluated, so
+it may be constructed on the fly with any Lisp list function(s). In the
+examples above, it starts with a number (the position) and is therefore
+auto-quoting in PicoLisp. This is convenient, because it is the typical
+use case.
+
+The list is interpreted the following way: For each element, if it is
+
+- a single number, it specifies the vertical alignment for the next
+  element (top for negative numbers and bottom for positive numbers)
+- two subsequent numbers, then they specify the next position
+- a symbol (typically a string), resulting in a plain text component
+- a list starting with a list of numbers, then it specifies a grid with
+  as many columns as there are numbers in the list, left aligned for
+  negative numbers and right aligned for positive numbers
+- otherwise it can be any executable expression, typically causing the
+  creation of a GUI component as a side-effect.
+
+A grid follows the same rules, with the exception that no direct
+positions (only vertical alignments) and no sub-grids are allowed.
+
+Outside of a grid, the components are arranged vertically.
+
+Calling (font <size> [<name>]) changes the font for the following
+component(s), and (font) resets it to the default.
+
+Calling (color <color>) changes the foreground color for the following
+component(s), and (color) resets it to the default.
+
+
+In this initial version, only Text fields, Number fields, Buttons, and
+Checkboxes are implemented. Next should be Radio buttons, Charts
+(two-dimensional data (i.e. list of lists in a grid)), and perhaps
+simple images. Text areas are a nightmare.
