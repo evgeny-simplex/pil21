@@ -101,7 +101,7 @@
 (test "-> 3 # 3"
    (in
       (list "sh" "-c"
-         (pack "echo '(+ 1 2)' | " *CMD " -'(setq *Remark (quote ((X) (prin \" # \" X))))'") )
+         (pack "echo '(+ 1 2)' | " *CMD " -'setq *Remark (quote ((X) (prin \" # \" X)))'") )
       (from "-> ")
       (pack "-> " (line T)) ) )
 
