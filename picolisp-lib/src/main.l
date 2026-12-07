@@ -233,8 +233,7 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
                         (cons (cnt (% (/ N 60) 60))
                            (cons (cnt (% N 60)) $Nil) ) ) ) ) ) ) ) ) )
 
-(load "../../core/gc.l" "gc.l" "../../core/big.l" "big.l"
-   "../../core/sym.l" "sym.l" )
+(load "../../core/gc.l" "../../core/big.l" "big.l" "../../core/sym.l" "sym.l")
 
 (load "../../core/main2.l")
 
