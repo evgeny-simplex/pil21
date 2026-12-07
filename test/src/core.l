@@ -113,12 +113,14 @@
 
 
 ### lisp ###
-(test (3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26)
-   (make
-      (for N 24
-         (link
-            (native "@"
-               (lisp (intern (pack "tstCb" N)) '((A B) (+ A B)))
-               'N N 2 ) ) ) ) )
+(let P (native "@" "malloc" 'P 3)
+   (for N 24
+      (byte P 3)
+      (byte (inc P) 1)
+      (byte (+ P 2) 2)
+      (native "@" "qsort" NIL P 3 1
+         (lisp (intern (pack "tstCb" N)) '((A B) (- (byte A) (byte B)))) )
+      (test (1 2 3) (list (byte P) (byte (inc P)) (byte (+ P 2)))) )
+   (native "@" "free" NIL P) )
 (for N 24
    (lisp (intern (pack "tstCb" N))) )
