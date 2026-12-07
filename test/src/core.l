@@ -27,8 +27,8 @@
 (test "Protected" (catch '("Protected") (setq NIL 1)))
 (test "Div/0" (catch '("Div/0") (/ 1 0)))
 (test "Not making" (catch '("Not making") (link 1)))
-(test "EOF Overrun" (catch '("EOF Overrun") (str "(1 2")))
-(test "Bad input" (catch '("Bad input") (str ")")))
+(test "EOF Overrun" (catch '("EOF Overrun") (any "\"abc")))
+(test "Bad input" (catch '("Bad input") (any "{P1}")))
 (test "Bad FD" (catch '("Bad FD") (poll 999)))
 
 
@@ -58,11 +58,11 @@
 
 
 ### stack ###
-(test T (num? (stack)))
+(test T (and (num? (fin (stack))) T))
 (let L (co 'tstStack (yield (stack)))
    (test 'tstStack (caar L))
-   (test T (num? (cdar L)))
-   (test T (num? (cdr L))) )
+   (test T (and (num? (cdar L)) T))
+   (test (fin (stack)) (fin L)) )
 (co 'tstStack)
 
 
@@ -72,12 +72,12 @@
 
 
 ### chop sym (external) ###
-(test '("1") (chop {1}))
-(test "{A1}" (sym {A1}))
+(test '("1") (chop '{1}))
+(test "{A1}" (sym '{A1}))
 
 
 ### fd eol ###
-(test T (gt0 (in "@lib.l" (fd))))
+(test T (and (gt0 (in "@lib.l" (fd))) T))
 (test T (in "/dev/null" (eol)))
 
 
@@ -95,6 +95,15 @@
 (de tstRedef () 1)
 (de tstRedef () 2)
 (test 2 (tstRedef))
+
+
+### *Remark ###
+(test "-> 3 # 3"
+   (in
+      (list "sh" "-c"
+         (pack "echo '(+ 1 2)' | " *CMD " -'(setq *Remark (quote ((X) (prin \" # \" X))))'") )
+      (from "-> ")
+      (pack "-> " (line T)) ) )
 
 
 ### $ (trace) ###

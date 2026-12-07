@@ -20,6 +20,13 @@
    ]
   }
  ],
+ "coreUsingDifferentDefinitions": {
+  "symTab": 93,
+  "forms": 159,
+  "struct": 16,
+  "table": 75,
+  "value": 1
+ },
  "firsts": {
   "glob.l": "product"
  },

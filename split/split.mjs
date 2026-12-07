@@ -430,6 +430,33 @@ for (const p of prods) {
   write(p.out + '/Makefile', text);
 }
 
+function meanings(p) {
+  const m = new Map();
+  for (const f of p.order) {
+    if (f.kind === 'equ') {
+      const it = f.node.items.slice(1);
+      for (let k = 0; k + 1 < it.length; k += 2) if (!m.has(toText(it[k]))) m.set(toText(it[k]), { kind: 'equ', v: toText(it[k + 1]) });
+    } else if (f.kind === 'symTab' || f.kind === 'table') {
+      const it = f.node.items.slice(f.kind === 'table' ? 2 : 1);
+      let prefix = '';
+      it.forEach((e, k) => {
+        if (e.t === 'list' && e.items[0] && e.items[0].t === 'atom' && !m.has(e.items[0].v)) m.set(e.items[0].v, { kind: f.kind, v: k + ' ' + toText(e) + (f.kind === 'symTab' ? prefix : '') });
+        prefix += ' ' + toText(e);
+      });
+    } else {
+      for (const d of f.defs) if (!m.has(d) || m.get(d).kind === 'fwd') m.set(d, { kind: f.kind, v: FUNC.has(f.kind) ? f.sig : f.norm });
+    }
+  }
+  return m;
+}
+const PMean = meanings(P), MMean = meanings(M);
+const differs = {};
+for (const k of core) {
+  const kinds = new Set(P.index.get(k).refs.filter((a) => PMean.has(a) && MMean.has(a) && PMean.get(a).v !== MMean.get(a).v).map((a) => PMean.get(a).kind));
+  for (const kd of kinds) differs[kd] = (differs[kd] || 0) + 1;
+  if (kinds.size) differs.forms = (differs.forms || 0) + 1;
+}
+
 const count = (pred) => [...P.index.keys()].filter(pred).length;
 const report = {
   pil: { forms: P.index.size, own: P.index.size - core.size },
@@ -439,6 +466,7 @@ const report = {
   pilOnly: count((k) => !M.index.has(k)),
   minOnly: [...M.index.keys()].filter((k) => !P.index.has(k)).length,
   excluded,
+  coreUsingDifferentDefinitions: differs,
   firsts: Object.fromEntries([...firsts].filter(([, v]) => v === 'product')),
   cross: cross.map(fwdText),
   problems,
