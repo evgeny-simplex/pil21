@@ -1,5 +1,7 @@
 // 06sep25 Software Lab. Alexander Burger
 
+#include "../../core/pico.h"
+
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
