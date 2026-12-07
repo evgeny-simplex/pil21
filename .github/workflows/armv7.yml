@@ -23,6 +23,7 @@ defaults:
 env:
   HEAD: ${{ inputs.head || 'c9da3383abb67328dcf824819be51a3927d56086' }}
   MINLIB_SHA256: 2ecd6f10ef2a9c3d4a16f2c196409f52ee300ba9d793e47d1a372187e75dc9c6
+  LLVM: 23
 
 jobs:
   qemu:
@@ -30,16 +31,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Clone
+        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
+
       - name: Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
-          clang --version
-          opt --version
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
           qemu-arm --version
-
-      - name: Clone
-        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
+          armv7/llvm.sh "$LLVM"
 
       - name: Host pil21, Minlib with the patches
         run: armv7/prepare.sh "$HEAD" x86 full noalign inline
@@ -65,12 +65,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Clone
+        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
+
       - name: Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm libreadline-dev libffi-dev pkg-config libpulse0 libegl1
-          clang --version
-          opt --version
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config libpulse0 libegl1
+          armv7/llvm.sh "$LLVM"
           cat "$ANDROID_NDK_LATEST_HOME/source.properties"
           "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --version
 
@@ -108,9 +110,6 @@ jobs:
           emulator -accel-check
           nohup emulator -avd armv7 -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect \
             -camera-back none -camera-front none -memory 2048 -cores 4 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
-
-      - name: Clone
-        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
 
       - name: Host pil21, Minlib with the patches
         run: armv7/prepare.sh "$HEAD" full noalign inline

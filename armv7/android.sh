@@ -9,7 +9,10 @@ dir=/data/local/tmp/$v
 case $1 in
   build)
     make -C "$v/minlib/src" picolisp.so.bc PIL="$PWD/$v/pil21" TARGET=$target PTR32=1 OS=Android CPU=armv7l CC="clang --sysroot=$ndk/sysroot"
-    make -C "$v/minlib/src" PIL="$PWD/$v/pil21" TARGET=$target PTR32=1 OS=Android CPU=armv7l CC="$ndk/bin/clang" STRIP="$ndk/bin/llvm-strip"
+    llc -mtriple=$target "$v/minlib/src/picolisp.so.bc" -relocation-model=pic -o "$v/minlib/src/picolisp.so.s"
+    llc -mtriple=$target "$v/minlib/src/picolisp.so.bc" -relocation-model=pic -filetype=obj -o "$v/minlib/src/picolisp.so.o"
+    "$ndk/bin/clang" --target=$target "$v/minlib/src/picolisp.so.o" -o "$v/minlib/lib/picolisp.so" -shared
+    "$ndk/bin/llvm-strip" "$v/minlib/lib/picolisp.so"
     armv7/report.sh "$v"
     "$ndk/bin/clang" --target=$target -O2 -o "$v/sotest" armv7/sotest.c -L "$v/minlib/lib" -l:picolisp.so
     ;;

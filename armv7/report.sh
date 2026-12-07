@@ -4,7 +4,7 @@ set -euo pipefail
 v=$1
 src=$v/minlib/src
 
-/usr/lib/llvm-18/bin/llvm-nm -D "$v/minlib/lib/picolisp.so" | grep ' \$Cell$' | while read -r adr typ sym; do
+llvm-nm -D "$v/minlib/lib/picolisp.so" | grep ' \$Cell$' | while read -r adr typ sym; do
   echo "$v: $sym at 0x$adr, $((16#$adr % 16)) mod 16"
 done
 grep -A 5 '^@\$Cell = ' "$src/base.so.ll"
