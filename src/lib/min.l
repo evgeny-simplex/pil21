@@ -11,7 +11,7 @@
 (patch
    (_getStdin (T . @X) (T -1)) )
 
-(extra "fb.l" "lib/fonts.l"
+(include "fb.l" "lib/fonts.l"
    (NIL "org" _Org)
    (NIL "fonts" _Fonts)
    (NIL "font" _Font)

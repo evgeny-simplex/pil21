@@ -20,7 +20,7 @@ array table symTab inline tailcall define struct $Nil $T $Link drop)
 
 (import any inc dec ++ shift)
 
-(local) (*Shared *Exclude *Patch *NoInline *Extra *JumpTab *Map *Map2 putMap *Strings
+(local) (*Shared *Exclude *Patch *NoInline *Include *JumpTab *Map *Map2 putMap *Strings
 *Ssa *Lbl *Log *Curr *Exit *Bind *Phi *Call *Ret log asm ssa phi +phi br
 label +lbl type func ptr pointee store A B C I L M N P Q V X Y Exe Prg
 Typ Sym Ret Args Ext Table Body Var Val Lst Lbl Flg Skip True False Beg
@@ -35,8 +35,8 @@ End Safe *Safe)
 (de llvm~noinline Lst
    (setq *NoInline Lst) )
 
-(de llvm~extra Lst
-   (setq *Extra Lst) )
+(de llvm~include Lst
+   (setq *Include Lst) )
 
 (off *Map *Map2)
 
@@ -109,7 +109,7 @@ End Safe *Safe)
    (~(chop "ffi *") @Sym "(" @Z) )
 
 (de end (Map . pico~@)
-   (for F *Extra
+   (for F *Include
       (and (str? F) (load F)) )
    (prinl)
    (for L *Strings
@@ -461,7 +461,7 @@ End Safe *Safe)
 
 (de symTab Args
    (let (Table 'SymTab  I 0)
-      (when (filter pair *Extra)
+      (when (filter pair *Include)
          (setq Args (conc (head -1 Args) @ (tail 1 Args))) )
       (put Table 'length
          (sum
