@@ -1,0 +1,87 @@
+From d24a420b5068bdeba784cb0479909151a64fe197 Mon Sep 17 00:00:00 2001
+From: evgeny-simplex <259188159+evgeny-simplex@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 21:15:27 +0000
+Subject: [PATCH 2/6] minlib: PTR32 emits the i64 tables as 32-bit word pairs
+
+---
+ src/Makefile    |  4 +++-
+ src/lib/ptr32.l | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 47 insertions(+), 1 deletion(-)
+ create mode 100644 minlib/src/lib/ptr32.l
+
+diff --git a/src/Makefile b/src/Makefile
+index be5f029..a202bf5 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -14,6 +14,7 @@ OS = $(shell uname)
+ CPU = $(shell uname -m)
+ 
+ TARGET =
++PTR32 =
+ ifneq ($(TARGET),)
+ 	TFLAGS = --target=$(TARGET)
+ 	ASM += -mtriple=$(TARGET)
+@@ -40,8 +41,9 @@ picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc
+ base.so.bc: base.so.ll
+ 	$(ASM) -o base.so.bc base.so.ll
+ 
+-base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(FILES)
++base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l lib/ptr32.l $(FILES)
+ 	$(PIL)/pil $(PIL)/src/lib/llvm.l -quiche lib/so.l main.l lib/files.l -bye > base.so.ll
++	$(if $(PTR32),$(PIL)/pil lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
+ 
+ lib.so.bc: pico.h lib.so.c
+ 	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
+diff --git a/src/lib/ptr32.l b/src/lib/ptr32.l
+new file mode 100644
+index 0000000..673f1a5
+--- /dev/null
++++ b/src/lib/ptr32.l
+@@ -0,0 +1,44 @@
++(de word32 (N)
++   (if (> N 2147483647)
++      (- N 4294967296)
++      N ) )
++
++(de words (N)
++   (when (lt0 N)
++      (inc 'N 18446744073709551616) )
++   (pack
++      "  i32 " (word32 (& N 4294967295))
++      ", i32 " (word32 (>> 32 N)) ) )
++
++(in NIL
++   (let Tab NIL
++      (until (eof)
++         (let L (line T)
++            (cond
++               ((not Tab)
++                  (if
++                     (and
++                        (pre? "@" L)
++                        (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") (chop L)) )
++                     (prog
++                        (on Tab)
++                        (prinl (pack @A) "[" (* 2 (format (pack @N))) " x i32] [") )
++                     (prinl L) ) )
++               ((pre? "]" L)
++                  (off Tab)
++                  (prinl L) )
++               ((pre? "  i64 " L)
++                  (let
++                     (S (chop L)
++                        C (and (= "," (last S)) ",")
++                        R (nth S 7) )
++                     (and C (setq R (head -1 R)))
++                     (prinl
++                        (if (pre? "ptrtoint (" (pack R))
++                           (pack
++                              "  i32 ptrtoint ("
++                              (head (- (length R) 18) (nth R 11))
++                              " to i32), i32 0" )
++                           (words (format (pack R))) )
++                        C ) ) )
++               (T (prinl L)) ) ) ) ) )
+-- 
+2.43.0
+

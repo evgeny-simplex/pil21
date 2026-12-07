@@ -1,0 +1,80 @@
+From 77e4b1c54df008c617dc894e259a9f5ac94b43b2 Mon Sep 17 00:00:00 2001
+From: evgeny-simplex <259188159+evgeny-simplex@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 21:15:41 +0000
+Subject: [PATCH 4/6] minlib: align heap blocks to 16 bytes on 32-bit targets
+
+---
+ src/dec.l    | 3 ++-
+ src/lib.so.c | 6 ++++++
+ src/main.l   | 9 +++++++--
+ 3 files changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/src/dec.l b/src/dec.l
+index 732851e..5102af1 100644
+--- a/src/dec.l
++++ b/src/dec.l
+@@ -89,7 +89,7 @@
+ (var TgCPU i8 NIL)  # Target CPU
+ 
+ (local) (getStdin putStdout putStderr stderrMsg gPrintf malloc64 realloc64
+-memcmp64)
++memcmp64 alignedAlloc)
+ 
+ (de T i32 getStdin ())
+ (de T i32 putStdout (i32))
+@@ -99,6 +99,7 @@ memcmp64)
+ (de T i8* malloc64 (i64))
+ (de T i8* realloc64 (i8* i64))
+ (de T i32 memcmp64 (i8* i8* i64))
++(de T i8* alignedAlloc (i64))
+ 
+ # Catch and Throw
+ (local) (JmpBufSize QuitRst SoRst)
+diff --git a/src/lib.so.c b/src/lib.so.c
+index b2eea21..6b7edeb 100644
+--- a/src/lib.so.c
++++ b/src/lib.so.c
+@@ -52,6 +52,12 @@ int memcmp64(void *p, void *q, int64_t n) {
+    return memcmp(p, q, n);
+ }
+ 
++void *alignedAlloc(int64_t n) {
++   void *p;
++
++   return posix_memalign(&p, 16, n)? NULL : p;
++}
++
+ 
+ // Case mappings from the GNU Kaffe Project
+ #define CHAR_UPPERCASE  1
+diff --git a/src/main.l b/src/main.l
+index f03f84f..e4213df 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -132,16 +132,21 @@ _getStdin _putStdout)
+    (exit N) )
+ 
+ # Memory
+-(local) (alloc heapAlloc)
++(local) (alloc alloc16 heapAlloc)
+ 
+ (de i8* alloc ((i8* . Ptr) (i64 . Siz))
+    (unless (realloc64 Ptr Siz)   # Reallocate pointer
+       (giveup ($ "No memory")) )
+    @ )
+ 
++(de i8* alloc16 ((i64 . Siz))
++   (unless (alignedAlloc Siz)
++      (giveup ($ "No memory")) )
++   @ )
++
+ (de void heapAlloc ()
+    (let
+-      (H (any (alloc null (* 8 (inc HEAP))))
++      (H (any (alloc16 (* 8 (inc HEAP))))
+          P (ofs H HEAP)
+          A (val $Avail) )
+       (set P (val $Heaps)  $Heaps H)
+-- 
+2.43.0
+

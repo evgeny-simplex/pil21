@@ -1,0 +1,51 @@
+From 563667bbaedab74f5a5593a5127df9f02901eda4 Mon Sep 17 00:00:00 2001
+From: evgeny-simplex <259188159+evgeny-simplex@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 21:16:08 +0000
+Subject: [PATCH 5/6] minlib: align embedded font data to 8 bytes
+
+---
+ src/fb.l        | 2 +-
+ src/lib/files.l | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/fb.l b/src/fb.l
+index 925986d..af2b332 100644
+--- a/src/fb.l
++++ b/src/fb.l
+@@ -39,7 +39,7 @@
+                               (if (val Q)
+                                  $Nil
+                                  (set Q 1)
+-                                 (mkStr (ssfnLoad (inc Q))) ) ) )
++                                 (mkStr (ssfnLoad (ofs Q 8))) ) ) )
+                         (? (=0 (val (setq P (ofs P 2))))
+                            (mkStr ($ "Font not found")) ) ) ) )
+                @ ) ) ) ) )
+diff --git a/src/lib/files.l b/src/lib/files.l
+index ef27d56..014decb 100644
+--- a/src/lib/files.l
++++ b/src/lib/files.l
+@@ -37,16 +37,16 @@
+                   (make (while (rd 1) (link @))) ) ) )
+          Lst ) )
+    (for L Lst
+-      (prinl "@$" (++ L) " = global [" (inc (length L)) " x i8] [")
+-      (prinl "   i8 0,")  # "Loaded flag
++      (prinl "@$" (++ L) " = global [" (+ 8 (length L)) " x i8] [")
++      (prinl "   i8 0, i8 0, i8 0, i8 0, i8 0, i8 0, i8 0, i8 0,")  # "Loaded flag
+       (space 3)
+       (loop  # Font data
+          (prin "i8 " (++ L))
+          (NIL L)
+          (prin ", ") )
+-      (prinl "\n]") )
++      (prinl "\n], align 8") )
+    (prinl "@$Fonts = global [" (inc (* 2 (length Lst))) " x i8*] [")
+    (for L Lst
+       (prinl "  i8* " (llvm~$ (car L)) ",")
+-      (prinl "  i8* bitcast ([" (length (cdr L)) " x i8]* @$" (car L) " to i8*),") )
++      (prinl "  i8* bitcast ([" (+ 8 (length (cdr L))) " x i8]* @$" (car L) " to i8*),") )
+    (prinl "  i8* null ]") )
+-- 
+2.43.0
+

@@ -1,0 +1,52 @@
+From 47571c1451a6ee92297e5cf0ec3fe03676483b49 Mon Sep 17 00:00:00 2001
+From: evgeny-simplex <259188159+evgeny-simplex@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 21:14:07 +0000
+Subject: [PATCH 1/6] minlib: TARGET variable for cross builds
+
+---
+ src/Makefile | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/src/Makefile b/src/Makefile
+index 06b9c25..be5f029 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -13,6 +13,13 @@ STRIP = strip
+ OS = $(shell uname)
+ CPU = $(shell uname -m)
+ 
++TARGET =
++ifneq ($(TARGET),)
++	TFLAGS = --target=$(TARGET)
++	ASM += -mtriple=$(TARGET)
++	LLC += -mtriple=$(TARGET)
++endif
++
+ LIB = ../lib
+ 
+ INC = vers.l defs.l glob.l dec.l
+@@ -24,7 +31,7 @@ all: $(LIB)/picolisp.so
+ # Base system as shared library
+ $(LIB)/picolisp.so: picolisp.so.bc
+ 	$(LLC) picolisp.so.bc -relocation-model=pic -o picolisp.so.s
+-	$(CC) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
++	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
+ 	$(STRIP) $(LIB)/picolisp.so
+ 
+ picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc
+@@ -37,10 +44,10 @@ base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(FILES)
+ 	$(PIL)/pil $(PIL)/src/lib/llvm.l -quiche lib/so.l main.l lib/files.l -bye > base.so.ll
+ 
+ lib.so.bc: pico.h lib.so.c
+-	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
++	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
+ 
+ lib.fb.bc: lib.fb.c
+-	$(CC) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
++	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+ 
+ # Clean up
+ clean:
+-- 
+2.43.0
+

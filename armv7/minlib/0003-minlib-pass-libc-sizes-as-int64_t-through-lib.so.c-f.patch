@@ -1,0 +1,122 @@
+From 6982095932f1b7be68d2328f3158f6f171d7d0fb Mon Sep 17 00:00:00 2001
+From: evgeny-simplex <259188159+evgeny-simplex@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 21:15:27 +0000
+Subject: [PATCH 3/6] minlib: pass libc sizes as int64_t through lib.so.c, for
+ 32-bit targets
+
+---
+ src/dec.l    | 13 ++++++-------
+ src/io.l     |  4 ++--
+ src/lib.so.c | 12 ++++++++++++
+ src/main.l   |  4 ++--
+ 4 files changed, 22 insertions(+), 11 deletions(-)
+
+diff --git a/src/dec.l b/src/dec.l
+index d0e4fde..732851e 100644
+--- a/src/dec.l
++++ b/src/dec.l
+@@ -70,14 +70,9 @@
+    (rst 0 i8) )         # Restart jmp_buf (JmpBufSize)
+ 
+ # libc
+-(local) (malloc realloc free memcmp strlen strcpy strdup strcmp strchr
+-strrchr setjmp longjmp exit)
++(local) (free strcpy strdup strcmp strchr strrchr setjmp longjmp exit)
+ 
+-(de T i8* malloc (i64))
+-(de T i8* realloc (i8* i64))
+ (de T void free (i8*))
+-(de T i32 memcmp (i8* i8* i64))
+-(de T i64 strlen (i8*))
+ (de T i8* strcpy (i8* i8*))
+ (de T i8* strdup (i8*))
+ (de T i32 strcmp (i8* i8*))
+@@ -93,13 +88,17 @@ strrchr setjmp longjmp exit)
+ (var TgOS i8 NIL)  # Target OS
+ (var TgCPU i8 NIL)  # Target CPU
+ 
+-(local) (getStdin putStdout putStderr stderrMsg gPrintf)
++(local) (getStdin putStdout putStderr stderrMsg gPrintf malloc64 realloc64
++memcmp64)
+ 
+ (de T i32 getStdin ())
+ (de T i32 putStdout (i32))
+ (de T i32 putStderr (i32))
+ (de T i8* stderrMsg (i8* i8*))
+ (de T void gPrintf (i8* i32 i8* i8*))
++(de T i8* malloc64 (i64))
++(de T i8* realloc64 (i8* i64))
++(de T i32 memcmp64 (i8* i8* i64))
+ 
+ # Catch and Throw
+ (local) (JmpBufSize QuitRst SoRst)
+diff --git a/src/io.l b/src/io.l
+index dd41513..31d728e 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -799,7 +799,7 @@
+                   (? (=0 (val 3 Q)))  # Still at beginning of string
+                   (let S (ofs (i8* (val 4 Q)) 1)  # Pointer to second byte
+                      (while (set 3 Q (dec (val 3 Q)))  # Decrement index
+-                        (? (=0 (memcmp (i8* (val 4 Q)) S @)))
++                        (? (=0 (memcmp64 (i8* (val 4 Q)) S @)))
+                         (inc 'S) ) ) )
+                (? (=0 (dec 'I)))
+                (setq Q (i64* (val 2 Q))) ) )
+@@ -1054,7 +1054,7 @@
+                            (? (=0 (val 3 Q)))  # Still at beginning of string
+                            (let S (ofs (i8* (val 4 Q)) 1)  # Pointer to second byte
+                               (while (set 3 Q (dec (val 3 Q)))  # Decrement index
+-                                 (? (=0 (memcmp (i8* (val 4 Q)) S @)))
++                                 (? (=0 (memcmp64 (i8* (val 4 Q)) S @)))
+                                  (inc 'S) ) )
+                            (when (== Q M)  # On current max
+                               (setq M (i64* null))
+diff --git a/src/lib.so.c b/src/lib.so.c
+index fee81bf..b2eea21 100644
+--- a/src/lib.so.c
++++ b/src/lib.so.c
+@@ -40,6 +40,18 @@ int chance(int64_t m) {
+    return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
+ }
+ 
++void *malloc64(int64_t n) {
++   return malloc(n);
++}
++
++void *realloc64(void *p, int64_t n) {
++   return realloc(p, n);
++}
++
++int memcmp64(void *p, void *q, int64_t n) {
++   return memcmp(p, q, n);
++}
++
+ 
+ // Case mappings from the GNU Kaffe Project
+ #define CHAR_UPPERCASE  1
+diff --git a/src/main.l b/src/main.l
+index 870e403..f03f84f 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -135,7 +135,7 @@ _getStdin _putStdout)
+ (local) (alloc heapAlloc)
+ 
+ (de i8* alloc ((i8* . Ptr) (i64 . Siz))
+-   (unless (realloc Ptr Siz)   # Reallocate pointer
++   (unless (realloc64 Ptr Siz)   # Reallocate pointer
+       (giveup ($ "No memory")) )
+    @ )
+ 
+@@ -1121,7 +1121,7 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
+                   (and
+                      (== Q (+ P 1))
+                      (== (val P) (char ".")) ) )
+-               (let (N (+ (- Q P) 1)  H (malloc (+ N 1)))
++               (let (N (+ (- Q P) 1)  H (malloc64 (+ N 1)))
+                   (set $PilHome H  $PilLen N)
+                   (memcpy H P N)
+                   (set (ofs H N) 0) ) ) ) ) )
+-- 
+2.43.0
+

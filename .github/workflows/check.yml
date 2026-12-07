@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - ep/armv7-ci
+    paths:
+      - .github/workflows/check.yml
   workflow_dispatch:
     inputs:
       ref:

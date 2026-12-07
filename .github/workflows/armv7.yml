@@ -1,0 +1,153 @@
+name: armv7
+
+on:
+  push:
+    branches:
+      - ep/armv7-ci
+    paths:
+      - .github/workflows/armv7.yml
+      - armv7/**
+  workflow_dispatch:
+    inputs:
+      head:
+        description: pil21 commit of the generator
+        default: c9da3383abb67328dcf824819be51a3927d56086
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  HEAD: ${{ inputs.head || 'c9da3383abb67328dcf824819be51a3927d56086' }}
+
+jobs:
+  qemu:
+    name: qemu-arm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
+          clang --version
+          opt --version
+          qemu-arm --version
+
+      - name: Clone
+        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
+
+      - name: Host pil21, Minlib with the patches
+        run: armv7/prepare.sh "$HEAD" x86 full noalign inline
+
+      - name: x86-64 checks
+        run: |
+          make -C x86/minlib/src PIL="$PWD/x86/pil21"
+          armv7/report.sh x86
+          clang -O2 -o x86/sotest armv7/sotest.c -L x86/minlib/lib -l:picolisp.so -Wl,-rpath,"$PWD/x86/minlib/lib"
+          time x86/sotest
+
+      - name: armv7 checks under qemu-arm
+        run: armv7/qemu.sh full
+
+      - name: Control (a), generator without the alignment of c271fb9
+        run: armv7/qemu.sh noalign || echo "exit status $?"
+
+      - name: Control (b), serve without noinline
+        run: armv7/qemu.sh inline || echo "exit status $?"
+
+  android:
+    name: Android emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm libreadline-dev libffi-dev pkg-config libpulse0 libegl1
+          clang --version
+          opt --version
+          cat "$ANDROID_NDK_LATEST_HOME/source.properties"
+          "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --version
+
+      - name: Emulator, platform tools and the API 30 image
+        run: |
+          sdk=$RUNNER_TEMP/android-sdk
+          fetch() {
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/package.zip" "https://dl.google.com/android/repository/$2"
+            echo "$3  $RUNNER_TEMP/package.zip" | sha256sum -c
+            mkdir -p "$1"
+            unzip -q "$RUNNER_TEMP/package.zip" -d "$1"
+            rm "$RUNNER_TEMP/package.zip"
+          }
+          fetch "$sdk" emulator-linux_x64-16428233.zip b08fc43d8608d2955f607f1b287beb525041e730086bdca3af152accac3af9c1
+          fetch "$sdk" platform-tools_r37.0.1-linux.zip d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1
+          fetch "$sdk/system-images/android-30/google_apis" sys-img/google_apis/x86_64-30_r16.zip daae27654be74ae83a484daea4db2c0c77b4f4ad661a645bd5f36d96ce03e4d5
+          mkdir -p "$sdk/avd/armv7.avd"
+          printf '%s\n' avd.ini.encoding=UTF-8 "path=$sdk/avd/armv7.avd" target=android-30 > "$sdk/avd/armv7.ini"
+          printf '%s\n' avd.ini.encoding=UTF-8 AvdId=armv7 abi.type=x86_64 hw.cpu.arch=x86_64 hw.cpu.ncore=4 hw.ramSize=2048 \
+            disk.dataPartition.size=6G hw.gpu.enabled=yes hw.gpu.mode=swiftshader_indirect \
+            image.sysdir.1=system-images/android-30/google_apis/x86_64/ tag.id=google_apis PlayStore.enabled=false > "$sdk/avd/armv7.avd/config.ini"
+          {
+            echo "ANDROID_SDK_ROOT=$sdk"
+            echo "ANDROID_HOME=$sdk"
+            echo "ANDROID_AVD_HOME=$sdk/avd"
+          } >> "$GITHUB_ENV"
+          echo "$sdk/emulator" >> "$GITHUB_PATH"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          emulator -accel-check
+          nohup emulator -avd armv7 -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect \
+            -camera-back none -camera-front none -memory 2048 -cores 4 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
+
+      - name: Clone
+        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
+
+      - name: Host pil21, Minlib with the patches
+        run: armv7/prepare.sh "$HEAD" full noalign inline
+
+      - name: armv7 build
+        run: armv7/android.sh build full
+
+      - name: Control (a) build, generator without the alignment of c271fb9
+        run: armv7/android.sh build noalign || echo "exit status $?"
+
+      - name: Control (b) build, serve without noinline
+        run: armv7/android.sh build inline || echo "exit status $?"
+
+      - name: Wait for Android
+        run: |
+          deadline=$((SECONDS + 600))
+          until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              tail -n 50 "$RUNNER_TEMP/emulator.log"
+              exit 1
+            fi
+            sleep 2
+          done
+          adb shell getprop ro.build.version.sdk
+          adb shell getprop ro.product.cpu.abilist
+          adb shell getprop ro.dalvik.vm.native.bridge
+          adb shell getprop ro.enable.native.bridge.exec
+          adb shell grep -m 1 "'model name'" /proc/cpuinfo
+
+      - name: armv7 checks on the emulator
+        run: armv7/android.sh run full
+
+      - name: Control (a) on the emulator
+        run: armv7/android.sh run noalign || echo "exit status $?"
+
+      - name: Control (b) on the emulator
+        run: armv7/android.sh run inline || echo "exit status $?"
+
+      - name: Emulator log
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/emulator.log"

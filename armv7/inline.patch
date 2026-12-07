@@ -1,0 +1,11 @@
+--- a/src/main.l
++++ b/src/main.l
+@@ -1188,8 +1188,6 @@
+       $InFile null
+       $OutFile null ) )
+ 
+-(noinline serve)
+-
+ (de NIL serve ((i32 . Ac) (i8** . Av))
+    (init Ac Av)
+    (pushOutFile (b8+ (ioFrame T)) (initOutFile 2))  # Standard error
