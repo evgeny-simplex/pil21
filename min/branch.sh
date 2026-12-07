@@ -15,6 +15,7 @@ for f in "$@"; do
    echo "$f in base.$p.ll"
    awk "/^define .* @$f\\(/,/^}/" "$src/base.$p.ll" | grep -n -B6 -A6 'llvm.donothing' || true
 done
+echo "phi call void: $(grep -c 'phi call void' "$src/base.$p.ll") lines, in: $(awk '/^define / { match($0, /@[^(]+/); f = substr($0, RSTART, RLENGTH) } /phi call void/ { print f }' "$src/base.$p.ll" | sort | xargs)"
 if ! opt -O2 -o "$src/base.$p.bc" "$src/base.$p.ll" 2> "$src/opt.$p.txt"; then
    cat "$src/opt.$p.txt"
    n=$(grep -o -m 1 "base\.$p\.ll:[0-9]*" "$src/opt.$p.txt" | cut -d: -f2)

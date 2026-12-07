@@ -45,25 +45,41 @@ jobs:
       - name: base.ll, base.so.ll, ext.ll, ht.ll and lib/map with and without include
         run: min/same.sh
 
-      - name: Excluded calls as values of both branches of an if
+      - name: Excluded calls as values of both branches of an if, invalid phi in 5 functions
         if: ${{ !cancelled() }}
-        run: min/branch.sh both "dbFetch dbTouch" _Put _Prop _SetCol _PropCol _Def || echo "exit status $?"
+        run: |
+          min/fails.sh \
+            '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
+            'error: expected type$' \
+            '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
+            -- min/branch.sh both "dbFetch dbTouch" _Put _Prop _SetCol _PropCol _Def
 
       - name: Excluded calls ending one branch
         if: ${{ !cancelled() }}
-        run: min/branch.sh one "dbZap forkErr execErr forkLisp _Fork _Pipe _Ctty _Exec _Call" _Zap rdOpen wrOpen || echo "exit status $?"
+        run: min/branch.sh one "dbZap forkErr execErr forkLisp _Fork _Pipe _Ctty _Exec _Call" _Zap rdOpen wrOpen
 
-      - name: Option 1's exclusions together, invalid operands in the code
+      - name: Option 1's exclusions together, the generator stops at main.l:712
         if: ${{ !cancelled() }}
-        run: min/flags.sh flags || echo "exit status $?"
+        run: |
+          min/fails.sh \
+            '^\[main\.l:712\] "call void @llvm\.donothing\(\)" -- Bad type$' \
+            '^generator exit status 1, ' \
+            -- min/flags.sh flags
 
-      - name: Option 1's exclusions without the callees used as values
+      - name: Option 1's exclusions without the callees used as values, invalid phi in 5 functions only
         if: ${{ !cancelled() }}
-        run: min/flags.sh branches || echo "exit status $?"
+        run: |
+          min/fails.sh \
+            '^generator exit status 0, ' \
+            '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
+            '^other operands that are an excluded call or void, by function: none$' \
+            'error: expected type$' \
+            '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
+            -- min/flags.sh branches
 
       - name: armv7 make so with P1 and P2 only, libc calls in the assembly
         if: ${{ !cancelled() }}
-        run: min/abi.sh || echo "exit status $?"
+        run: min/abi.sh
 
       - name: x86-64 build
         if: ${{ !cancelled() }}
