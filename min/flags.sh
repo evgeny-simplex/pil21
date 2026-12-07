@@ -1,12 +1,13 @@
 #!/bin/bash
 set -uo pipefail
 
+p=$1
 src=gen1/src
-ll=$src/base.flags.ll
+ll=$src/base.$p.ll
 so=$(cat "$src/lib/so.l")
-printf '%s\n' "${so/   main )/   main $(cat min/flags.txt) )}" > "$src/lib/flags.l"
-echo "excluded beyond so.l: $(wc -w < min/flags.txt) names"
-(cd "$src" && ../pil lib/llvm.l -quiche lib/flags.l main.l -bye > base.flags.ll)
+printf '%s\n' "${so/   main )/   main $(cat "min/$p.txt") )}" > "$src/lib/$p.l"
+echo "excluded beyond so.l: $(wc -w < "min/$p.txt") names"
+(cd "$src" && ../pil lib/llvm.l -quiche "lib/$p.l" main.l -bye > "base.$p.ll")
 echo "generator exit status $?, $(grep -c '^define ' "$ll") functions"
 rm -f "$src/base.map"
 echo "phi call void: $(grep -c 'phi call void' "$ll") lines, in:"

@@ -55,7 +55,11 @@ jobs:
 
       - name: Option 1's exclusions together, invalid operands in the code
         if: ${{ !cancelled() }}
-        run: min/flags.sh
+        run: min/flags.sh flags || echo "exit status $?"
+
+      - name: Option 1's exclusions without the callees used as values
+        if: ${{ !cancelled() }}
+        run: min/flags.sh branches || echo "exit status $?"
 
       - name: armv7 make so with P1 and P2 only, libc calls in the assembly
         if: ${{ !cancelled() }}
