@@ -747,3 +747,9 @@ int32_t gFwrite(void *p, int64_t siz, int64_t cnt, FILE *fp) {
 int64_t gStrlen(char *s) {
    return strlen(s);
 }
+
+void *alignedAlloc(int64_t n) {
+   void *p;
+
+   return posix_memalign(&p, 16, n)? NULL : p;
+}
