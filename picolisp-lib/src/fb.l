@@ -39,7 +39,7 @@
                               (if (val Q)
                                  $Nil
                                  (set Q 1)
-                                 (mkStr (ssfnLoad (inc Q))) ) ) )
+                                 (mkStr (ssfnLoad (ofs Q 8))) ) ) )
                         (? (=0 (val (setq P (ofs P 2))))
                            (mkStr ($ "Font not found")) ) ) ) )
                @ ) ) ) ) )
