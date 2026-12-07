@@ -31,7 +31,7 @@ endif
 BIN = ../bin
 LIB = ../lib
 
-INC = lib/llvm.l vers.l defs.l glob.l dec.l
+INC = lib/llvm.l vers.l defs.l glob.l dec.l $(wildcard ../core/*.l)
 SRC = main.l gc.l big.l sym.l io.l db.l apply.l flow.l subr.l
 
 all: $(LIB)/sysdefs $(BIN)/picolisp $(LIB)/ext.so $(LIB)/ht.so $(BIN)/balance $(BIN)/ssl $(BIN)/httpGate
@@ -58,7 +58,7 @@ base.ll: $(INC) $(SRC) lib/ex.l
 	$(PIL) lib/llvm.l lib/ex.l main.l -bye > base.ll
 	mv base.map $(LIB)/map
 
-lib.bc: pico.h lib.c
+lib.bc: pico.h lib.c ../core/pico.h ../core/lib.c
 	$(CC) -O3 -w -c -o lib.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.c
 
 # Base system as shared library
@@ -78,7 +78,7 @@ base.so.ll: $(INC) $(SRC) lib/so.l lib/ptr32.l
 	rm base.map
 	$(if $(PTR32),$(PIL) lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
 
-lib.so.bc: pico.h lib.so.c
+lib.so.bc: pico.h lib.so.c ../core/pico.h ../core/lib.c
 	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
 
 # Extension libraries
