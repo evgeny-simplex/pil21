@@ -21,6 +21,7 @@ OS = $(shell uname)
 CPU = $(shell uname -m)
 
 TARGET =
+PTR32 =
 ifneq ($(TARGET),)
 	TFLAGS = --target=$(TARGET)
 	ASM += -mtriple=$(TARGET)
@@ -72,9 +73,10 @@ picolisp.so.bc: base.so.bc lib.so.bc
 base.so.bc: base.so.ll
 	$(ASM) -o base.so.bc base.so.ll
 
-base.so.ll: $(INC) $(SRC) lib/so.l
+base.so.ll: $(INC) $(SRC) lib/so.l lib/ptr32.l
 	$(PIL) lib/llvm.l -quiche lib/so.l main.l -bye > base.so.ll
 	rm base.map
+	$(if $(PTR32),$(PIL) lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
 
 lib.so.bc: pico.h lib.so.c ../core/pico.h ../core/lib.c
 	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
