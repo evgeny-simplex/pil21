@@ -18,7 +18,7 @@ export DISPLAY=:99
 sleep 2
 for k in minlib min; do
    for t in test1 test2; do
-      (cd "sdl/$k" && exec timeout 10 ./sdl2gui "(load \"$t.l\")") > "shots/$k-$t.log" 2>&1 &
+      (cd "sdl/$k" && exec timeout 10 ./sdl2gui "(co 'gui (load \"$t.l\"))") > "shots/$k-$t.log" 2>&1 &
       sleep 6
       import -window root "shots/$k-$t.png"
       wait $!

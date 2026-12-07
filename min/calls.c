@@ -65,10 +65,7 @@ int main(void) {
    check("(rollback)", "T");
    check("(journal \"jnl\")", "T");
    check("(let F (open \"db\") (prog1 (and (pair (blk F 0)) T) (close F)))", "T");
-   check("(prog (unless (fork) (lock) (wait 2000) (bye)) (wait 500) (prog1 (and (num? (lock)) T) (do 100 (NIL (kids)) (wait 50))))", "T");
-   check("(prog (unless (fork) (sync) (bye)) (do 100 (NIL (kids)) (wait 50)) (prog1 (not (kids)) (for P (kids) (kill P 9))))", "T");
    check("(prog (pool \"db2\") (pool) (out \"log2\" (wr 0 0 64 0 0 0 0 0 1 0 0 0 0 0) (do 250 (wr 0)) (wr 255 255)) (pool \"db2\" NIL NIL \"log2\") (car (info \"log2\")))", "0");
-   check("(pool)", "T");
    check("(in \"lib.l\" (from \"(de timeout (\") (till \")\" T))", "\"N\"");
 #ifdef FB
    ssfn(Pixmap, 64, 32);
@@ -85,6 +82,10 @@ int main(void) {
    check("(render 2 2 \"Hi\")", "NIL");
    inked();
 #endif
+   check("(pool \"db\")", "T");
+   check("(prog (off *Locked) (unless (fork) (lock) (tell 'on '*Locked) (wait 5000) (bye)) (wait 5000 *Locked) (prog1 (and (num? (lock)) T) (for P (kids) (kill P 9)) (do 100 (NIL (kids)) (wait 50))))", "T");
+   check("(prog (unless (fork) (sync) (bye)) (do 100 (NIL (kids)) (wait 50)) (prog1 (not (kids)) (for P (kids) (kill P 9))))", "T");
+   check("(pool)", "T");
    stoplisp();
    printf(failed ? "FAILED\n" : "PASSED\n");
    return failed;

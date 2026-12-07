@@ -37,8 +37,14 @@ case $1 in
          adb shell "cd $dir && sh rounds.sh $3" | tee "$v/rounds.log"
          node min/summary.mjs < "$v/rounds.log"
       fi
+      status=0
       for k in so min; do
-         adb shell "cd $dir/$k && HOME=$dir/$k ./calls"
+         adb logcat -c
+         if ! adb shell "cd $dir/$k && HOME=$dir/$k ./calls"; then
+            status=1
+            adb logcat -d -b crash | tail -n 40
+         fi
       done
+      exit $status
       ;;
 esac
