@@ -119,7 +119,7 @@
 
 (de void blkPeek ((i64 . Pos) (i8* . Buf) (i32 . Siz))
    (let (S (i64 Siz)  Db: (dbFile (val $DbFile)))
-      (unless (== S (pread (Db: fd) Buf S Pos))
+      (unless (== S (gPread (Db: fd) Buf S Pos))
          (dbRdErr) ) ) )
 
 (de i8* rdBlock ((i64 . N))
@@ -136,7 +136,7 @@
 
 (de void blkPoke ((i64 . Pos) (i8* . Buf) (i32 . Siz))
    (let Db: (dbFile (val $DbFile))
-      (unless (== Siz (i32 (pwrite (Db: fd) Buf (i64 Siz) Pos)))
+      (unless (== Siz (i32 (gPwrite (Db: fd) Buf (i64 Siz) Pos)))
          (dbWrErr) )
       (when (val $DbJnl)
          (let Jnl @
@@ -149,8 +149,8 @@
                   (ofs P 2) )
                (unless
                   (and
-                     (== 1 (fwrite P (+ BLK 2) 1 Jnl))  # Write file number and address
-                     (== 1 (fwrite Buf (i64 Siz) 1 Jnl)) )  # Write 'Buf'
+                     (== 1 (gFwrite P (+ BLK 2) 1 Jnl))  # Write file number and address
+                     (== 1 (gFwrite Buf (i64 Siz) 1 Jnl)) )  # Write 'Buf'
                   (err 0 0 ($ "Journal write: %s") (strErrno)) ) ) ) ) ) )
 
 (de void wrBlock ()
@@ -170,8 +170,8 @@
       (setAdr (val $BlkIndex) (ofs P 2))  # and block
       (unless
          (and
-            (== 1 (fwrite P (+ BLK 2) 1 Log))  # Write file number and address
-            (== 1 (fwrite (val $DbBlock) (i64 (Db: siz)) 1 Log)) )  # Write block
+            (== 1 (gFwrite P (+ BLK 2) 1 Log))  # Write file number and address
+            (== 1 (gFwrite (val $DbBlock) (i64 (Db: siz)) 1 Log)) )  # Write block
          (err 0 0 ($ "Log write: %s") (strErrno)) ) ) )
 
 (local) (newBlock newId isLife cleanUp getBlock putBlock)
@@ -388,15 +388,15 @@
 (de i1 transaction ()
    (let (Log (val $DbLog)  Blk (b8 BLK))
       (fseek0 Log)
-      (if (fread Blk 2 1 Log)  # Read first file number
+      (if (gFread Blk 2 1 Log)  # Read first file number
          (loop
             (? (== (val (i16* Blk)) (hex "FFFF")) YES)  # Byte order doesn't matter
             (?
                (or
                   (=0 (dbfBuf Blk))
-                  (<> (fread Blk BLK 1 Log) 1)
+                  (<> (gFread Blk BLK 1 Log) 1)
                   (not (fseekOfs Log ((dbFile (val $DbFile)) siz)))
-                  (<> (fread Blk 2 1 Log) 1) )
+                  (<> (gFread Blk 2 1 Log) 1) )
                (ignLog)
                NO ) )
          (unless (feof Log)
@@ -423,19 +423,19 @@
             (setq Db (ofs Db (dbFile T))) ) )
       (let (Blk (b8 BLK)  Buf (b8 (val $MaxBlkSize)))
          (loop
-            (unless (== (fread Blk 2 1 Log) 1)  # Get file number
+            (unless (== (gFread Blk 2 1 Log) 1)  # Get file number
                (jnlErr Exe) )
             (? (== (val (i16* Blk)) (hex "FFFF")))  # Byte order doesn't matter
             (if (dbfBuf Blk)
                (let Db: (dbFile @)
                   (unless
                      (and
-                        (== (fread Blk BLK 1 Log) 1)
-                        (== (fread Buf (i64 (Db: siz)) 1 Log) 1) )
+                        (== (gFread Blk BLK 1 Log) 1)
+                        (== (gFread Buf (i64 (Db: siz)) 1 Log) 1) )
                      (jnlErr Exe) )
                   (unless
                      (==
-                        (pwrite
+                        (gPwrite
                            (Db: fd)
                            Buf
                            (i64 (Db: siz))
@@ -623,7 +623,7 @@
                (openErr Exe Sym) )
             (while (ge0 (getc_unlocked Fp))
                (let Siz @
-                  (unless (== (fread Blk 2 1 Fp) 1)  # Read file number
+                  (unless (== (gFread Blk 2 1 Fp) 1)  # Read file number
                      (jnlErr Exe) )
                   (if (dbfBuf Blk)  # Get file number from 'Buf' to 'DbFile'
                      (let Db: (dbFile @)
@@ -635,8 +635,8 @@
                            (setq Siz (Db: siz)) )
                         (unless
                            (and
-                              (== (fread Blk BLK 1 Fp) 1)
-                              (== (fread Buf (i64 Siz) 1 Fp) 1) )
+                              (== (gFread Blk BLK 1 Fp) 1)
+                              (== (gFread Buf (i64 Siz) 1 Fp) 1) )
                            (jnlErr Exe) )
                         (blkPoke
                            (shl (getAdr Blk) (i64 (Db: sh)))
@@ -681,7 +681,7 @@
             (unless
                (==
                   (+ BLK 1)
-                  (pread (Db: fd) Buf (+ BLK 1) BLK) )
+                  (gPread (Db: fd) Buf (+ BLK 1) BLK) )
                (dbRdErr) )
             (cons
                (cnt (shr (getAdr Buf) 6))  # Block count
