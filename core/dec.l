@@ -64,6 +64,7 @@ openRdWrCreate openRdWrAppend openWrAppend fseekOfs fseek0 seek0 truncate0
 socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
 
 (de T i8* gRealloc (i8* i64))
+(de T i8* alignedAlloc (i64))
 
 (de T i8* stderrMsg (i8* i8*))
 (de T void gPrintf (i8* i32 i8* i8*))
