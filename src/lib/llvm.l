@@ -387,7 +387,7 @@ End Safe *Safe)
                "global [" Len " x " Typ "]" )
             (cond
                (*Shared (prinl))
-               ((atom Lst) (prinl " zeroinitializer"))
+               ((atom Lst) (prinl " zeroinitializer, align 16"))
                (T
                   (prinl *Shared " [")
                   (for (I . X) Lst
