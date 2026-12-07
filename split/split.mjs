@@ -359,9 +359,7 @@ for (const name of ['ext.l', 'ht.l']) {
   const list = f.node.items.filter((x) => x.t === 'str' && x.v.endsWith('.l')).flatMap((x) => {
     const c = coreFiles.has(x.v) ? [P.core + coreFiles.get(x.v)] : [];
     const o = [x.v];
-    const l = firsts.get(x.v) === 'product' ? [...o, ...c] : [...c, ...o];
-    if (x.v === 'dec.l' && cross.length) l.push(P.core + 'decl.l');
-    return l;
+    return firsts.get(x.v) === 'product' ? [...o, ...c] : [...c, ...o];
   });
   write('src/' + name, src.slice(0, f.s) + `(begin ${f.node.items.slice(1, 3).map(toText).join(' ')}\n   ` + list.map((x) => `"${x}"`).join(' ') + ')' + src.slice(f.e));
 }

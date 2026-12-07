@@ -25,8 +25,17 @@ function entities(file) {
 const a = entities(A), b = entities(B);
 const count = (list) => list.reduce((m, e) => m.set(e, (m.get(e) || 0) + 1), new Map());
 const ca = count(a.out), cb = count(b.out);
-const only = (x, y) => [...x].filter(([e, n]) => (y.get(e) || 0) < n).map(([e]) => e.split('\n')[0].slice(0, 100));
-const onlyA = only(ca, cb), onlyB = only(cb, ca);
+const onlyFull = (x, y) => [...x].filter(([e, n]) => (y.get(e) || 0) < n).map(([e]) => e);
+const fullA = onlyFull(ca, cb), fullB = onlyFull(cb, ca);
+const onlyA = fullA.map((e) => e.split('\n')[0].slice(0, 100)), onlyB = fullB.map((e) => e.split('\n')[0].slice(0, 100));
+for (const e of fullA) {
+  const f = fullB.find((g) => g.split('\n')[0] === e.split('\n')[0]);
+  if (!f) continue;
+  const la = e.split('\n'), lb = f.split('\n');
+  for (let k = 0, shown = 0; k < Math.max(la.length, lb.length) && shown < 8; k++) {
+    if (la[k] !== lb[k]) { console.log(`  ${k}< ${(la[k] || '').slice(0, 160)}\n  ${k}> ${(lb[k] || '').slice(0, 160)}`); shown++; }
+  }
+}
 const sameOrder = a.out.join('\n') === b.out.join('\n');
 console.log(`${A}: ${a.out.length} entities, ${a.strings} strings; ${B}: ${b.out.length} entities, ${b.strings} strings`);
 console.log(onlyA.length || onlyB.length

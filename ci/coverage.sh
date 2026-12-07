@@ -6,17 +6,18 @@ cov=$root/cov
 mkdir -p "$cov/prof" "$cov/run"
 defs=(-D_OS="\"$(uname)\"" -D_CPU="\"$(uname -m)\"")
 ffi=$(pkg-config --cflags libffi)
+inst=(-O2 -fprofile-generate -mllvm -disable-preinline -Wno-override-module)
 
-clang -O0 -fprofile-generate -c src/base.ll -o "$cov/base.o"
+clang "${inst[@]}" -c src/base.ll -o "$cov/base.o"
 clang -O3 -w -c "${defs[@]}" $ffi src/lib.c -o "$cov/lib.o"
 clang -fprofile-generate "$cov/base.o" "$cov/lib.o" -o "$cov/picolisp" -rdynamic -lc -lutil -lm -ldl $(pkg-config --libs readline libffi)
 
-clang -O0 -fprofile-generate -fPIC -c src/base.so.ll -o "$cov/base.so.o"
+clang "${inst[@]}" -fPIC -c src/base.so.ll -o "$cov/base.so.o"
 clang -O3 -w -fPIC -c "${defs[@]}" $ffi src/lib.so.c -o "$cov/lib.so.o"
 mkdir -p "$cov/run/core-so/lib"
 clang -fprofile-generate -shared "$cov/base.so.o" "$cov/lib.so.o" -o "$cov/run/core-so/picolisp.so"
 
-clang -O0 -fprofile-generate -fPIC -c picolisp-lib/src/base.so.ll -o "$cov/lib.base.o"
+clang "${inst[@]}" -fPIC -c picolisp-lib/src/base.so.ll -o "$cov/lib.base.o"
 clang -O3 -w -fPIC -c "${defs[@]}" picolisp-lib/src/lib.so.c -o "$cov/lib.lib.o"
 clang -O3 -w -fPIC -c picolisp-lib/src/lib.fb.c -o "$cov/lib.fb.o"
 mkdir -p "$cov/run/core-lib"
