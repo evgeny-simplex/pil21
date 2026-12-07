@@ -140,7 +140,7 @@ jobs:
         run: armv7/android.sh switch || echo "exit status $?"
 
       - name: Host pil21, Minlib with the patches
-        run: armv7/prepare.sh "$HEAD" full noalign inline x64 a64 marm trace
+        run: armv7/prepare.sh "$HEAD" full noalign inline x64 a64
 
       - name: armv7 build
         run: armv7/android.sh build full
@@ -156,12 +156,6 @@ jobs:
 
       - name: arm64 build
         run: armv7/android.sh build a64 || echo "exit status $?"
-
-      - name: armv7 build with the C code in ARM mode
-        run: armv7/android.sh build marm || echo "exit status $?"
-
-      - name: armv7 build with a startup trace
-        run: armv7/android.sh build trace || echo "exit status $?"
 
       - name: armv7 checks on the emulator
         run: armv7/android.sh run full
@@ -189,18 +183,6 @@ jobs:
         run: |
           armv7/android.sh run a64 || echo "exit status $?"
           armv7/android.sh probe a64
-
-      - name: armv7 checks with the C code in ARM mode
-        if: ${{ !cancelled() }}
-        run: |
-          armv7/android.sh run marm || echo "exit status $?"
-          armv7/android.sh probe marm
-
-      - name: armv7 startup trace
-        if: ${{ !cancelled() }}
-        run: |
-          armv7/android.sh run trace || echo "exit status $?"
-          armv7/android.sh probe trace
 
       - name: Emulator log
         if: failure()

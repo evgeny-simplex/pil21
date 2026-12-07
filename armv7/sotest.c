@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +19,21 @@ static void check(char *expr, char *want) {
       failed = 1;
    }
    free(got);
+}
+
+__attribute__((noinline, optnone)) static void guarded(char *expr) {
+   volatile uint32_t guard[256];
+   int ok = 1;
+
+   for (int i = 0; i < 256; ++i)
+      guard[i] = 0x5a5a0000 + i;
+   free(evaluate(expr));
+   for (int i = 0; i < 256; ++i)
+      if (guard[i] != 0x5a5a0000 + i)
+         ok = 0;
+   printf("%s host frame intact after %s\n", ok ? "ok  " : "FAIL", expr);
+   if (!ok)
+      failed = 1;
 }
 
 int main(void) {
@@ -53,6 +69,8 @@ int main(void) {
    for (int i = 0; i < 1000; ++i)
       free(evaluate("(inc '*N)"));
    check("*N", "1000");
+   check("(catch 'x (let *Err '((throw 'x (symbols))) (any \"pico~foo~bar\")))", "(pico)");
+   guarded("(+ 1 2)");
    stoplisp();
    printf(failed ? "FAILED\n" : "PASSED\n");
    return failed;
