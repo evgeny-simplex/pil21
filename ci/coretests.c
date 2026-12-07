@@ -22,6 +22,21 @@ static char *slurp(char *name, long *len) {
    return buf;
 }
 
+static int listed(char *list, int n) {
+   char *e;
+   long v;
+
+   while (*list) {
+      v = strtol(list, &e, 10);
+      if (e == list)
+         ++e;
+      else if (v == n)
+         return 1;
+      list = e;
+   }
+   return 0;
+}
+
 static void show(char *fmt, int i) {
    char buf[64], *r;
 
@@ -33,18 +48,19 @@ static void show(char *fmt, int i) {
 
 int main(int ac, char *av[]) {
    _Alignas(16) char stack[1024 * 1024];
-   static char *init[] = {"coretests", "lib.l", "lib/misc.l", NULL};
    static char pre[] = "(prog (off *CtOk) (setq *CtRes (catch '(NIL) ", post[] = " (on *CtOk))) (if *CtOk T *CtRes))";
+   char *init[16] = {"coretests"}, *skips = ac > 3 ? av[3] : "", *forms, *p, *e, *r, *s;
    long len;
-   char *forms = slurp(av[1], &len), *p, *e, *r;
-   int n = 0, i, skip;
+   int n = 1, i;
 
    setvbuf(stdout, NULL, _IONBF, 0);
-   if (!forms) {
-      fprintf(stderr, "no forms\n");
+   if (ac < 3 || !(forms = slurp(av[1], &len))) {
+      fprintf(stderr, "usage: coretests forms \"files to load\" [\"forms to skip\"]\n");
       return 1;
    }
-   if (!picolisp(stack, sizeof(stack), 3, init)) {
+   for (s = strtok(av[2], " "); s && n < 15; s = strtok(NULL, " "))
+      init[n++] = s;
+   if (!picolisp(stack, sizeof(stack), n, init)) {
       fprintf(stderr, "picolisp failed\n");
       return 1;
    }
@@ -55,16 +71,11 @@ int main(int ac, char *av[]) {
       " (let \"R\" (catch '(NIL) (run \"Prg\"))"
       " (unless (match \"Pat\" \"R\")"
       " (queue '*Failed (list *CtN \"R\" \"Prg\")) ) ) ) )" ));
-   for (p = forms; p < forms + len; p += strlen(p) + 1, ++n) {
-      for (skip = 0, i = 2; i < ac; ++i)
-         if (atoi(av[i]) == n)
-            skip = 1;
-      if (skip) {
+   for (n = 0, p = forms; p < forms + len; p += strlen(p) + 1, ++n) {
+      if (listed(skips, n)) {
          printf("SKIP %d\n", n);
          continue;
       }
-      if (getenv("CORETESTS_TRACE"))
-         fprintf(stderr, "RUN %d\n", n);
       e = malloc(sizeof(pre) + strlen(p) + sizeof(post));
       sprintf(e, "(setq *CtN %d)", n);
       free(evaluate(e));

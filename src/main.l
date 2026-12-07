@@ -1190,4 +1190,4 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
    (longjmp SoRst 1) )
 
-(end "base.map" "lib.c")
+(end "base.map" "lib.c" "../core/lib.c")

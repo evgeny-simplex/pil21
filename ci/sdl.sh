@@ -46,6 +46,12 @@ done
 status=0
 for g in sdl2gui nodbg; do
    for t in test1 test2; do
+      for k in minlib this; do
+         if [ "$(convert "shots/$k-$g-$t.png" -format '%k' info:)" -le 1 ]; then
+            echo "$k $g $t: the screenshot holds one colour"
+            status=1
+         fi
+      done
       if cmp -s "shots/minlib-$g-$t.png" "shots/this-$g-$t.png"; then
          echo "$g $t: identical to Minlib 26.8.6"
       else

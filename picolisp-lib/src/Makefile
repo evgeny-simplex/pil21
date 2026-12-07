@@ -15,6 +15,7 @@ CPU = $(shell uname -m)
 
 TARGET =
 PTR32 =
+ARM32 = $(if $(filter-out arm64%,$(filter arm% thumb%,$(TARGET))),arm32.bc)
 ifneq ($(TARGET),)
 	TFLAGS = --target=$(TARGET)
 	ASM += -mtriple=$(TARGET)
@@ -35,8 +36,8 @@ $(LIB)/picolisp.so: picolisp.so.bc
 	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
 	$(STRIP) $(LIB)/picolisp.so
 
-picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc
-	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc lib.fb.bc
+picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc $(ARM32)
+	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc lib.fb.bc $(ARM32)
 
 base.so.bc: base.so.ll
 	$(ASM) -o base.so.bc base.so.ll
@@ -50,6 +51,9 @@ lib.so.bc: pico.h lib.so.c ../../core/pico.h ../../core/lib.c
 
 lib.fb.bc: lib.fb.c
 	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+
+arm32.bc: ../../core/arm32.c
+	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o arm32.bc -emit-llvm ../../core/arm32.c
 
 # Clean up
 clean:

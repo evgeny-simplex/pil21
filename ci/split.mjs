@@ -347,6 +347,30 @@ for (const s of sections(P.order)) {
   coreLocals.set(s.part, locs);
 }
 
+const ownParts = (p) => new Set(sections(p.order).filter((s) => s.forms.some((f) => keyOf(f) && !isCore(f))).map((s) => s.part));
+const removed = {};
+for (const p of prods) {
+  const own = ownParts(p);
+  removed[p.tag] = stage.remove ? [...p.files.keys()].filter((f) => f !== 'main.l' && !own.has(f)) : [];
+}
+const carried = new Map();
+for (const name of removed.pil.filter((f) => removed.min.includes(f))) {
+  const rest = (file) => file.lines.map((ln, l) => (file.forms.some((f) => isCore(f) && l >= firstMoved(f) && l <= f.l1) ? null : ln));
+  const pr = rest(P.files.get(name)), mr = rest(M.files.get(name));
+  if (pr.join('\n') !== mr.join('\n')) { problems.push(`${name}: the lines left in the products differ`); continue; }
+  const forms = P.files.get(name).forms.filter(isCore);
+  let block = [];
+  pr.forEach((ln, l) => {
+    if (l > 0 && ln !== null && /^\s*#/.test(ln)) { block.push(ln); return; }
+    if (!block.length || (ln !== null && ln.trim() === '')) return;
+    const next = forms.find((f) => firstMoved(f) >= l);
+    if (!next) problems.push(`${name}: no form follows ${block.join(' ')}`);
+    else carried.set(keyOf(next), [...(carried.get(keyOf(next)) || []), ...block]);
+    block = [];
+  });
+  if (block.length) problems.push(`${name}: no form follows ${block.join(' ')}`);
+}
+
 const written = {};
 const write = (rel, text) => {
   const full = path.join(OUT, rel);
@@ -362,7 +386,7 @@ for (const s of sections(P.order)) {
   const file = P.files.get(s.file);
   const locs = coreLocals.get(s.part);
   const body = stage.moved.has(s.file)
-    ? c.map((f, k) => (k && c[k - 1].file === f.file && c[k - 1].l1 + 1 === firstMoved(f) ? '\n' : k ? '\n\n' : '') + formBlock(file, f)).join('')
+    ? c.map((f, k) => (k && c[k - 1].file === f.file && c[k - 1].l1 + 1 === firstMoved(f) ? '\n' : k ? '\n\n' : '') + (carried.get(keyOf(f)) || []).map((l) => l + '\n').join('') + formBlock(file, f)).join('')
     : '';
   const name = coreName(s.part);
   coreFiles.set(s.part, name);
@@ -374,11 +398,7 @@ if (stage.decl && cross.length) {
   write('core/decl.l', "(symbols '(llvm))\n\n" + (locs.length ? wrap('(local)', locs) + '\n\n' : '') + cross.map(fwdText).join('\n') + '\n');
 }
 
-const removed = {};
 for (const p of prods) {
-  const ownParts = new Set();
-  for (const s of sections(p.order)) if (s.forms.some((f) => keyOf(f) && !isCore(f))) ownParts.add(s.part);
-  removed[p.tag] = stage.remove ? [...p.files.keys()].filter((f) => f !== 'main.l' && !ownParts.has(f)) : [];
   const loadList = (file, coreDir = p.core) => {
     const c = coreFiles.has(file) ? [coreDir + coreFiles.get(file)] : [];
     const o = removed[p.tag].includes(file) ? [] : [file];
@@ -398,6 +418,8 @@ for (const p of prods) {
       } else if (name === 'main.l' && f.loads) {
         const strs = f.node.items.filter((x) => x.t === 'str' && x.v.endsWith('.l'));
         replace.set(f.l0, { l1: f.l1, text: listForm(f.text, f.node, strs.map((x) => loadList(x.v))) });
+      } else if (name === 'main.l' && f.head === 'end' && f.node.items.some((x) => x.t === 'str' && x.v.endsWith('.c'))) {
+        replace.set(f.l0, { l1: f.l1, text: file.lines.slice(f.l0, f.l1 + 1).join('\n').replace(f.text, f.text.slice(0, -1) + ` "${p.core}lib.c")`) });
       }
       if (name === 'main.l' && f.loads) {
         section++;
@@ -454,7 +476,9 @@ const cBlock = (f, k) => {
 const cCore = {};
 const cMoved = { 'pico.h': stage.moved.has('pico.h'), 'lib.so.c': stage.moved.has('lib.c') };
 const cExcluded = [];
-for (const [name, keep] of [['pico.h', (i) => cKey(i) !== 'define:T'], ['lib.so.c', (i) => cKey(i) !== 'include:"pico.h"']]) {
+const cOwn = { 'pico.h': ['define:T'], 'lib.so.c': ['include:"pico.h"', 'function:alignedAlloc'] };
+for (const [name, own] of Object.entries(cOwn)) {
+  const keep = (i) => !own.includes(cKey(i));
   const p = cItems(path.join(P.dir, 'src', name)), m = cItems(path.join(M.dir, 'src', name));
   const mm = new Map();
   m.items.forEach((i, k) => { if (i.kind !== 'comment') mm.set(cKey(i), cBlock(m, k)); });
@@ -559,6 +583,8 @@ const report = {
   minOnly: [...M.index.keys()].filter((k) => !P.index.has(k)).length,
   excluded,
   cExcluded,
+  cOwn,
+  carried: Object.fromEntries(carried),
   coreUsingDifferentDefinitions: differs,
   firsts: Object.fromEntries([...firsts].filter(([, v]) => v === 'product')),
   cross: cross.map(fwdText),

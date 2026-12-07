@@ -26,6 +26,14 @@ case $1 in
       link "$v/src/picolisp.so" "$v/lib/picolisp.so"
       make -C "$v/$lib/src" picolisp.so.bc "${vars[@]}" PIL="$PWD/$x"
       link "$v/$lib/src/picolisp.so" "$v/$lib/lib/picolisp.so"
+      if [ -n "$ptr32" ]; then
+         mkdir -p "$v/sj"
+         rm "$v/src/picolisp.so.bc" "$v/$lib/src/picolisp.so.bc"
+         make -C "$v/src" picolisp.so.bc "${vars[@]}" PIL="$PWD/$x/pil" ARM32=
+         link "$v/src/picolisp.so" "$v/sj/pil21.so"
+         make -C "$v/$lib/src" picolisp.so.bc "${vars[@]}" PIL="$PWD/$x" ARM32=
+         link "$v/$lib/src/picolisp.so" "$v/sj/lib.so"
+      fi
       ci/stage.sh "$v/run" "$dir" "$v" "$ndk/bin/clang" --target=$target
       ;;
    run)

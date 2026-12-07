@@ -24,7 +24,7 @@ const last = tested.length - 1;
 const pick = (...ks) => [...new Set(ks.filter((k) => k >= 0))].sort((a, b) => a - b).map((k) => tested[k]);
 const out = {
   head,
-  first: tested[0].sha,
+  first: tested[at('minlib')].sha,
   all: tested.map(row),
   arm32: arm < 0 ? [] : tested.slice(arm).map(row),
   android: arm < 0 ? [] : pick(arm, last).map(row),
