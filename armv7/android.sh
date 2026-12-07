@@ -14,12 +14,12 @@ case $1 in
     "$ndk/bin/clang" --target=$target "$v/minlib/src/picolisp.so.o" -o "$v/minlib/lib/picolisp.so" -shared
     "$ndk/bin/llvm-strip" "$v/minlib/lib/picolisp.so"
     armv7/report.sh "$v"
-    "$ndk/bin/clang" --target=$target -O2 -o "$v/sotest" armv7/sotest.c -L "$v/minlib/lib" -l:picolisp.so
+    "$ndk/bin/clang" --target=$target -O2 -o "$v/sotest" armv7/sotest.c -L "$v/minlib/lib" -l:picolisp.so -Wl,-rpath,"$dir"
     ;;
   run)
     adb shell mkdir -p "$dir"
     adb push "$v/minlib/lib/picolisp.so" "$v/sotest" "$dir/"
     adb shell chmod 755 "$dir/sotest"
-    time timeout 900 adb shell "cd $dir; export LD_LIBRARY_PATH=$dir; time ./sotest"
+    time timeout 900 adb shell "cd $dir; time ./sotest"
     ;;
 esac
