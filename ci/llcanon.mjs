@@ -15,7 +15,7 @@ function entities(file) {
     if (l.trim() === '') continue;
     let end = k;
     if (l.startsWith('define ')) while (end < lines.length - 1 && lines[end] !== '}') end++;
-    else if (/^@\S+ = .*\[$/.test(l)) while (end < lines.length - 1 && !lines[end].startsWith(']')) end++;
+    else if (/^@\S+ = .*\[$/.test(l)) while (end < lines.length - 1 && !lines[end].startsWith(']') && !(end > k && lines[end].trimEnd().endsWith(']'))) end++;
     out.push(lines.slice(k, end + 1).join('\n'));
     k = end;
   }

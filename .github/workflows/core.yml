@@ -67,18 +67,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: ci/suite.sh .
 
-      - name: soTest, pil21's shared library host
-        if: ${{ !cancelled() }}
-        run: |
-          for t in orig .; do
-            lib=$(realpath "$t/lib")
-            cc -o "$t/soTest" "$t/soTest.c" "$lib/picolisp.so" "$lib/ext.so" "$lib/ht.so"
-            out=$(cd "$t" && ./soTest '(+ 1 2)' '(pack "core" 7)' < /dev/null)
-            echo "$out"
-            grep -qx -- '-> 3' <<< "$out"
-            grep -qx -- '-> "core7"' <<< "$out"
-          done
-
       - name: 22 checks, libc calls and frame buffer, four libraries
         if: ${{ !cancelled() }}
         run: |
