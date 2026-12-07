@@ -5,15 +5,16 @@ const partition = JSON.parse(fs.readFileSync(PARTITION, 'utf8'));
 const groups = ['pil21 suite', 'pil21 shared library: sotest, calls', 'picolisp-lib: sotest, frame buffer'];
 
 function parse(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (!/entry_first = 1/.test(text)) throw new Error(`${file}: the first counter is not the entry count`);
   const m = new Map();
   let name = null;
-  for (const l of fs.readFileSync(file, 'utf8').split('\n')) {
+  for (const l of text.split('\n')) {
     let x;
     if ((x = l.match(/^  (\S.*):$/))) name = x[1].replace(/^.*;/, '');
-    else if (name && (x = l.match(/^    Function count: (\d+)/))) m.set(name, { entry: +x[1] });
     else if (name && (x = l.match(/^    Block counts: \[(.*)\]/))) {
       const c = x[1].split(',').map(Number);
-      Object.assign(m.get(name), { counters: c.length, hit: c.filter((n) => n > 0).length });
+      m.set(name, { entry: c[0], counters: c.length, hit: c.filter((n) => n > 0).length });
     }
   }
   return m;

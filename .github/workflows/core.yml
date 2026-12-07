@@ -70,7 +70,7 @@ jobs:
       - name: 22 checks, libc calls and frame buffer, four libraries
         if: ${{ !cancelled() }}
         run: |
-          ci/stage.sh "$PWD/run" "$PWD/run" cc
+          ci/stage.sh "$PWD/run" "$PWD/run" orig . minlib-orig/minlib cc
           ci/check.sh run
 
       - name: sdl2gui demos under Xvfb, Minlib against picolisp-lib
@@ -83,6 +83,41 @@ jobs:
         with:
           name: sdl2gui
           path: shots
+
+  armv7:
+    name: armv7 under qemu-arm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone -b ep/core "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Both products with their 32-bit patches, split again, built for armv7
+        run: |
+          ci/prepare.sh
+          ci/arm32.sh
+
+      - name: Generated code, original against core plus part
+        if: ${{ !cancelled() }}
+        run: |
+          node ci/llcanon.mjs t32/pil21/src/base.so.ll t32/core/src/base.so.ll
+          node ci/llcanon.mjs t32/minlib/src/base.so.ll t32/core/picolisp-lib/src/base.so.ll
+
+      - name: 22 checks, libc calls and frame buffer, four libraries
+        if: ${{ !cancelled() }}
+        run: |
+          ci/stage.sh "$PWD/run32" "$PWD/run32" t32/pil21 t32/core t32/minlib clang --target=armv7a-linux-gnueabihf
+          ci/check.sh run32 qemu-arm -L /usr/arm-linux-gnueabihf
 
   coverage:
     name: Coverage of core

@@ -6,7 +6,7 @@ cov=$root/cov
 mkdir -p "$cov/prof" "$cov/run"
 defs=(-D_OS="\"$(uname)\"" -D_CPU="\"$(uname -m)\"")
 ffi=$(pkg-config --cflags libffi)
-inst=(-O2 -fprofile-generate -mllvm -disable-preinline -Wno-override-module)
+inst=(-O2 -fprofile-generate -mllvm -disable-preinline -mllvm -pgo-instrument-entry -Wno-override-module)
 
 clang "${inst[@]}" -c src/base.ll -o "$cov/base.o"
 clang -O3 -w -c "${defs[@]}" $ffi src/lib.c -o "$cov/lib.o"
