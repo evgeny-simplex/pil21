@@ -64,7 +64,7 @@ xName circ funq tmDate tmTime)
       (set $CrtFree Crt) ) )
 
 (de i8* alloc ((i8* . Ptr) (i64 . Siz))
-   (unless (realloc Ptr Siz)   # Reallocate pointer
+   (unless (gRealloc Ptr Siz)   # Reallocate pointer
       (giveup ($ "No memory")) )
    @ )
 

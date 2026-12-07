@@ -50,7 +50,7 @@
    (rst 0 i8) )         # Restart jmp_buf (JmpBufSize)
 
 # libc
-(local) (malloc realloc free memcmp strlen strcpy strdup strcmp strchr
+(local) (malloc free memcmp strcpy strdup strcmp strchr
 strrchr setjmp longjmp exit)
 
 (de T i8* strdup (i8*))
@@ -58,7 +58,7 @@ strrchr setjmp longjmp exit)
 # Glue lib.c
 (local) (TgOS TgCPU)
 
-(local) (getStdin putStdout putStderr stderrMsg gPrintf)
+(local) (getStdin putStdout putStderr stderrMsg gPrintf gRealloc)
 
 (de T i32 getStdin ())
 (de T i32 putStdout (i32))
