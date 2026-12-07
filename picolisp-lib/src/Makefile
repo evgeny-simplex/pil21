@@ -15,7 +15,7 @@ CPU = $(shell uname -m)
 
 LIB = ../lib
 
-INC = vers.l defs.l glob.l dec.l
+INC = vers.l defs.l glob.l dec.l $(wildcard ../../core/*.l)
 SRC = main.l gc.l big.l sym.l io.l apply.l flow.l subr.l fb.l
 FILES = ../lib.l ../lib/debug.l ../lib/misc.l ../lib/gui.l ../test1.l ../test2.l
 
@@ -36,7 +36,7 @@ base.so.bc: base.so.ll
 base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(FILES)
 	$(PIL)/pil $(PIL)/src/lib/llvm.l -quiche lib/so.l main.l lib/files.l -bye > base.so.ll
 
-lib.so.bc: pico.h lib.so.c
+lib.so.bc: pico.h lib.so.c ../../core/pico.h ../../core/lib.c
 	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
 
 lib.fb.bc: lib.fb.c

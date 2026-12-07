@@ -3,7 +3,7 @@
 (symbols '(llvm))
 
 (begin "ext" T
-   "vers.l" "defs.l" "glob.l" "dec.l" )
+   "vers.l" "defs.l" "glob.l" "../core/glob.l" "../core/dec.l" "dec.l" )
 
 (local) (SNXBASE SNXSIZE Snx FD)
 
