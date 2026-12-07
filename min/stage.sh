@@ -21,3 +21,5 @@ for k in minlib so min; do
    "$@" -O2 -o "$run/$k/empty" min/empty.c -L "$run/$k" -Wl,--no-as-needed -l:"$lib" -ldl -lm -Wl,-rpath,"$rpath/$k"
    rm "$run/$k/sotest.o"
 done
+"$@" -O2 -o "$run/so/calls" min/calls.c -L "$run/so" -l:picolisp.so -ldl -lm -Wl,-rpath,"$rpath/so"
+"$@" -O2 -DFB -o "$run/min/calls" min/calls.c -L "$run/min" -l:minlib.so -ldl -lm -Wl,-rpath,"$rpath/min"

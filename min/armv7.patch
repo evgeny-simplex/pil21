@@ -63,47 +63,182 @@ index 0d5db4f..9ed5522 100644
  
  # Extension libraries
  $(LIB)/ext.so: ext.bc
+diff --git a/src/db.l b/src/db.l
+index 4eaf4e7..d15f757 100644
+--- a/src/db.l
++++ b/src/db.l
+@@ -119,7 +119,7 @@
+ 
+ (de void blkPeek ((i64 . Pos) (i8* . Buf) (i32 . Siz))
+    (let (S (i64 Siz)  Db: (dbFile (val $DbFile)))
+-      (unless (== S (pread (Db: fd) Buf S Pos))
++      (unless (== S (gPread(Db: fd) Buf S Pos))
+          (dbRdErr) ) ) )
+ 
+ (de i8* rdBlock ((i64 . N))
+@@ -136,7 +136,7 @@
+ 
+ (de void blkPoke ((i64 . Pos) (i8* . Buf) (i32 . Siz))
+    (let Db: (dbFile (val $DbFile))
+-      (unless (== Siz (i32 (pwrite (Db: fd) Buf (i64 Siz) Pos)))
++      (unless (== Siz (i32 (gPwrite (Db: fd) Buf (i64 Siz) Pos)))
+          (dbWrErr) )
+       (when (val $DbJnl)
+          (let Jnl @
+@@ -149,8 +149,8 @@
+                   (ofs P 2) )
+                (unless
+                   (and
+-                     (== 1 (fwrite P (+ BLK 2) 1 Jnl))  # Write file number and address
+-                     (== 1 (fwrite Buf (i64 Siz) 1 Jnl)) )  # Write 'Buf'
++                     (== 1 (gFwriteP (+ BLK 2) 1 Jnl))  # Write file number and address
++                     (== 1 (gFwriteBuf (i64 Siz) 1 Jnl)) )  # Write 'Buf'
+                   (err 0 0 ($ "Journal write: %s") (strErrno)) ) ) ) ) ) )
+ 
+ (de void wrBlock ()
+@@ -170,8 +170,8 @@
+       (setAdr (val $BlkIndex) (ofs P 2))  # and block
+       (unless
+          (and
+-            (== 1 (fwrite P (+ BLK 2) 1 Log))  # Write file number and address
+-            (== 1 (fwrite (val $DbBlock) (i64 (Db: siz)) 1 Log)) )  # Write block
++            (== 1 (gFwriteP (+ BLK 2) 1 Log))  # Write file number and address
++            (== 1 (gFwrite(val $DbBlock) (i64 (Db: siz)) 1 Log)) )  # Write block
+          (err 0 0 ($ "Log write: %s") (strErrno)) ) ) )
+ 
+ (local) (newBlock newId isLife cleanUp getBlock putBlock)
+@@ -388,15 +388,15 @@
+ (de i1 transaction ()
+    (let (Log (val $DbLog)  Blk (b8 BLK))
+       (fseek0 Log)
+-      (if (fread Blk 2 1 Log)  # Read first file number
++      (if (gFreadBlk 2 1 Log)  # Read first file number
+          (loop
+             (? (== (val (i16* Blk)) (hex "FFFF")) YES)  # Byte order doesn't matter
+             (?
+                (or
+                   (=0 (dbfBuf Blk))
+-                  (<> (fread Blk BLK 1 Log) 1)
++                  (<> (gFreadBlk BLK 1 Log) 1)
+                   (not (fseekOfs Log ((dbFile (val $DbFile)) siz)))
+-                  (<> (fread Blk 2 1 Log) 1) )
++                  (<> (gFreadBlk 2 1 Log) 1) )
+                (ignLog)
+                NO ) )
+          (unless (feof Log)
+@@ -423,19 +423,19 @@
+             (setq Db (ofs Db (dbFile T))) ) )
+       (let (Blk (b8 BLK)  Buf (b8 (val $MaxBlkSize)))
+          (loop
+-            (unless (== (fread Blk 2 1 Log) 1)  # Get file number
++            (unless (== (gFreadBlk 2 1 Log) 1)  # Get file number
+                (jnlErr Exe) )
+             (? (== (val (i16* Blk)) (hex "FFFF")))  # Byte order doesn't matter
+             (if (dbfBuf Blk)
+                (let Db: (dbFile @)
+                   (unless
+                      (and
+-                        (== (fread Blk BLK 1 Log) 1)
+-                        (== (fread Buf (i64 (Db: siz)) 1 Log) 1) )
++                        (== (gFreadBlk BLK 1 Log) 1)
++                        (== (gFreadBuf (i64 (Db: siz)) 1 Log) 1) )
+                      (jnlErr Exe) )
+                   (unless
+                      (==
+-                        (pwrite
++                        (gPwrite
+                            (Db: fd)
+                            Buf
+                            (i64 (Db: siz))
+@@ -623,7 +623,7 @@
+                (openErr Exe Sym) )
+             (while (ge0 (getc_unlocked Fp))
+                (let Siz @
+-                  (unless (== (fread Blk 2 1 Fp) 1)  # Read file number
++                  (unless (== (gFreadBlk 2 1 Fp) 1)  # Read file number
+                      (jnlErr Exe) )
+                   (if (dbfBuf Blk)  # Get file number from 'Buf' to 'DbFile'
+                      (let Db: (dbFile @)
+@@ -635,8 +635,8 @@
+                            (setq Siz (Db: siz)) )
+                         (unless
+                            (and
+-                              (== (fread Blk BLK 1 Fp) 1)
+-                              (== (fread Buf (i64 Siz) 1 Fp) 1) )
++                              (== (gFreadBlk BLK 1 Fp) 1)
++                              (== (gFreadBuf (i64 Siz) 1 Fp) 1) )
+                            (jnlErr Exe) )
+                         (blkPoke
+                            (shl (getAdr Blk) (i64 (Db: sh)))
+@@ -681,7 +681,7 @@
+             (unless
+                (==
+                   (+ BLK 1)
+-                  (pread (Db: fd) Buf (+ BLK 1) BLK) )
++                  (gPread(Db: fd) Buf (+ BLK 1) BLK) )
+                (dbRdErr) )
+             (cons
+                (cnt (shr (getAdr Buf) 6))  # Block count
 diff --git a/src/dec.l b/src/dec.l
-index b30e6d8..e0134d8 100644
+index b30e6d8..b351968 100644
 --- a/src/dec.l
 +++ b/src/dec.l
-@@ -106,14 +106,12 @@
+@@ -106,19 +106,17 @@
     (pad 4 i8) )         # Padding
  
  # libc
 -(local) (malloc realloc free fork getenv setenv getpid getpgrp setsid alarm
-+(local) (free fork getenv setenv getpid getpgrp setsid alarm
++(local) (malloc free fork getenv setenv getpid getpgrp setsid alarm
  setpgid execvp isatty openpty login_tty tcgetattr tcgetpgrp tcsetpgrp read write
- pread pwrite fread fwrite putc_unlocked getc_unlocked fopen fflush feof fclose
+-pread pwrite fread fwrite putc_unlocked getc_unlocked fopen fflush feof fclose
 -fileno fsync pipe memcmp strlen strcpy strdup strcmp strchr strrchr dlsym
-+fileno fsync pipe strcpy strdup strcmp strchr strrchr dlsym
++putc_unlocked getc_unlocked fopen fflush feof fclose
++fileno fsync pipe memcmp strcpy strdup strcmp strchr strrchr dlsym
  dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
  
--(de T i8* malloc (i64))
+ (de T i8* malloc (i64))
 -(de T i8* realloc (i8* i64))
  (de T void free (i8*))
  (de T i32 fork ())
  (de T i8* getenv (i8*))
-@@ -147,8 +145,6 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
- (de T i32 fileno (i8*))
+ (de T i32 setenv (i8* i8* i32))
+-(de T i8* getcwd (i8* i64))
+ (de T i32 chdir (i8*))
+ (de T i32 getpid ())
+ (de T i32 getpgrp ())
+@@ -134,10 +132,6 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
+ (de T i32 tcsetpgrp (i32 i32))
+ (de T i64 read (i32 i8* i64))
+ (de T i64 write (i32 i8* i64))
+-(de T i64 pread (i32 i8* i64 i64))
+-(de T i64 pwrite (i32 i8* i64 i64))
+-(de T i32 fread (i8* i64 i64 i8*))
+-(de T i32 fwrite (i8* i64 i64 i8*))
+ (de T i32 putc_unlocked (i32 i8*))
+ (de T i32 getc_unlocked (i8*))
+ (de T i8* fopen (i8* i8*))
+@@ -148,7 +142,6 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
  (de T i32 fsync (i32))
  (de T i32 pipe (i32*))
--(de T i32 memcmp (i8* i8* i64))
+ (de T i32 memcmp (i8* i8* i64))
 -(de T i64 strlen (i8*))
  (de T i8* strcpy (i8* i8*))
  (de T i8* strdup (i8*))
  (de T i32 strcmp (i8* i8*))
-@@ -183,6 +179,14 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
+@@ -183,6 +176,17 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
  (var Fsign i1 NIL)  # Float conversion
  (var Fdigit i64 NIL)
  
-+(local) (malloc64 realloc64 alignedAlloc memcmp64 strlen64)
++(local) (gRealloc alignedAlloc gGetcwd gPread gPwrite gFread gFwrite gStrlen)
 +
-+(de T i8* malloc64 (i64))
-+(de T i8* realloc64 (i8* i64))
++(de T i8* gRealloc (i8* i64))
 +(de T i8* alignedAlloc (i64))
-+(de T i32 memcmp64 (i8* i8* i64))
-+(de T i64 strlen64 (i8*))
++(de T i8* gGetcwd (i8* i64))
++(de T i64 gPread (i32 i8* i64 i64))
++(de T i64 gPwrite (i32 i8* i64 i64))
++(de T i32 gFread (i8* i64 i64 i8*))
++(de T i32 gFwrite (i8* i64 i64 i8*))
++(de T i64 gStrlen (i8*))
 +
  (local) (stderrMsg gPrintf strErrno openRd openWr openRdWr openRdWrExcl
  openRdWrCreate openRdWrAppend openWrAppend fseekOfs fseek0 seek0 truncate0
@@ -122,49 +257,72 @@ index 925986d..af2b332 100644
                             (mkStr ($ "Font not found")) ) ) ) )
                 @ ) ) ) ) )
 diff --git a/src/io.l b/src/io.l
-index e166566..ac49bb4 100644
+index e166566..8372254 100644
 --- a/src/io.l
 +++ b/src/io.l
-@@ -1831,7 +1831,7 @@ selectErr)
-                   (? (=0 (val 3 Q)))  # Still at beginning of string
-                   (let S (ofs (i8* (val 4 Q)) 1)  # Pointer to second byte
-                      (while (set 3 Q (dec (val 3 Q)))  # Decrement index
--                        (? (=0 (memcmp (i8* (val 4 Q)) S @)))
-+                        (? (=0 (memcmp64 (i8* (val 4 Q)) S @)))
-                         (inc 'S) ) ) )
-                (? (=0 (dec 'I)))
-                (setq Q (i64* (val 2 Q))) ) )
-@@ -2295,7 +2295,7 @@ selectErr)
-                            (? (=0 (val 3 Q)))  # Still at beginning of string
-                            (let S (ofs (i8* (val 4 Q)) 1)  # Pointer to second byte
-                               (while (set 3 Q (dec (val 3 Q)))  # Decrement index
--                                 (? (=0 (memcmp (i8* (val 4 Q)) S @)))
-+                                 (? (=0 (memcmp64 (i8* (val 4 Q)) S @)))
-                                  (inc 'S) ) )
-                            (when (== Q M)  # On current max
-                               (setq M (i64* null))
+@@ -978,7 +978,7 @@ selectErr)
+       (T
+          (let (Mic (val $Mic)  P (i8* $Slot)  Cnt 4)
+             (loop
+-               (let N (write Mic P Cnt)
++               (let N (i64 (i32 (write Mic P Cnt)))
+                   (cond
+                      ((ge0 N)
+                         (? (=0 (dec 'Cnt N)))
 @@ -2790,7 +2790,7 @@ selectErr)
                    N (bufSize Nm)
                    P
                    (set $ReplPrmt
 -                     (alloc (val $ReplPrmt) (+ N (strlen Prmt))) ) )
-+                     (alloc (val $ReplPrmt) (+ N (strlen64 Prmt))) ) )
++                     (alloc (val $ReplPrmt) (+ N (gStrlen Prmt))) ) )
                 (bufString Nm P)
                 (strcpy (ofs P (dec N)) Prmt)
                 P ) )
 diff --git a/src/lib.c b/src/lib.c
-index 114ae1c..fd75345 100644
+index 114ae1c..c3c7332 100644
 --- a/src/lib.c
 +++ b/src/lib.c
-@@ -748,6 +748,28 @@ int chance(int64_t m) {
+@@ -448,7 +448,7 @@ int readyOut(struct pollfd *p) {
+ }
+ 
+ // Locking
+-int32_t rdLock(int32_t fd, off_t n, off_t len, int wait) {
++int32_t rdLock(int32_t fd, int64_t n, int64_t len, int wait) {
+    struct flock fl;
+ 
+    fl.l_type = F_RDLCK;
+@@ -458,7 +458,7 @@ int32_t rdLock(int32_t fd, off_t n, off_t len, int wait) {
+    return (int32_t)fcntl(fd, wait? F_SETLKW : F_SETLK, &fl);
+ }
+ 
+-int32_t wrLock(int32_t fd, off_t n, off_t len, int wait) {
++int32_t wrLock(int32_t fd, int64_t n, int64_t len, int wait) {
+    struct flock fl;
+ 
+    fl.l_type = F_WRLCK;
+@@ -468,7 +468,7 @@ int32_t wrLock(int32_t fd, off_t n, off_t len, int wait) {
+    return (int32_t)fcntl(fd, wait? F_SETLKW : F_SETLK, &fl);
+ }
+ 
+-int32_t unLock(int32_t fd, off_t n, off_t len) {
++int32_t unLock(int32_t fd, int64_t n, int64_t len) {
+    struct flock fl;
+ 
+    fl.l_type = F_UNLCK;
+@@ -478,7 +478,7 @@ int32_t unLock(int32_t fd, off_t n, off_t len) {
+    return (int32_t)fcntl(fd, F_SETLK, &fl);
+ }
+ 
+-int32_t getLock(int32_t fd, off_t n, off_t len) {
++int32_t getLock(int32_t fd, int64_t n, int64_t len) {
+    struct flock fl;
+ 
+    fl.l_type = F_WRLCK;
+@@ -748,6 +748,40 @@ int chance(int64_t m) {
     return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
  }
  
-+void *malloc64(int64_t n) {
-+   return malloc(n);
-+}
-+
-+void *realloc64(void *p, int64_t n) {
++void *gRealloc(void *p, int64_t n) {
 +   return realloc(p, n);
 +}
 +
@@ -174,11 +332,27 @@ index 114ae1c..fd75345 100644
 +   return posix_memalign(&p, 16, n)? NULL : p;
 +}
 +
-+int memcmp64(void *p, void *q, int64_t n) {
-+   return memcmp(p, q, n);
++char *gGetcwd(char *buf, int64_t n) {
++   return getcwd(buf, n);
 +}
 +
-+int64_t strlen64(char *s) {
++int64_t gPread(int32_t fd, void *buf, int64_t n, int64_t ofs) {
++   return pread(fd, buf, n, ofs);
++}
++
++int64_t gPwrite(int32_t fd, void *buf, int64_t n, int64_t ofs) {
++   return pwrite(fd, buf, n, ofs);
++}
++
++int32_t gFread(void *p, int64_t siz, int64_t cnt, FILE *fp) {
++   return (int32_t)fread(p, siz, cnt, fp);
++}
++
++int32_t gFwrite(void *p, int64_t siz, int64_t cnt, FILE *fp) {
++   return (int32_t)fwrite(p, siz, cnt, fp);
++}
++
++int64_t gStrlen(char *s) {
 +   return strlen(s);
 +}
 +
@@ -186,9 +360,45 @@ index 114ae1c..fd75345 100644
  // Case mappings from the GNU Kaffe Project
  #define CHAR_UPPERCASE  1
 diff --git a/src/lib.so.c b/src/lib.so.c
-index 51a4551..1e655e2 100644
+index 51a4551..df502c5 100644
 --- a/src/lib.so.c
 +++ b/src/lib.so.c
+@@ -328,7 +328,7 @@ int readyOut(struct pollfd *p) {
+ }
+ 
+ // Locking
+-int32_t rdLock(int32_t fd, off_t n, off_t len, int wait) {
++int32_t rdLock(int32_t fd, int64_t n, int64_t len, int wait) {
+    struct flock fl;
+ 
+    fl.l_type = F_RDLCK;
+@@ -338,7 +338,7 @@ int32_t rdLock(int32_t fd, off_t n, off_t len, int wait) {
+    return (int32_t)fcntl(fd, wait? F_SETLKW : F_SETLK, &fl);
+ }
+ 
+-int32_t wrLock(int32_t fd, off_t n, off_t len, int wait) {
++int32_t wrLock(int32_t fd, int64_t n, int64_t len, int wait) {
+    struct flock fl;
+ 
+    fl.l_type = F_WRLCK;
+@@ -348,7 +348,7 @@ int32_t wrLock(int32_t fd, off_t n, off_t len, int wait) {
+    return (int32_t)fcntl(fd, wait? F_SETLKW : F_SETLK, &fl);
+ }
+ 
+-int32_t unLock(int32_t fd, off_t n, off_t len) {
++int32_t unLock(int32_t fd, int64_t n, int64_t len) {
+    struct flock fl;
+ 
+    fl.l_type = F_UNLCK;
+@@ -358,7 +358,7 @@ int32_t unLock(int32_t fd, off_t n, off_t len) {
+    return (int32_t)fcntl(fd, F_SETLK, &fl);
+ }
+ 
+-int32_t getLock(int32_t fd, off_t n, off_t len) {
++int32_t getLock(int32_t fd, int64_t n, int64_t len) {
+    struct flock fl;
+ 
+    fl.l_type = F_WRLCK;
 @@ -375,6 +375,35 @@ const int64_t JmpBufSize = sizeof(jmp_buf);
  jmp_buf QuitRst;
  jmp_buf SoRst;
@@ -225,15 +435,11 @@ index 51a4551..1e655e2 100644
  #define _GNU_SOURCE
  #define __USE_GNU
  #include <dlfcn.h>
-@@ -390,6 +419,28 @@ int chance(int64_t m) {
+@@ -390,6 +419,40 @@ int chance(int64_t m) {
     return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
  }
  
-+void *malloc64(int64_t n) {
-+   return malloc(n);
-+}
-+
-+void *realloc64(void *p, int64_t n) {
++void *gRealloc(void *p, int64_t n) {
 +   return realloc(p, n);
 +}
 +
@@ -243,11 +449,27 @@ index 51a4551..1e655e2 100644
 +   return posix_memalign(&p, 16, n)? NULL : p;
 +}
 +
-+int memcmp64(void *p, void *q, int64_t n) {
-+   return memcmp(p, q, n);
++char *gGetcwd(char *buf, int64_t n) {
++   return getcwd(buf, n);
 +}
 +
-+int64_t strlen64(char *s) {
++int64_t gPread(int32_t fd, void *buf, int64_t n, int64_t ofs) {
++   return pread(fd, buf, n, ofs);
++}
++
++int64_t gPwrite(int32_t fd, void *buf, int64_t n, int64_t ofs) {
++   return pwrite(fd, buf, n, ofs);
++}
++
++int32_t gFread(void *p, int64_t siz, int64_t cnt, FILE *fp) {
++   return (int32_t)fread(p, siz, cnt, fp);
++}
++
++int32_t gFwrite(void *p, int64_t siz, int64_t cnt, FILE *fp) {
++   return (int32_t)fwrite(p, siz, cnt, fp);
++}
++
++int64_t gStrlen(char *s) {
 +   return strlen(s);
 +}
 +
@@ -342,7 +564,7 @@ index 0000000..673f1a5
 +                        C ) ) )
 +               (T (prinl L)) ) ) ) ) )
 diff --git a/src/main.l b/src/main.l
-index 6856fe1..ff13643 100644
+index 6856fe1..79241b1 100644
 --- a/src/main.l
 +++ b/src/main.l
 @@ -157,16 +157,21 @@ _getStdin _putStdout)
@@ -354,7 +576,7 @@ index 6856fe1..ff13643 100644
  
  (de i8* alloc ((i8* . Ptr) (i64 . Siz))
 -   (unless (realloc Ptr Siz)   # Reallocate pointer
-+   (unless (realloc64 Ptr Siz)   # Reallocate pointer
++   (unless (gRealloc Ptr Siz)   # Reallocate pointer
 +      (giveup ($ "No memory")) )
 +   @ )
 +
@@ -375,10 +597,42 @@ index 6856fe1..ff13643 100644
           (let N (val $PilLen)
              (set P 0)
 -            (let (Len (strlen S)  Q (b8 (+ N Len (+ 4 3 1))))
-+            (let (Len (strlen64 S)  Q (b8 (+ N Len (+ 4 3 1))))
++            (let (Len (gStrlen S)  Q (b8 (+ N Len (+ 4 3 1))))
                 (if (strchr S (char "/"))
                    (strcpy Q S)
                    (when N
+@@ -1076,7 +1081,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+ 
+ # (pwd) -> sym
+ (de _Pwd (Exe)
+-   (let P (getcwd null 0)
++   (let P (gGetcwd null 0)
+       (if P
+          (prog1 (mkStr P) (free P))
+          $Nil ) ) )
+@@ -1085,7 +1090,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+ (de _Cd (Exe)
+    (let
+       (Nm (xName (evSym (cdr Exe)))
+-         P (getcwd null 0) )
++         P (gGetcwd null 0) )
+       (if P
+          (prog1
+             (if (lt0 (chdir (dirString Nm (b8 (pathSize Nm)))))
+@@ -1117,11 +1122,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                            (if (lt0 (poll Poll 2 -1))
+                               (? (<> (gErrno) EINTR))
+                               (when (readyIn Poll)
+-                                 (let N (read 0 Buf BUFSIZ)
++                                 (let N (i64 (i32 (read 0 Buf BUFSIZ)))
+                                     (? (le0 N))
+                                     (write Fd Buf N) ) )
+                               (when (readyIn (ofs Poll 1))
+-                                 (let N (read Fd Buf BUFSIZ)
++                                 (let N (i64 (i32 (read Fd Buf BUFSIZ)))
+                                     (? (le0 N))
+                                     (write 1 Buf N) ) ) ) )
+                         (exit 0) ) ) )
 @@ -1832,7 +1837,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
              Y ) ) ) )
  
@@ -388,18 +642,12 @@ index 6856fe1..ff13643 100644
  
  (de void init ((i32 . Ac) (i8** . Av))
     (set
-@@ -1852,12 +1857,12 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
-                   (and
-                      (== Q (+ P 1))
-                      (== (val P) (char ".")) ) )
--               (let (N (+ (- Q P) 1)  H (malloc (+ N 1)))
-+               (let (N (+ (- Q P) 1)  H (malloc64 (+ N 1)))
-                   (set $PilHome H  $PilLen N)
+@@ -1857,7 +1862,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                    (memcpy H P N)
                    (set (ofs H N) 0) ) ) ) ) )
     (when (getenv ($ "HOME"))
 -      (set $UsrHome @  $UsrLen (strlen @)) )
-+      (set $UsrHome @  $UsrLen (strlen64 @)) )
++      (set $UsrHome @  $UsrLen (gStrlen @)) )
     (heapAlloc)
     (let P $Nil  # Init internal symbols
        (loop

@@ -34,7 +34,7 @@ jobs:
       - name: Packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf xvfb libsdl2-dev imagemagick libgl1-mesa-dri
           mkdir v8
           git archive "$ARMV7_CI" armv7 | tar -x -C v8
           v8/armv7/llvm.sh "$LLVM"
@@ -80,6 +80,21 @@ jobs:
           sh rounds.sh "$ROUNDS" | tee ../rounds.log
           node ../../min/summary.mjs < ../rounds.log
 
+      - name: x86-64 libc calls and frame buffer
+        if: ${{ !cancelled() }}
+        run: min/calls.sh x86/run
+
+      - name: sdl2gui demos under Xvfb
+        if: ${{ !cancelled() }}
+        run: min/sdl.sh
+
+      - name: Screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdl2gui
+          path: shots
+
       - name: armv7 build
         if: ${{ !cancelled() }}
         run: |
@@ -94,6 +109,48 @@ jobs:
           cd arm/run
           sh rounds.sh "$ROUNDS" qemu-arm -L /usr/arm-linux-gnueabihf | tee ../rounds.log
           node ../../min/summary.mjs < ../rounds.log
+
+      - name: armv7 libc calls and frame buffer under qemu-arm
+        if: ${{ !cancelled() }}
+        run: min/calls.sh arm/run qemu-arm -L /usr/arm-linux-gnueabihf
+
+      - name: armv7 read and write results in _Ctty and _Sync, assembly
+        if: ${{ !cancelled() }}
+        run: min/abi2.sh
+
+  arm64:
+    name: arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone -b ep/min "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Host pil21, Minlib with the patches
+        run: min/prepare.sh a64
+
+      - name: arm64 build
+        run: |
+          min/build.sh a64
+          min/stage.sh a64 "$PWD/a64/run" clang
+          min/size.sh a64
+
+      - name: arm64 checks
+        run: |
+          for k in minlib so min; do
+            (cd a64/run/$k && ./sotest)
+          done
+          min/calls.sh a64/run
 
   android:
     name: Android emulator
@@ -150,12 +207,17 @@ jobs:
             -camera-back none -camera-front none -memory 2048 -cores 4 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
 
       - name: Host pil21, Minlib with the patches
-        run: min/prepare.sh android
+        run: min/prepare.sh android android64
 
       - name: armv7 build
         run: |
           min/android.sh build android
           min/size.sh android
+
+      - name: arm64 build
+        run: |
+          min/android.sh build android64
+          min/size.sh android64
 
       - name: Wait for Android
         run: |
@@ -173,8 +235,12 @@ jobs:
           adb shell getprop ro.enable.native.bridge.exec
           adb shell grep -m 1 "'model name'" /proc/cpuinfo
 
-      - name: armv7 checks and times on the emulator
+      - name: armv7 checks, times, libc calls and frame buffer on the emulator
         run: min/android.sh run android "$ROUNDS"
+
+      - name: arm64 checks, libc calls and frame buffer on the emulator, translated
+        if: ${{ !cancelled() }}
+        run: min/android.sh run android64
 
       - name: Emulator log
         if: failure()
