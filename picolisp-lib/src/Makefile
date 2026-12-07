@@ -13,6 +13,13 @@ STRIP = strip
 OS = $(shell uname)
 CPU = $(shell uname -m)
 
+TARGET =
+ifneq ($(TARGET),)
+	TFLAGS = --target=$(TARGET)
+	ASM += -mtriple=$(TARGET)
+	LLC += -mtriple=$(TARGET)
+endif
+
 LIB = ../lib
 
 INC = vers.l defs.l glob.l dec.l $(wildcard ../../core/*.l)
@@ -24,7 +31,7 @@ all: $(LIB)/picolisp.so
 # Base system as shared library
 $(LIB)/picolisp.so: picolisp.so.bc
 	$(LLC) picolisp.so.bc -relocation-model=pic -o picolisp.so.s
-	$(CC) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
+	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
 	$(STRIP) $(LIB)/picolisp.so
 
 picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc
@@ -37,10 +44,10 @@ base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(FILES)
 	$(PIL)/pil $(PIL)/src/lib/llvm.l -quiche lib/so.l main.l lib/files.l -bye > base.so.ll
 
 lib.so.bc: pico.h lib.so.c ../../core/pico.h ../../core/lib.c
-	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
+	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
 
 lib.fb.bc: lib.fb.c
-	$(CC) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
 
 # Clean up
 clean:
