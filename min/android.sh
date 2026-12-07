@@ -21,12 +21,15 @@ case $1 in
       link "$v/pil21/src/minlib.so" "$v/pil21/lib/minlib.so"
       link "$v/minlib/src/picolisp.so" "$v/minlib/lib/picolisp.so"
       min/stage.sh "$v" "$dir" "$ndk/bin/clang" --target=$target
-      "$ndk/bin/clang" --target=$target -O2 -o "$v/run/wall" min/wall.c
+      "$ndk/bin/clang" --target=x86_64-linux-android26 -O2 -o "$v/run/wall" min/wall.c
       ;;
    run)
       adb shell rm -rf "$dir"
       adb push "$v/run" "$dir"
       adb shell "chmod 755 $dir/wall $dir/*/sotest $dir/*/empty"
+      for k in minlib so min; do
+         adb shell "cd $dir/$k && ./sotest"
+      done
       adb shell "cd $dir && sh rounds.sh $3" | tee "$v/rounds.log"
       node min/summary.mjs < "$v/rounds.log"
       ;;
