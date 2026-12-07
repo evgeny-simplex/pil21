@@ -18,21 +18,24 @@ const lastAt = (s) => tested.map(scope).lastIndexOf(s);
 const row = ({ sha, n, subject }) => ({ sha, n, subject, scope: subject.replace(/:.*/, '') });
 const arm = lastAt('arm32');
 const firstCore = at('core');
-const lastMove = Math.max(lastAt('core'), lastAt('move'));
+let extEnd = firstCore;
+while (extEnd >= 0 && extEnd + 1 < tested.length && ['core', 'move'].includes(scope(tested[extEnd + 1]))) extEnd++;
+const last = tested.length - 1;
+const pick = (...ks) => [...new Set(ks.filter((k) => k >= 0))].sort((a, b) => a - b).map((k) => tested[k]);
 const out = {
   head,
   first: tested[0].sha,
   all: tested.map(row),
   arm32: arm < 0 ? [] : tested.slice(arm).map(row),
-  android: arm < 0 ? [] : [...new Set([tested[arm], tested[lastMove], tested.at(-1)])].filter(Boolean).map(row),
-  coverage: [...new Set([tested[at('test')], tested[lastMove], tested.at(-1)])].filter(Boolean).map(row),
-  macos: [...new Set([tested[0], tested[lastMove], tested.at(-1)])].filter(Boolean).map(row),
-  regen: firstCore < 0 ? null : { from: git('rev-parse', `${tested[firstCore].sha}^`), to: tested[lastMove].sha },
+  android: arm < 0 ? [] : pick(arm, last).map(row),
+  coverage: pick(at('test'), firstCore - 1, extEnd, last).map((c) => ({ ...row(c), core: tested.indexOf(c) <= extEnd ? tested[extEnd].sha : c.sha })),
+  macos: pick(firstCore - 1, extEnd, last).map(row),
+  regen: firstCore < 0 ? null : { from: git('rev-parse', `${tested[firstCore].sha}^`), to: tested[extEnd].sha },
   stages: [],
 };
 if (firstCore >= 0) {
   const moved = [];
-  tested.slice(firstCore, lastMove + 1).forEach((c, k, l) => {
+  tested.slice(firstCore, extEnd + 1).forEach((c, k, l) => {
     const m = c.subject.match(/^move: shared (?:forms|items) of (\S+)/);
     if (m) moved.push(m[1]);
     const stage = k === l.length - 1 ? 'all' : m ? 'move:' + moved.join(',') : k === 0 ? 'scaffold' : 'decl';

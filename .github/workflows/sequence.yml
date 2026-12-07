@@ -286,8 +286,8 @@ jobs:
       - name: Build
         run: ci/build.sh x p
 
-      - name: Instrumented run of the functions core/ holds after the extraction
-        run: ci/coverage.sh x "${{ fromJSON(needs.commits.outputs.regen).to }}"
+      - name: Instrumented run of the functions in core/ at the end of the extraction, or at this commit after it
+        run: ci/coverage.sh x "${{ matrix.commit.core }}" "${{ needs.commits.outputs.first }}"
 
       - name: Profiles
         if: ${{ !cancelled() }}
@@ -305,7 +305,7 @@ jobs:
       fail-fast: false
       matrix:
         commit: ${{ fromJSON(needs.commits.outputs.macos) }}
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - name: Clone

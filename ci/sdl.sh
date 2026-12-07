@@ -18,16 +18,27 @@ for k in minlib this; do
 done
 Xvfb :99 -screen 0 1024x768x24 > shots/xvfb.log 2>&1 &
 export DISPLAY=:99
-sleep 2
+until import -window root shots/blank.png 2> /dev/null; do
+   sleep 1
+done
 for k in minlib this; do
    for g in sdl2gui nodbg; do
       for t in test1 test2; do
          s=$k-$g-$t
-         (cd "sdl/$k" && exec timeout 10 "./$g" "(co 'gui (load \"$t.l\"))") > "shots/$s.log" 2>&1 &
-         sleep 6
-         import -window root "shots/$s.png"
-         wait $!
-         echo "$s: exit status $?, $(convert "shots/$s.png" -format '%k colours' info:)"
+         (cd "sdl/$k" && exec timeout 40 "./$g" "(co 'gui (load \"$t.l\"))") > "shots/$s.log" 2>&1 &
+         pid=$!
+         rm -f "shots/$s.png"
+         for i in $(seq 30); do
+            sleep 1
+            import -window root shots/next.png
+            if [ "$(convert shots/next.png -format '%k' info:)" -gt 1 ] && cmp -s shots/next.png "shots/$s.png"; then
+               break
+            fi
+            mv shots/next.png "shots/$s.png"
+         done
+         kill "$pid"
+         wait "$pid"
+         echo "$s: stable after $i s, exit status $?, $(convert "shots/$s.png" -format '%k colours' info:)"
          cat "shots/$s.log"
       done
    done

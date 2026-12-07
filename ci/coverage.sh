@@ -3,6 +3,7 @@ set -euo pipefail
 
 x=$1
 to=$2
+first=$3
 root=$PWD
 cov=$root/cov
 mkdir -p "$cov/prof" "$cov/run"
@@ -61,4 +62,4 @@ for g in suite so lib proposed reflect-so reflect-lib; do
    fi
    shows+=("$cov/$g.txt")
 done
-node ci/coverage.mjs "$cov/corefns.txt" "$cov/coverage.json" "${shows[@]}" | tee "$cov/coverage.txt"
+node ci/coverage.mjs "$cov/corefns.txt" "$cov/coverage.json" "$BASE" "$first" "${shows[@]}" | tee "$cov/coverage.txt"
