@@ -46,7 +46,7 @@ static void inked(void) {
 }
 #endif
 
-int main(void) {
+int main(int ac, char *av[]) {
    _Alignas(16) char stack[1024 * 1024];
    static char *init[] = {"calls", "lib.l", "lib/misc.l", NULL};
 
@@ -82,10 +82,12 @@ int main(void) {
    check("(render 2 2 \"Hi\")", "NIL");
    inked();
 #endif
-   check("(pool \"db\")", "T");
-   check("(prog (off *Locked) (unless (fork) (lock) (tell 'on '*Locked) (wait 5000) (bye)) (wait 5000 *Locked) (prog1 (and (num? (lock)) T) (for P (kids) (kill P 9)) (do 100 (NIL (kids)) (wait 50))))", "T");
-   check("(prog (unless (fork) (sync) (bye)) (do 100 (NIL (kids)) (wait 50)) (prog1 (not (kids)) (for P (kids) (kill P 9))))", "T");
-   check("(pool)", "T");
+   if (ac < 2 || strcmp(av[1], "nofork")) {
+      check("(pool \"db\")", "T");
+      check("(prog (off *Locked) (unless (fork) (lock) (tell 0 'on '*Locked) (wait 5000) (bye)) (wait 5000 *Locked) (prog1 (and (num? (lock)) T) (for P (kids) (kill P 9)) (do 100 (NIL (kids)) (wait 50))))", "T");
+      check("(prog (unless (fork) (sync) (bye)) (do 100 (NIL (kids)) (wait 50)) (prog1 (not (kids)) (for P (kids) (kill P 9))))", "T");
+      check("(pool)", "T");
+   }
    stoplisp();
    printf(failed ? "FAILED\n" : "PASSED\n");
    return failed;

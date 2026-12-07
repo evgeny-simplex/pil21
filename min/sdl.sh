@@ -17,6 +17,7 @@ Xvfb :99 -screen 0 1024x768x24 > shots/xvfb.log 2>&1 &
 export DISPLAY=:99
 sleep 2
 for k in minlib min; do
+   echo "$k: $(cd "sdl/$k" && timeout 5 ./sdl2gui "(getd 'clear)" 2>&1 | head -n 3)"
    for t in test1 test2; do
       (cd "sdl/$k" && exec timeout 10 ./sdl2gui "(co 'gui (load \"$t.l\"))") > "shots/$k-$t.log" 2>&1 &
       sleep 6

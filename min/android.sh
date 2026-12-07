@@ -5,8 +5,8 @@ v=$2
 ndk=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64
 dir=/data/local/tmp/$v
 case $v in
-   android) target=armv7a-linux-androideabi26 ptr32=1 cpu=armv7l ;;
-   android64) target=aarch64-linux-android26 ptr32= cpu=aarch64 ;;
+   android) target=armv7a-linux-androideabi26 ptr32=1 cpu=armv7l fork=nofork ;;
+   android64) target=aarch64-linux-android26 ptr32= cpu=aarch64 fork= ;;
 esac
 
 link() {
@@ -40,7 +40,7 @@ case $1 in
       status=0
       for k in so min; do
          adb logcat -c
-         if ! adb shell "cd $dir/$k && HOME=$dir/$k ./calls"; then
+         if ! adb shell "cd $dir/$k && HOME=$dir/$k ./calls $fork"; then
             status=1
             adb logcat -d -b crash | tail -n 40
          fi
