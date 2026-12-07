@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+
+v=$2
+ndk=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64
+target=armv7a-linux-androideabi26
+dir=/data/local/tmp/min
+
+link() {
+   llc -mtriple=$target "$1.bc" -relocation-model=pic -filetype=obj -o "$1.o"
+   "$ndk/bin/clang" --target=$target "$1.o" -o "$2" -shared
+   "$ndk/bin/llvm-strip" "$2"
+}
+
+case $1 in
+   build)
+      vars=(TARGET=$target PTR32=1 OS=Android CPU=armv7l "CC=clang --sysroot=$ndk/sysroot")
+      make -C "$v/pil21/src" picolisp.so.bc minlib.so.bc "${vars[@]}"
+      make -C "$v/minlib/src" picolisp.so.bc PIL="$PWD/$v/pil21" "${vars[@]}"
+      link "$v/pil21/src/picolisp.so" "$v/pil21/lib/picolisp.so"
+      link "$v/pil21/src/minlib.so" "$v/pil21/lib/minlib.so"
+      link "$v/minlib/src/picolisp.so" "$v/minlib/lib/picolisp.so"
+      min/stage.sh "$v" "$dir" "$ndk/bin/clang" --target=$target
+      "$ndk/bin/clang" --target=$target -O2 -o "$v/run/wall" min/wall.c
+      ;;
+   run)
+      adb shell rm -rf "$dir"
+      adb push "$v/run" "$dir"
+      adb shell "chmod 755 $dir/wall $dir/*/sotest $dir/*/empty"
+      adb shell "cd $dir && sh rounds.sh $3" | tee "$v/rounds.log"
+      node min/summary.mjs < "$v/rounds.log"
+      ;;
+esac

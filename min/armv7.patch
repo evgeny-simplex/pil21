@@ -1,0 +1,498 @@
+diff --git a/src/Makefile b/src/Makefile
+index 0d5db4f..9ed5522 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -20,6 +20,14 @@ endif
+ OS = $(shell uname)
+ CPU = $(shell uname -m)
+ 
++TARGET =
++PTR32 =
++ifneq ($(TARGET),)
++	TFLAGS = --target=$(TARGET)
++	ASM += -mtriple=$(TARGET)
++	LLC += -mtriple=$(TARGET)
++endif
++
+ BIN = ../bin
+ LIB = ../lib
+ 
+@@ -57,7 +65,7 @@ lib.bc: pico.h lib.c
+ # Base system as shared library
+ $(LIB)/picolisp.so: picolisp.so.bc
+ 	$(LLC) picolisp.so.bc -relocation-model=pic -o picolisp.so.s
+-	$(CC) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
++	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
+ 	$(STRIP) $(LIB)/picolisp.so
+ 
+ picolisp.so.bc: base.so.bc lib.so.bc
+@@ -66,16 +74,17 @@ picolisp.so.bc: base.so.bc lib.so.bc
+ base.so.bc: base.so.ll
+ 	$(ASM) -o base.so.bc base.so.ll
+ 
+-base.so.ll: $(INC) $(SRC) lib/so.l
++base.so.ll: $(INC) $(SRC) lib/so.l lib/ptr32.l
+ 	$(PIL) lib/llvm.l -quiche lib/so.l main.l -bye > base.so.ll
+ 	rm base.map
++	$(if $(PTR32),$(PIL) lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
+ 
+ lib.so.bc: pico.h lib.so.c
+-	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
++	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
+ 
+ $(LIB)/minlib.so: minlib.so.bc
+ 	$(LLC) minlib.so.bc -relocation-model=pic -o minlib.so.s
+-	$(CC) minlib.so.s -o $(LIB)/minlib.so $(SHARED)
++	$(CC) $(TFLAGS) minlib.so.s -o $(LIB)/minlib.so $(SHARED)
+ 	$(STRIP) $(LIB)/minlib.so
+ 
+ minlib.so.bc: base.min.bc lib.so.bc lib.fb.bc
+@@ -84,12 +93,13 @@ minlib.so.bc: base.min.bc lib.so.bc lib.fb.bc
+ base.min.bc: base.min.ll
+ 	$(ASM) -o base.min.bc base.min.ll
+ 
+-base.min.ll: $(INC) $(SRC) lib/min.l fb.l lib/fonts.l
++base.min.ll: $(INC) $(SRC) lib/min.l fb.l lib/fonts.l lib/ptr32.l
+ 	$(PIL) lib/llvm.l -quiche lib/min.l main.l -bye > base.min.ll
+ 	rm base.map
++	$(if $(PTR32),$(PIL) lib/ptr32.l -bye < base.min.ll > base32.min.ll && mv base32.min.ll base.min.ll)
+ 
+ lib.fb.bc: lib.fb.c
+-	$(CC) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
++	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+ 
+ # Extension libraries
+ $(LIB)/ext.so: ext.bc
+diff --git a/src/dec.l b/src/dec.l
+index b30e6d8..e0134d8 100644
+--- a/src/dec.l
++++ b/src/dec.l
+@@ -106,14 +106,12 @@
+    (pad 4 i8) )         # Padding
+ 
+ # libc
+-(local) (malloc realloc free fork getenv setenv getpid getpgrp setsid alarm
++(local) (free fork getenv setenv getpid getpgrp setsid alarm
+ setpgid execvp isatty openpty login_tty tcgetattr tcgetpgrp tcsetpgrp read write
+ pread pwrite fread fwrite putc_unlocked getc_unlocked fopen fflush feof fclose
+-fileno fsync pipe memcmp strlen strcpy strdup strcmp strchr strrchr dlsym
++fileno fsync pipe strcpy strdup strcmp strchr strrchr dlsym
+ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
+ 
+-(de T i8* malloc (i64))
+-(de T i8* realloc (i8* i64))
+ (de T void free (i8*))
+ (de T i32 fork ())
+ (de T i8* getenv (i8*))
+@@ -147,8 +145,6 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
+ (de T i32 fileno (i8*))
+ (de T i32 fsync (i32))
+ (de T i32 pipe (i32*))
+-(de T i32 memcmp (i8* i8* i64))
+-(de T i64 strlen (i8*))
+ (de T i8* strcpy (i8* i8*))
+ (de T i8* strdup (i8*))
+ (de T i32 strcmp (i8* i8*))
+@@ -183,6 +179,14 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
+ (var Fsign i1 NIL)  # Float conversion
+ (var Fdigit i64 NIL)
+ 
++(local) (malloc64 realloc64 alignedAlloc memcmp64 strlen64)
++
++(de T i8* malloc64 (i64))
++(de T i8* realloc64 (i8* i64))
++(de T i8* alignedAlloc (i64))
++(de T i32 memcmp64 (i8* i8* i64))
++(de T i64 strlen64 (i8*))
++
+ (local) (stderrMsg gPrintf strErrno openRd openWr openRdWr openRdWrExcl
+ openRdWrCreate openRdWrAppend openWrAppend fseekOfs fseek0 seek0 truncate0
+ socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
+diff --git a/src/fb.l b/src/fb.l
+index 925986d..af2b332 100644
+--- a/src/fb.l
++++ b/src/fb.l
+@@ -39,7 +39,7 @@
+                               (if (val Q)
+                                  $Nil
+                                  (set Q 1)
+-                                 (mkStr (ssfnLoad (inc Q))) ) ) )
++                                 (mkStr (ssfnLoad (ofs Q 8))) ) ) )
+                         (? (=0 (val (setq P (ofs P 2))))
+                            (mkStr ($ "Font not found")) ) ) ) )
+                @ ) ) ) ) )
+diff --git a/src/io.l b/src/io.l
+index e166566..ac49bb4 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -1831,7 +1831,7 @@ selectErr)
+                   (? (=0 (val 3 Q)))  # Still at beginning of string
+                   (let S (ofs (i8* (val 4 Q)) 1)  # Pointer to second byte
+                      (while (set 3 Q (dec (val 3 Q)))  # Decrement index
+-                        (? (=0 (memcmp (i8* (val 4 Q)) S @)))
++                        (? (=0 (memcmp64 (i8* (val 4 Q)) S @)))
+                         (inc 'S) ) ) )
+                (? (=0 (dec 'I)))
+                (setq Q (i64* (val 2 Q))) ) )
+@@ -2295,7 +2295,7 @@ selectErr)
+                            (? (=0 (val 3 Q)))  # Still at beginning of string
+                            (let S (ofs (i8* (val 4 Q)) 1)  # Pointer to second byte
+                               (while (set 3 Q (dec (val 3 Q)))  # Decrement index
+-                                 (? (=0 (memcmp (i8* (val 4 Q)) S @)))
++                                 (? (=0 (memcmp64 (i8* (val 4 Q)) S @)))
+                                  (inc 'S) ) )
+                            (when (== Q M)  # On current max
+                               (setq M (i64* null))
+@@ -2790,7 +2790,7 @@ selectErr)
+                   N (bufSize Nm)
+                   P
+                   (set $ReplPrmt
+-                     (alloc (val $ReplPrmt) (+ N (strlen Prmt))) ) )
++                     (alloc (val $ReplPrmt) (+ N (strlen64 Prmt))) ) )
+                (bufString Nm P)
+                (strcpy (ofs P (dec N)) Prmt)
+                P ) )
+diff --git a/src/lib.c b/src/lib.c
+index 114ae1c..fd75345 100644
+--- a/src/lib.c
++++ b/src/lib.c
+@@ -748,6 +748,28 @@ int chance(int64_t m) {
+    return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
+ }
+ 
++void *malloc64(int64_t n) {
++   return malloc(n);
++}
++
++void *realloc64(void *p, int64_t n) {
++   return realloc(p, n);
++}
++
++void *alignedAlloc(int64_t n) {
++   void *p;
++
++   return posix_memalign(&p, 16, n)? NULL : p;
++}
++
++int memcmp64(void *p, void *q, int64_t n) {
++   return memcmp(p, q, n);
++}
++
++int64_t strlen64(char *s) {
++   return strlen(s);
++}
++
+ 
+ // Case mappings from the GNU Kaffe Project
+ #define CHAR_UPPERCASE  1
+diff --git a/src/lib.so.c b/src/lib.so.c
+index 51a4551..1e655e2 100644
+--- a/src/lib.so.c
++++ b/src/lib.so.c
+@@ -375,6 +375,35 @@ const int64_t JmpBufSize = sizeof(jmp_buf);
+ jmp_buf QuitRst;
+ jmp_buf SoRst;
+ 
++#ifdef __arm__
++__asm__(
++   ".text\n"
++   ".arm\n"
++   ".fpu vfpv3-d16\n"
++   ".p2align 2\n"
++   ".globl setjmp\n"
++   ".hidden setjmp\n"
++   ".type setjmp, %function\n"
++   "setjmp:\n"
++   "   stmia r0, {r4-r11, lr}\n"
++   "   str sp, [r0, #36]\n"
++   "   add r1, r0, #40\n"
++   "   vstmia r1, {d8-d15}\n"
++   "   mov r0, #0\n"
++   "   bx lr\n"
++   ".globl longjmp\n"
++   ".hidden longjmp\n"
++   ".type longjmp, %function\n"
++   "longjmp:\n"
++   "   add r2, r0, #40\n"
++   "   vldmia r2, {d8-d15}\n"
++   "   ldmia r0, {r4-r11, lr}\n"
++   "   ldr sp, [r0, #36]\n"
++   "   movs r0, r1\n"
++   "   moveq r0, #1\n"
++   "   bx lr\n" );
++#endif
++
+ #define _GNU_SOURCE
+ #define __USE_GNU
+ #include <dlfcn.h>
+@@ -390,6 +419,28 @@ int chance(int64_t m) {
+    return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
+ }
+ 
++void *malloc64(int64_t n) {
++   return malloc(n);
++}
++
++void *realloc64(void *p, int64_t n) {
++   return realloc(p, n);
++}
++
++void *alignedAlloc(int64_t n) {
++   void *p;
++
++   return posix_memalign(&p, 16, n)? NULL : p;
++}
++
++int memcmp64(void *p, void *q, int64_t n) {
++   return memcmp(p, q, n);
++}
++
++int64_t strlen64(char *s) {
++   return strlen(s);
++}
++
+ 
+ // Case mappings from the GNU Kaffe Project
+ #define CHAR_UPPERCASE  1
+diff --git a/src/lib/ex.l b/src/lib/ex.l
+index bb16a7c..9b16bcc 100644
+--- a/src/lib/ex.l
++++ b/src/lib/ex.l
+@@ -3,6 +3,7 @@
+ (symbols '(llvm))
+ 
+ (exclude
++   serve
+    picolisp
+    evaluate
+    reflect
+diff --git a/src/lib/fonts.l b/src/lib/fonts.l
+index ced9e07..58010b5 100644
+--- a/src/lib/fonts.l
++++ b/src/lib/fonts.l
+@@ -19,16 +19,16 @@
+                   (make (while (rd 1) (link @))) ) ) )
+          Lst ) )
+    (for L Lst
+-      (prinl "@$" (++ L) " = global [" (inc (length L)) " x i8] [")
+-      (prinl "   i8 0,")  # "Loaded flag
++      (prinl "@$" (++ L) " = global [" (+ 8 (length L)) " x i8] [")
++      (prinl "   i8 0, i8 0, i8 0, i8 0, i8 0, i8 0, i8 0, i8 0,")  # "Loaded flag
+       (space 3)
+       (loop  # Font data
+          (prin "i8 " (++ L))
+          (NIL L)
+          (prin ", ") )
+-      (prinl "\n]") )
++      (prinl "\n], align 8") )
+    (prinl "@$Fonts = global [" (inc (* 2 (length Lst))) " x i8*] [")
+    (for L Lst
+       (prinl "  i8* " (llvm~$ (car L)) ",")
+-      (prinl "  i8* bitcast ([" (length (cdr L)) " x i8]* @$" (car L) " to i8*),") )
++      (prinl "  i8* bitcast ([" (+ 8 (length (cdr L))) " x i8]* @$" (car L) " to i8*),") )
+    (prinl "  i8* null ]") )
+diff --git a/src/lib/ptr32.l b/src/lib/ptr32.l
+new file mode 100644
+index 0000000..673f1a5
+--- /dev/null
++++ b/src/lib/ptr32.l
+@@ -0,0 +1,44 @@
++(de word32 (N)
++   (if (> N 2147483647)
++      (- N 4294967296)
++      N ) )
++
++(de words (N)
++   (when (lt0 N)
++      (inc 'N 18446744073709551616) )
++   (pack
++      "  i32 " (word32 (& N 4294967295))
++      ", i32 " (word32 (>> 32 N)) ) )
++
++(in NIL
++   (let Tab NIL
++      (until (eof)
++         (let L (line T)
++            (cond
++               ((not Tab)
++                  (if
++                     (and
++                        (pre? "@" L)
++                        (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") (chop L)) )
++                     (prog
++                        (on Tab)
++                        (prinl (pack @A) "[" (* 2 (format (pack @N))) " x i32] [") )
++                     (prinl L) ) )
++               ((pre? "]" L)
++                  (off Tab)
++                  (prinl L) )
++               ((pre? "  i64 " L)
++                  (let
++                     (S (chop L)
++                        C (and (= "," (last S)) ",")
++                        R (nth S 7) )
++                     (and C (setq R (head -1 R)))
++                     (prinl
++                        (if (pre? "ptrtoint (" (pack R))
++                           (pack
++                              "  i32 ptrtoint ("
++                              (head (- (length R) 18) (nth R 11))
++                              " to i32), i32 0" )
++                           (words (format (pack R))) )
++                        C ) ) )
++               (T (prinl L)) ) ) ) ) )
+diff --git a/src/main.l b/src/main.l
+index 6856fe1..ff13643 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -157,16 +157,21 @@ _getStdin _putStdout)
+    (exit 127) )
+ 
+ # Memory
+-(local) (alloc heapAlloc)
++(local) (alloc alloc16 heapAlloc)
+ 
+ (de i8* alloc ((i8* . Ptr) (i64 . Siz))
+-   (unless (realloc Ptr Siz)   # Reallocate pointer
++   (unless (realloc64 Ptr Siz)   # Reallocate pointer
++      (giveup ($ "No memory")) )
++   @ )
++
++(de i8* alloc16 ((i64 . Siz))
++   (unless (alignedAlloc Siz)
+       (giveup ($ "No memory")) )
+    @ )
+ 
+ (de void heapAlloc ()
+    (let
+-      (H (any (alloc null (* 8 (inc HEAP))))
++      (H (any (alloc16 (* 8 (inc HEAP))))
+          P (ofs H HEAP)
+          A (val $Avail) )
+       (set P (val $Heaps)  $Heaps H)
+@@ -769,7 +774,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+          (val 2 P)
+          (let N (val $PilLen)
+             (set P 0)
+-            (let (Len (strlen S)  Q (b8 (+ N Len (+ 4 3 1))))
++            (let (Len (strlen64 S)  Q (b8 (+ N Len (+ 4 3 1))))
+                (if (strchr S (char "/"))
+                   (strcpy Q S)
+                   (when N
+@@ -1832,7 +1837,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+             Y ) ) ) )
+ 
+ # Main entry points
+-(local) (init signals sigChld main stoplisp picolisp evaluate reflect)
++(local) (init signals sigChld main stoplisp serve picolisp evaluate reflect)
+ 
+ (de void init ((i32 . Ac) (i8** . Av))
+    (set
+@@ -1852,12 +1857,12 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                   (and
+                      (== Q (+ P 1))
+                      (== (val P) (char ".")) ) )
+-               (let (N (+ (- Q P) 1)  H (malloc (+ N 1)))
++               (let (N (+ (- Q P) 1)  H (malloc64 (+ N 1)))
+                   (set $PilHome H  $PilLen N)
+                   (memcpy H P N)
+                   (set (ofs H N) 0) ) ) ) ) )
+    (when (getenv ($ "HOME"))
+-      (set $UsrHome @  $UsrLen (strlen @)) )
++      (set $UsrHome @  $UsrLen (strlen64 @)) )
+    (heapAlloc)
+    (let P $Nil  # Init internal symbols
+       (loop
+@@ -1977,46 +1982,53 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+       $InFile null
+       $OutFile null ) )
+ 
++(noinline serve)
++
++(de NIL serve ((i32 . Ac) (i8** . Av))
++   (init Ac Av)
++   (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
++   (pushOutFile
++      (set $Stdout (b8+ (ioFrame T)))
++      (initOutFile 1)  # Standard output
++      0 )
++   (pushInFile
++      (set $Stdin (b8+ (ioFrame T)))
++      (initInFile 0 null)  # Standard input
++      0 )
++   (set Tio (=0 (tcgetattr 0 OrgTermio)))  # Save terminal I/O
++   (signals)
++   (initReadline)
++   (when (setjmp QuitRst)
++      (stoplisp)
++      (longjmp SoRst 2) )
++   (loadAll 0)
++   (set $Ret
++      (case (setjmp QuitRst)
++         (0 (longjmp SoRst 1))
++         (1 (any (strdup ($ "-ERR-"))))
++         (2  # 2: evaluate
++            (let E
++               (save
++                  (parse
++                     (name (val (tail (mkStr (i8* (val $Ret))))))
++                     YES (hex "20") 1 ) )  # Blank, EOF
++               (setq E (safe (eval E)))
++               (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
++               (print E)
++               (let Nm (name (val (tail (endString))))
++                  (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
++         (T  # 3: reflect
++            (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
++   (longjmp SoRst 1) )
++
+ (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
+-   (if (setjmp SoRst)
+-      YES
+-      (stack (ofs Stk Siz))
+-      (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
+-      (init Ac Av)
+-      (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
+-      (pushOutFile
+-         (set $Stdout (b8+ (ioFrame T)))
+-         (initOutFile 1)  # Standard output
+-         0 )
+-      (pushInFile
+-         (set $Stdin (b8+ (ioFrame T)))
+-         (initInFile 0 null)  # Standard input
+-         0 )
+-      (set Tio (=0 (tcgetattr 0 OrgTermio)))  # Save terminal I/O
+-      (signals)
+-      (initReadline)
+-      (ifn (setjmp QuitRst)
+-         (loadAll 0)
+-         (stoplisp)
+-         (ret NO) )
+-      (set $Ret
+-         (case (setjmp QuitRst)
+-            (0 (longjmp SoRst 1))
+-            (1 (any (strdup ($ "-ERR-"))))
+-            (2  # 2: evaluate
+-               (let E
+-                  (save
+-                     (parse
+-                        (name (val (tail (mkStr (i8* (val $Ret))))))
+-                        YES (hex "20") 1 ) )  # Blank, EOF
+-                  (setq E (safe (eval E)))
+-                  (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
+-                  (print E)
+-                  (let Nm (name (val (tail (endString))))
+-                     (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
+-            (T  # 3: reflect
+-               (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
+-      (longjmp SoRst 1) ) )
++   (case (setjmp SoRst)
++      (0
++         (stack (ofs Stk Siz))
++         (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
++         (serve Ac Av) )
++      (1 YES)
++      (T NO) ) )
+ 
+ (de i8* evaluate ((i8* . Str))
+    (if (setjmp SoRst)
