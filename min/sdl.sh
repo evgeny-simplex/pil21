@@ -34,12 +34,15 @@ for k in minlib min; do
       done
    done
 done
+status=0
 for g in sdl2gui nodbg; do
    for t in test1 test2; do
       if cmp -s "shots/minlib-$g-$t.png" "shots/min-$g-$t.png"; then
          echo "$g $t: make min identical to Minlib"
       else
          echo "$g $t: make min differs from Minlib"
+         status=1
       fi
    done
 done
+exit $status

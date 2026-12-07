@@ -48,7 +48,7 @@ jobs:
       - name: Excluded calls as values of both branches of an if, invalid phi in 5 functions
         if: ${{ !cancelled() }}
         run: |
-          min/fails.sh \
+          min/expect.sh fail \
             1 '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
             1 'error: expected type$' \
             1 '^  %[0-9]+ = phi call void @llvm\.donothing\(\) ' \
@@ -61,7 +61,7 @@ jobs:
       - name: Option 1's exclusions together, the generator stops at main.l:712
         if: ${{ !cancelled() }}
         run: |
-          min/fails.sh \
+          min/expect.sh fail \
             1 '^\[main\.l:712\] "call void @llvm\.donothing\(\)" -- Bad type$' \
             1 '^generator exit status 1, ' \
             -- min/flags.sh flags
@@ -69,7 +69,7 @@ jobs:
       - name: Option 1's exclusions without the callees used as values, invalid phi in 5 functions only
         if: ${{ !cancelled() }}
         run: |
-          min/fails.sh \
+          min/expect.sh fail \
             1 '^generator exit status 0, ' \
             1 '^phi call void: 5 lines, in: @_Def @_Prop @_PropCol @_Put @_SetCol$' \
             1 '^other operands that are an excluded call or void, by function: none$' \
@@ -79,7 +79,15 @@ jobs:
 
       - name: armv7 make so with P1 and P2 only, libc calls in the assembly
         if: ${{ !cancelled() }}
-        run: min/abi.sh
+        run: |
+          min/expect.sh pass \
+            9 '^declare .*i64' \
+            1 '^== bl strlen in stdRead: .*bl strlen; adds r2, r0, r[0-9]+; mov r0, r[0-9]+; adc r3, r1, r[0-9]+; bl realloc' \
+            2 '^== bl read in _Ctty: .*bl read; mov r[0-9]+, r0; subs r0, r0, #1; sbcs r0, r1, #0' \
+            1 '^== bl write in _Sync: .*bl write; cmp r1, #0' \
+            1 '^== bl pread in _Blk: .*mov r2, #[0-9]+; strd r[0-9]+, r[0-9]+, \[sp\]; .*mov r3, #0; bl pread' \
+            2 '^== bl fread in _Journal: .*mov r2, #[0-9]+; mov r3, #0; .*bl fread' \
+            -- min/abi.sh
 
       - name: x86-64 build
         if: ${{ !cancelled() }}
@@ -130,9 +138,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: min/calls.sh arm/run qemu-arm -L /usr/arm-linux-gnueabihf
 
-      - name: armv7 read and write results in _Ctty and _Sync, assembly
+      - name: armv7 read and write results in _Ctty and _Sync, gStrlen in stdRead, assembly
         if: ${{ !cancelled() }}
-        run: min/abi2.sh
+        run: |
+          min/expect.sh pass \
+            2 '^== bl read in _Ctty: .*bl read; mov r[0-9]+, r0; subs r0, r0, #1; rscs r0, r[0-9]+, r[0-9]+, asr #31' \
+            1 '^== bl write in _Sync: .*bl write; asrs r1, r0, #31' \
+            1 '^== bl gStrlen in stdRead: .*bl gStrlen; adds r2, r0, r[0-9]+; .*adc r3, r1, r[0-9]+; .*bl gRealloc' \
+            0 '^== bl strlen in stdRead: ' \
+            -- min/abi2.sh
 
   arm64:
     name: arm64
@@ -270,7 +284,7 @@ jobs:
       - name: Fork under the emulator's armv7 translation fails with EFAULT
         if: ${{ !cancelled() }}
         run: |
-          min/fails.sh \
+          min/expect.sh fail \
             1 '^FAIL _exit: fork -> Bad address$' \
             1 '^FAIL write: fork -> Bad address$' \
             1 '^FAIL stdio: fork -> Bad address$' \
@@ -280,7 +294,7 @@ jobs:
       - name: Fork under the emulator's arm64 translation kills the child with SIGSEGV
         if: ${{ !cancelled() }}
         run: |
-          min/fails.sh \
+          min/expect.sh fail \
             1 '^FAIL _exit: child [0-9]+ killed by signal 11 \(Segmentation fault\)$' \
             1 '^FAIL write: child [0-9]+ killed by signal 11 \(Segmentation fault\)$' \
             1 '^FAIL stdio: child [0-9]+ killed by signal 11 \(Segmentation fault\)$' \
