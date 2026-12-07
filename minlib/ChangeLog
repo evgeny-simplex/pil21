@@ -1,0 +1,22 @@
+26.7.16
+   Improve +Checkbox coloring
+      lib/gui.l
+   Add monospace family
+      src/lib.fb.c
+
+26.7.15
+   Fix font selection
+      src/fb.l
+      src/glob.l
+      src/lib/files.l
+      src/lib.fb.c
+      lib/gui.l
+      test1.l
+      test2.l
+
+26.7.14
+   Implement +Checkbox
+      lib/gui.l
+      README
+   Fix vertical alignments
+      lib/gui.l

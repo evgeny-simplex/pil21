@@ -1,0 +1,47 @@
+# 08jul26 Software Lab. Alexander Burger
+
+.SILENT:
+
+CC = clang
+PIL = ~/pil21
+ASM = opt -O2
+LLC = llc
+LINK = llvm-link
+SHARED = -shared
+STRIP = strip
+
+OS = $(shell uname)
+CPU = $(shell uname -m)
+
+LIB = ../lib
+
+INC = vers.l defs.l glob.l dec.l
+SRC = main.l gc.l big.l sym.l io.l apply.l flow.l subr.l fb.l
+FILES = ../lib.l ../lib/debug.l ../lib/misc.l ../lib/gui.l ../test1.l ../test2.l
+
+all: $(LIB)/picolisp.so
+
+# Base system as shared library
+$(LIB)/picolisp.so: picolisp.so.bc
+	$(LLC) picolisp.so.bc -relocation-model=pic -o picolisp.so.s
+	$(CC) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
+	$(STRIP) $(LIB)/picolisp.so
+
+picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc
+	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc lib.fb.bc
+
+base.so.bc: base.so.ll
+	$(ASM) -o base.so.bc base.so.ll
+
+base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(FILES)
+	$(PIL)/pil $(PIL)/src/lib/llvm.l -quiche lib/so.l main.l lib/files.l -bye > base.so.ll
+
+lib.so.bc: pico.h lib.so.c
+	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
+
+lib.fb.bc: lib.fb.c
+	$(CC) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+
+# Clean up
+clean:
+	rm -f *.ll *.bc *.s
