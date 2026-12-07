@@ -462,7 +462,7 @@ End Safe *Safe)
 (de symTab Args
    (let (Table 'SymTab  I 0)
       (when (filter pair *Include)
-         (setq Args (conc (head -1 Args) @ (tail 1 Args))) )
+         (setq Args (conc (head -1 Args) pico~@ (tail 1 Args))) )
       (put Table 'length
          (sum
             '((L)
