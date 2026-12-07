@@ -67,6 +67,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: ci/suite.sh .
 
+      - name: Proposed tests of core functions, test/src/core.l
+        if: ${{ !cancelled() }}
+        run: |
+          out=$(bin/picolisp lib.l @ext.l ci/coretests.l -bye + < /dev/null 2>&1)
+          echo "$out"
+          [ "$(tail -n 1 <<< "$out")" = PASSED ]
+
       - name: 22 checks, libc calls and frame buffer, four libraries
         if: ${{ !cancelled() }}
         run: |
