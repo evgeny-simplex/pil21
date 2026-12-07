@@ -489,7 +489,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                      (set Sym (dlfun (i64 @)))
                      YES ) ) ) ) ) ) )
 
-(load "../core/gc.l" "gc.l" "../core/big.l" "big.l" "../core/sym.l" "sym.l")
+(load "../core/gc.l" "../core/big.l" "big.l" "../core/sym.l" "sym.l")
 
 (load "../core/main2.l")
 
