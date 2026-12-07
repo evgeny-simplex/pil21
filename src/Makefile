@@ -28,6 +28,7 @@ SRC = main.l gc.l big.l sym.l io.l db.l apply.l flow.l subr.l
 
 all: $(LIB)/sysdefs $(BIN)/picolisp $(LIB)/ext.so $(LIB)/ht.so $(BIN)/balance $(BIN)/ssl $(BIN)/httpGate
 so: $(LIB)/picolisp.so
+min: $(LIB)/minlib.so
 
 # System definitions
 $(LIB)/sysdefs: sysdefs.c
@@ -71,6 +72,24 @@ base.so.ll: $(INC) $(SRC) lib/so.l
 
 lib.so.bc: pico.h lib.so.c
 	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
+
+$(LIB)/minlib.so: minlib.so.bc
+	$(LLC) minlib.so.bc -relocation-model=pic -o minlib.so.s
+	$(CC) minlib.so.s -o $(LIB)/minlib.so $(SHARED)
+	$(STRIP) $(LIB)/minlib.so
+
+minlib.so.bc: base.min.bc lib.so.bc lib.fb.bc
+	$(LINK) -o minlib.so.bc base.min.bc lib.so.bc lib.fb.bc
+
+base.min.bc: base.min.ll
+	$(ASM) -o base.min.bc base.min.ll
+
+base.min.ll: $(INC) $(SRC) lib/min.l fb.l lib/fonts.l
+	$(PIL) lib/llvm.l -quiche lib/min.l main.l -bye > base.min.ll
+	rm base.map
+
+lib.fb.bc: lib.fb.c
+	$(CC) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
 
 # Extension libraries
 $(LIB)/ext.so: ext.bc
