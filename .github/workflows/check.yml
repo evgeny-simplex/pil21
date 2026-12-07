@@ -1,0 +1,110 @@
+name: check
+
+on:
+  push:
+    branches:
+      - ep/armv7-ci
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to check
+        default: ep/armv7
+      base:
+        description: Base commit
+        default: eb96a0ac1d79ac1c7d0fead7156b65d1bae88855
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    env:
+      REF: ${{ inputs.ref || 'ep/armv7' }}
+      BASE: ${{ inputs.base || 'eb96a0ac1d79ac1c7d0fead7156b65d1bae88855' }}
+      ARRAYS: ' (\$SpMiPipe|\$Signal|SymTab|gcData|cbFuns|env|\$Cell|\$Version|\$TBuf|\$Month|\$SnxTab|\$CnkBuf)$'
+    steps:
+      - name: Packages of INSTALL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          uname -m
+          clang --version
+          opt --version
+
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git fetch origin "$REF"
+          echo "HEAD_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          git log --oneline -4 FETCH_HEAD
+
+      - name: (a) make at the base commit, addresses
+        run: |
+          git checkout --detach "$BASE"
+          make -C src
+          nm -D bin/picolisp | grep 'Cell$'
+          for f in bin/picolisp lib/ext.so lib/ht.so; do
+            nm -D --defined-only "$f" | grep -E "$ARRAYS" | while read -r adr typ sym; do
+              echo "$f $sym $adr mod 16 = $((16#$adr % 16))"
+            done
+          done
+
+      - name: Tests at the base commit
+        run: ./pil lib/test.l -bye + < /dev/null
+
+      - name: (b) make at the PR head, regenerated .ll files
+        run: |
+          git checkout --detach "$HEAD_SHA"
+          touch src/lib/llvm.l
+          make -C src
+          git status --short
+          git diff --stat
+          git diff src/base.ll src/ext.ll src/ht.ll
+
+      - name: (c) tests at the PR head
+        run: ./pil lib/test.l -bye + < /dev/null
+
+      - name: (d) addresses at the PR head
+        run: |
+          nm -D bin/picolisp | grep 'Cell$'
+          for f in bin/picolisp lib/ext.so lib/ht.so; do
+            nm -D --defined-only "$f" | grep -E "$ARRAYS" | while read -r adr typ sym; do
+              echo "$f $sym $adr mod 16 = $((16#$adr % 16))"
+            done
+          done
+
+      - name: picolisp in picolisp.so
+        continue-on-error: true
+        run: |
+          make -C src so
+          awk '/^picolisp:/ { on = 1 } on { printf "%5d  %s\n", ++n, $0 } on && /^\.Lfunc_end/ { exit }' src/picolisp.so.s
+
+      - name: Changed lines of the .ll files
+        run: |
+          for f in src/base.ll src/ext.ll src/ht.ll; do
+            git diff -U0 "$f" | sed -n 's/^@@ -[0-9,]* +\([0-9]*\).*/\1/p' | while read -r n; do
+              awk -v n="$n" '/^@/ { sym = $1 } NR == n { print FILENAME, sym, $0; exit }' "$f"
+            done
+          done | tee changed.txt
+          diff - changed.txt <<'EOF'
+          src/base.ll @$SpMiPipe ], align 16
+          src/base.ll @$Signal ], align 16
+          src/base.ll @$Cell ], align 16
+          src/base.ll @$TBuf ], align 16
+          src/base.ll @$Month ], align 16
+          src/ext.ll @$SnxTab ], align 16
+          src/ht.ll @$CnkBuf @$CnkBuf = global [4000 x i8] zeroinitializer, align 16
+          EOF
+          test "$(git diff -U0 src/base.ll src/ext.ll src/ht.ll | grep -c '^-[^-]')" -eq 7
+          test "$(git diff -U0 src/base.ll src/ext.ll src/ht.ll | grep -c '^+[^+]')" -eq 7
