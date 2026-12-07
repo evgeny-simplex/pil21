@@ -21,6 +21,7 @@ for v in "$@"; do
   case $v in
     noalign) pil=pil21-noalign ;;
     inline) patch -p1 -d "$v/minlib" < armv7/inline.patch ;;
+    trace) patch -p1 -d "$v/minlib" < armv7/trace.patch ;;
   esac
   ln -s "$PWD/$pil" "$v/pil21"
 done

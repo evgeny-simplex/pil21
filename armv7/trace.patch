@@ -1,0 +1,94 @@
+--- a/src/main.l
++++ b/src/main.l
+@@ -145,15 +145,18 @@
+    @ )
+ 
+ (de void heapAlloc ()
++   (stderrMsg ($ "trace %s\n") ($ "heapAlloc"))
+    (let
+       (H (any (alloc16 (* 8 (inc HEAP))))
+          P (ofs H HEAP)
+          A (val $Avail) )
++      (stderrMsg ($ "trace %s\n") ($ "alloc16 returned"))
+       (set P (val $Heaps)  $Heaps H)
+       (loop
+          (set (setq P (ofs P -2)) A)  # Link avail
+          (? (== (setq A P) H)) )
+-      (set $Avail A) ) )
++      (set $Avail A) )
++   (stderrMsg ($ "trace %s\n") ($ "heap linked")) )
+ 
+ # Error handling
+ (local) (pushOutFile err stkErr argErr cntErr numErr symErr charErr
+@@ -1109,9 +1112,11 @@
+ (local) (init stoplisp serve picolisp evaluate reflect)
+ 
+ (de void init ((i32 . Ac) (i8** . Av))
++   (stderrMsg ($ "trace %s\n") ($ "init"))
+    (set
+       $AV0 (val Av)  # Save command
+       $AV (setq Av (ofs Av 1)) )  # and argument vector
++   (stderrMsg ($ "trace %s\n") ($ "argv saved"))
+    # Check debug mode
+    (let P (ofs Av (- Ac 2))
+       (unless (strcmp (val P) ($ "+"))
+@@ -1130,6 +1135,7 @@
+                   (set $PilHome H  $PilLen N)
+                   (memcpy H P N)
+                   (set (ofs H N) 0) ) ) ) ) )
++   (stderrMsg ($ "trace %s\n") ($ "home located"))
+    (heapAlloc)
+    (let P $Nil  # Init internal symbols
+       (loop
+@@ -1140,12 +1146,14 @@
+                (when (big? Nm)  # Max 15 chars
+                   (setq P (ofs P 2)) ) ) )
+          (setq P (ofs P 2)) ) )
++   (stderrMsg ($ "trace %s\n") ($ "symbols interned"))
+    # Initialize globals
+    (set
+       $OS (mkStr TgOS)
+       $CPU (mkStr TgCPU)
+       (tail $Db1) DB1  # Name of external root symbol '{1}'
+-      $Extern (cons $Db1 $Nil) ) )  # External symbol tree root node
++      $Extern (cons $Db1 $Nil) )  # External symbol tree root node
++   (stderrMsg ($ "trace %s\n") ($ "init done")) )
+ 
+ (de void stoplisp ()
+    (let P (val $Heaps)
+@@ -1191,18 +1199,24 @@
+ (noinline serve)
+ 
+ (de NIL serve ((i32 . Ac) (i8** . Av))
++   (stderrMsg ($ "trace %s\n") ($ "serve"))
+    (init Ac Av)
+    (pushOutFile (b8+ (ioFrame T)) (initOutFile 2))  # Standard error
++   (stderrMsg ($ "trace %s\n") ($ "stderr frame"))
+    (pushOutFile
+       (set $Stdout (b8+ (ioFrame T)))
+       (initOutFile 1) )  # Standard output
++   (stderrMsg ($ "trace %s\n") ($ "stdout frame"))
+    (pushInFile
+       (set $Stdin (b8+ (ioFrame T)))
+       (initInFile 0 null null) )  # Standard input
++   (stderrMsg ($ "trace %s\n") ($ "stdin frame"))
+    (when (setjmp QuitRst)
+       (stoplisp)
+       (longjmp SoRst 2) )
++   (stderrMsg ($ "trace %s\n") ($ "loadAll"))
+    (loadAll 0)
++   (stderrMsg ($ "trace %s\n") ($ "loadAll done"))
+    (set $Ret
+       (case (setjmp QuitRst)
+          (0 (longjmp SoRst 1))
+@@ -1223,8 +1237,10 @@
+    (longjmp SoRst 1) )
+ 
+ (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
++   (stderrMsg ($ "trace %s\n") ($ "picolisp"))
+    (case (setjmp SoRst)
+       (0
++         (stderrMsg ($ "trace %s\n") ($ "setjmp SoRst"))
+          (stack (ofs Stk Siz))
+          (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
+          (serve Ac Av) )
