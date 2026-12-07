@@ -1,0 +1,115 @@
+diff --git a/src/Makefile b/src/Makefile
+index 0d5db4f..9ed5522 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -20,6 +20,14 @@ endif
+ OS = $(shell uname)
+ CPU = $(shell uname -m)
+ 
++TARGET =
++PTR32 =
++ifneq ($(TARGET),)
++	TFLAGS = --target=$(TARGET)
++	ASM += -mtriple=$(TARGET)
++	LLC += -mtriple=$(TARGET)
++endif
++
+ BIN = ../bin
+ LIB = ../lib
+ 
+@@ -57,7 +65,7 @@ lib.bc: pico.h lib.c
+ # Base system as shared library
+ $(LIB)/picolisp.so: picolisp.so.bc
+ 	$(LLC) picolisp.so.bc -relocation-model=pic -o picolisp.so.s
+-	$(CC) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
++	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
+ 	$(STRIP) $(LIB)/picolisp.so
+ 
+ picolisp.so.bc: base.so.bc lib.so.bc
+@@ -66,16 +74,17 @@ picolisp.so.bc: base.so.bc lib.so.bc
+ base.so.bc: base.so.ll
+ 	$(ASM) -o base.so.bc base.so.ll
+ 
+-base.so.ll: $(INC) $(SRC) lib/so.l
++base.so.ll: $(INC) $(SRC) lib/so.l lib/ptr32.l
+ 	$(PIL) lib/llvm.l -quiche lib/so.l main.l -bye > base.so.ll
+ 	rm base.map
++	$(if $(PTR32),$(PIL) lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
+ 
+ lib.so.bc: pico.h lib.so.c
+-	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
++	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
+ 
+ $(LIB)/minlib.so: minlib.so.bc
+ 	$(LLC) minlib.so.bc -relocation-model=pic -o minlib.so.s
+-	$(CC) minlib.so.s -o $(LIB)/minlib.so $(SHARED)
++	$(CC) $(TFLAGS) minlib.so.s -o $(LIB)/minlib.so $(SHARED)
+ 	$(STRIP) $(LIB)/minlib.so
+ 
+ minlib.so.bc: base.min.bc lib.so.bc lib.fb.bc
+@@ -84,12 +93,13 @@ minlib.so.bc: base.min.bc lib.so.bc lib.fb.bc
+ base.min.bc: base.min.ll
+ 	$(ASM) -o base.min.bc base.min.ll
+ 
+-base.min.ll: $(INC) $(SRC) lib/min.l fb.l lib/fonts.l
++base.min.ll: $(INC) $(SRC) lib/min.l fb.l lib/fonts.l lib/ptr32.l
+ 	$(PIL) lib/llvm.l -quiche lib/min.l main.l -bye > base.min.ll
+ 	rm base.map
++	$(if $(PTR32),$(PIL) lib/ptr32.l -bye < base.min.ll > base32.min.ll && mv base32.min.ll base.min.ll)
+ 
+ lib.fb.bc: lib.fb.c
+-	$(CC) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
++	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+ 
+ # Extension libraries
+ $(LIB)/ext.so: ext.bc
+diff --git a/src/lib/ptr32.l b/src/lib/ptr32.l
+new file mode 100644
+index 0000000..673f1a5
+--- /dev/null
++++ b/src/lib/ptr32.l
+@@ -0,0 +1,44 @@
++(de word32 (N)
++   (if (> N 2147483647)
++      (- N 4294967296)
++      N ) )
++
++(de words (N)
++   (when (lt0 N)
++      (inc 'N 18446744073709551616) )
++   (pack
++      "  i32 " (word32 (& N 4294967295))
++      ", i32 " (word32 (>> 32 N)) ) )
++
++(in NIL
++   (let Tab NIL
++      (until (eof)
++         (let L (line T)
++            (cond
++               ((not Tab)
++                  (if
++                     (and
++                        (pre? "@" L)
++                        (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") (chop L)) )
++                     (prog
++                        (on Tab)
++                        (prinl (pack @A) "[" (* 2 (format (pack @N))) " x i32] [") )
++                     (prinl L) ) )
++               ((pre? "]" L)
++                  (off Tab)
++                  (prinl L) )
++               ((pre? "  i64 " L)
++                  (let
++                     (S (chop L)
++                        C (and (= "," (last S)) ",")
++                        R (nth S 7) )
++                     (and C (setq R (head -1 R)))
++                     (prinl
++                        (if (pre? "ptrtoint (" (pack R))
++                           (pack
++                              "  i32 ptrtoint ("
++                              (head (- (length R) 18) (nth R 11))
++                              " to i32), i32 0" )
++                           (words (format (pack R))) )
++                        C ) ) )
++               (T (prinl L)) ) ) ) ) )

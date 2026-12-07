@@ -53,6 +53,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: min/branch.sh one "dbZap forkErr execErr forkLisp _Fork _Pipe _Ctty _Exec _Call" _Zap rdOpen wrOpen || echo "exit status $?"
 
+      - name: Option 1's exclusions together, invalid operands in the code
+        if: ${{ !cancelled() }}
+        run: min/flags.sh
+
+      - name: armv7 make so with P1 and P2 only, libc calls in the assembly
+        if: ${{ !cancelled() }}
+        run: min/abi.sh || echo "exit status $?"
+
       - name: x86-64 build
         if: ${{ !cancelled() }}
         run: |

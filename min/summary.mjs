@@ -11,8 +11,8 @@ for (const line of fs.readFileSync(0, 'utf8').split('\n').map(l => l.trim())) {
    let m;
    if ((m = line.match(/^(minlib|so|min) (empty|sotest)$/))) key = m.slice(1).join(' ');
    else if ((m = line.match(/^wall ([\d.]+) ms$/))) add('wall', +m[1]);
-   else if ((m = line.match(/^picolisp ([\d.]+) ms, checks ([\d.]+) ms$/))) {
-      add('picolisp', +m[1]);
+   else if ((m = line.match(/^start ([\d.]+) ms, checks ([\d.]+) ms$/))) {
+      add('start', +m[1]);
       add('checks', +m[2]);
    }
 }

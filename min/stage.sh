@@ -16,7 +16,7 @@ done
 cp min/rounds.sh "$run/"
 for k in minlib so min; do
    lib=$(basename "$run/$k"/*.so)
-   "$@" -O2 -c -Dpicolisp=timedPicolisp -Dstoplisp=timedStoplisp -o "$run/$k/sotest.o" v8/armv7/sotest.c
+   "$@" -O2 -c -Devaluate=timedEvaluate -Dstoplisp=timedStoplisp -o "$run/$k/sotest.o" v8/armv7/sotest.c
    "$@" -O2 -o "$run/$k/sotest" "$run/$k/sotest.o" min/timing.c -L "$run/$k" -l:"$lib" -ldl -lm -Wl,-rpath,"$rpath/$k"
    "$@" -O2 -o "$run/$k/empty" min/empty.c -L "$run/$k" -Wl,--no-as-needed -l:"$lib" -ldl -lm -Wl,-rpath,"$rpath/$k"
    rm "$run/$k/sotest.o"
