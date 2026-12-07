@@ -143,7 +143,7 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 (var Fsign i1 NIL)  # Float conversion
 (var Fdigit i64 NIL)
 
-(local) (gRealloc gGetcwd gPread gPwrite gFread gFwrite gStrlen)
+(local) (gRealloc alignedAlloc gGetcwd gPread gPwrite gFread gFwrite gStrlen)
 
 (de T i8* gGetcwd (i8* i64))
 (de T i64 gPread (i32 i8* i64 i64))
