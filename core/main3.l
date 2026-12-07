@@ -327,7 +327,9 @@
                (set Z (eval (car X))) ) ) ) ) )
 
 # Main entry points
-(local) (init signals sigChld main stoplisp picolisp evaluate reflect)
+(local) (init signals sigChld main stoplisp serve picolisp evaluate reflect)
+
+(noinline serve)
 
 (de i8* evaluate ((i8* . Str))
    (if (setjmp SoRst)

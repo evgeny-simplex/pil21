@@ -246,7 +246,7 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
 (local) cbl
 
 # Main entry points
-(local) (init stoplisp picolisp evaluate reflect)
+(local) (init stoplisp serve picolisp evaluate reflect)
 
 (de void init ((i32 . Ac) (i8** . Av))
    (set
@@ -328,41 +328,46 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
       $InFile null
       $OutFile null ) )
 
+(de NIL serve ((i32 . Ac) (i8** . Av))
+   (init Ac Av)
+   (pushOutFile (b8+ (ioFrame T)) (initOutFile 2))  # Standard error
+   (pushOutFile
+      (set $Stdout (b8+ (ioFrame T)))
+      (initOutFile 1) )  # Standard output
+   (pushInFile
+      (set $Stdin (b8+ (ioFrame T)))
+      (initInFile 0 null null) )  # Standard input
+   (when (setjmp QuitRst)
+      (stoplisp)
+      (longjmp SoRst 2) )
+   (loadAll 0)
+   (set $Ret
+      (case (setjmp QuitRst)
+         (0 (longjmp SoRst 1))
+         (1 (any (strdup ($ "-ERR-"))))
+         (2  # 2: evaluate
+            (let E
+               (save
+                  (parse
+                     (name (val (tail (mkStr (i8* (val $Ret))))))
+                     YES (hex "20") 1 ) )  # Blank, EOF
+               (setq E (safe (eval E)))
+               (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
+               (print E)
+               (let Nm (name (val (tail (endString))))
+                  (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
+         (T  # 3: reflect
+            (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
+   (longjmp SoRst 1) )
+
 (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
-   (if (setjmp SoRst)
-      YES
-      (stack (ofs Stk Siz))
-      (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
-      (init Ac Av)
-      (pushOutFile (b8+ (ioFrame T)) (initOutFile 2))  # Standard error
-      (pushOutFile
-         (set $Stdout (b8+ (ioFrame T)))
-         (initOutFile 1) )  # Standard output
-      (pushInFile
-         (set $Stdin (b8+ (ioFrame T)))
-         (initInFile 0 null null) )  # Standard input
-      (ifn (setjmp QuitRst)
-         (loadAll 0)
-         (stoplisp)
-         (ret NO) )
-      (set $Ret
-         (case (setjmp QuitRst)
-            (0 (longjmp SoRst 1))
-            (1 (any (strdup ($ "-ERR-"))))
-            (2  # 2: evaluate
-               (let E
-                  (save
-                     (parse
-                        (name (val (tail (mkStr (i8* (val $Ret))))))
-                        YES (hex "20") 1 ) )  # Blank, EOF
-                  (setq E (safe (eval E)))
-                  (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
-                  (print E)
-                  (let Nm (name (val (tail (endString))))
-                     (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
-            (T  # 3: reflect
-               (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
-      (longjmp SoRst 1) ) )
+   (case (setjmp SoRst)
+      (0
+         (stack (ofs Stk Siz))
+         (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
+         (serve Ac Av) )
+      (1 YES)
+      (T NO) ) )
 
 # Embedded Files
 (pico~load (pico~opt))
