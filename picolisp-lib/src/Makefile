@@ -3,7 +3,7 @@
 .SILENT:
 
 CC = clang
-PIL = ~/pil21
+PIL = ../..
 ASM = opt -O2
 LLC = llc
 LINK = llvm-link
@@ -14,6 +14,7 @@ OS = $(shell uname)
 CPU = $(shell uname -m)
 
 TARGET =
+PTR32 =
 ifneq ($(TARGET),)
 	TFLAGS = --target=$(TARGET)
 	ASM += -mtriple=$(TARGET)
@@ -40,8 +41,9 @@ picolisp.so.bc: base.so.bc lib.so.bc lib.fb.bc
 base.so.bc: base.so.ll
 	$(ASM) -o base.so.bc base.so.ll
 
-base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(FILES)
+base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(PIL)/src/lib/ptr32.l $(FILES)
 	$(PIL)/pil $(PIL)/src/lib/llvm.l -quiche lib/so.l main.l lib/files.l -bye > base.so.ll
+	$(if $(PTR32),$(PIL)/pil $(PIL)/src/lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
 
 lib.so.bc: pico.h lib.so.c
 	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
