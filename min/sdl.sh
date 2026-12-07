@@ -8,22 +8,29 @@ cp x86/pil21/lib/minlib.so sdl/min/
 cp -a pil21/lib sdl/min/
 cp pil21/lib.l sdl/min/
 cp "$m/lib/gui.l" sdl/min/lib/
+c=$(cat "$m/sdl2gui.c")
+printf '%s\n' "${c/\"gui\", \"+\"/\"gui\"}" > sdl/nodbg.c
+grep -n 'static char \*init' sdl/nodbg.c
 for k in minlib min; do
    cp "$m/test1.l" "$m/test2.l" "sdl/$k/"
    lib=$(basename "sdl/$k"/*.so)
    cc -O2 -w -o "sdl/$k/sdl2gui" "$m/sdl2gui.c" $(sdl2-config --cflags --libs) -L "sdl/$k" -l:"$lib" -Wl,-rpath,"$PWD/sdl/$k"
+   cc -O2 -w -o "sdl/$k/nodbg" sdl/nodbg.c $(sdl2-config --cflags --libs) -L "sdl/$k" -l:"$lib" -Wl,-rpath,"$PWD/sdl/$k"
 done
 Xvfb :99 -screen 0 1024x768x24 > shots/xvfb.log 2>&1 &
 export DISPLAY=:99
 sleep 2
 for k in minlib min; do
-   echo "$k: $(cd "sdl/$k" && timeout 5 ./sdl2gui "(getd 'clear)" 2>&1 | head -n 3)"
-   for t in test1 test2; do
-      (cd "sdl/$k" && exec timeout 10 ./sdl2gui "(co 'gui (load \"$t.l\"))") > "shots/$k-$t.log" 2>&1 &
-      sleep 6
-      import -window root "shots/$k-$t.png"
-      wait $!
-      echo "$k $t: exit status $?, $(convert "shots/$k-$t.png" -format '%k colours' info:)"
-      cat "shots/$k-$t.log"
+   for g in sdl2gui nodbg; do
+      echo "$k $g, clear: $(cd "sdl/$k" && timeout 5 "./$g" "(getd 'clear)" 2>&1 | head -n 3)"
+      for t in test1 test2; do
+         s=$k-$g-$t
+         (cd "sdl/$k" && exec timeout 10 "./$g" "(co 'gui (load \"$t.l\"))") > "shots/$s.log" 2>&1 &
+         sleep 6
+         import -window root "shots/$s.png"
+         wait $!
+         echo "$s: exit status $?, $(convert "shots/$s.png" -format '%k colours' info:)"
+         cat "shots/$s.log"
+      done
    done
 done

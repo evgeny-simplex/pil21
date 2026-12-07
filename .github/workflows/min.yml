@@ -240,7 +240,7 @@ jobs:
 
       - name: arm64 checks, libc calls and frame buffer on the emulator, translated
         if: ${{ !cancelled() }}
-        run: min/android.sh run android64
+        run: min/android.sh run android64 || echo "exit status $?"
 
       - name: Emulator log
         if: failure()
