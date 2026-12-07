@@ -1,0 +1,20 @@
+{
+ "pil21": {
+  "load": ["lib.l", "lib/misc.l", "lib/pilog.l"],
+  "forms": [
+   {"form": "(test \"-> 3 # 3\"", "outcome": "fail", "why": "remark runs in the REPL of the executable that *CMD names; *CMD is NIL in a library host"},
+   {"form": "(let P (native \"@\" \"malloc\" 'P 3)", "outcome": "fail", "why": "src/lib/so.l leaves native and byte out of the shared library"}
+  ]
+ },
+ "picolisp-lib": {
+  "load": ["lib.l", "lib/misc.l"],
+  "forms": [
+   {"form": "(test \"Bad FD\" (catch '(\"Bad FD\") (poll 999)))", "outcome": "fail", "why": "picolisp-lib has no poll"},
+   {"form": "(test T (and (gt0 (in \"@lib.l\" (fd))) T))", "outcome": "fail", "why": "picolisp-lib has no fd"},
+   {"form": "(test T (in \"/dev/null\" (eol)))", "outcome": "fail", "why": "picolisp-lib opens only its embedded files"},
+   {"form": "(test \"-> 3 # 3\"", "outcome": "skip", "why": "picolisp-lib's rdOpen pushes no input frame for a list, and in pops one: the host crashes"},
+   {"form": "(test '((@X . 3))", "outcome": "fail", "why": "picolisp-lib has no Pilog library with goal"},
+   {"form": "(let P (native \"@\" \"malloc\" 'P 3)", "outcome": "fail", "why": "picolisp-lib has no native and byte"}
+  ]
+ }
+}
