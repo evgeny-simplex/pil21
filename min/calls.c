@@ -21,6 +21,13 @@ static void check(char *expr, char *want) {
    free(got);
 }
 
+static void show(char *expr) {
+   char *got = evaluate(expr);
+
+   printf("     %s -> %s\n", expr, got);
+   free(got);
+}
+
 #ifdef FB
 void ssfn(uint32_t *, int, int);
 
@@ -84,7 +91,8 @@ int main(int ac, char *av[]) {
 #endif
    if (ac < 2 || strcmp(av[1], "nofork")) {
       check("(pool \"db\")", "T");
-      check("(prog (off *Locked) (unless (fork) (lock) (tell 0 'on '*Locked) (wait 5000) (bye)) (wait 5000 *Locked) (prog1 (list *Locked (and (num? (lock)) T)) (for P (kids) (kill P 9)) (do 100 (NIL (kids)) (wait 50))))", "(T T)");
+      check("(prog (off *Locked) (unless (fork) (out \"child.log\" (prinl \"forked\")) (out \"+child.log\" (println 'lock (lock))) (tell 0 'on '*Locked) (out \"+child.log\" (prinl \"told\")) (wait 5000) (bye)) (wait 5000 *Locked) (prog1 (list *Locked (and (num? (lock)) T)) (for P (kids) (kill P 9)) (do 100 (NIL (kids)) (wait 50))))", "(T T)");
+      show("(in \"child.log\" (till NIL T))");
       check("(prog (unless (fork) (sync) (bye)) (do 100 (NIL (kids)) (wait 50)) (prog1 (not (kids)) (for P (kids) (kill P 9))))", "T");
       check("(pool)", "T");
    }

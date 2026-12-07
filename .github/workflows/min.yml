@@ -207,7 +207,7 @@ jobs:
             -camera-back none -camera-front none -memory 2048 -cores 4 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
 
       - name: Host pil21, Minlib with the patches
-        run: min/prepare.sh android android64
+        run: min/prepare.sh android android64 androidx64
 
       - name: armv7 build
         run: |
@@ -218,6 +218,9 @@ jobs:
         run: |
           min/android.sh build android64
           min/size.sh android64
+
+      - name: x86-64 build
+        run: min/android.sh build androidx64
 
       - name: Wait for Android
         run: |
@@ -241,6 +244,10 @@ jobs:
       - name: arm64 checks, libc calls and frame buffer on the emulator, translated
         if: ${{ !cancelled() }}
         run: min/android.sh run android64 || echo "exit status $?"
+
+      - name: x86-64 checks, libc calls and frame buffer on the emulator, native
+        if: ${{ !cancelled() }}
+        run: min/android.sh run androidx64
 
       - name: Emulator log
         if: failure()

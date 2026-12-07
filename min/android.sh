@@ -7,6 +7,7 @@ dir=/data/local/tmp/$v
 case $v in
    android) target=armv7a-linux-androideabi26 ptr32=1 cpu=armv7l fork=nofork ;;
    android64) target=aarch64-linux-android26 ptr32= cpu=aarch64 fork= ;;
+   androidx64) target=x86_64-linux-android26 ptr32= cpu=x86_64 fork= ;;
 esac
 
 link() {
@@ -43,6 +44,7 @@ case $1 in
          if ! adb shell "cd $dir/$k && HOME=$dir/$k ./calls $fork"; then
             status=1
             adb logcat -d -b crash | tail -n 40
+            adb logcat -d -b main -b system | grep -iE 'ndk_translation|native_bridge|fork|fcntl' | tail -n 30 || true
          fi
       done
       exit $status
