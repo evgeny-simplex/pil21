@@ -105,7 +105,7 @@ _getStdin _putStdout)
    (exit 127) )
 
 # Memory
-(local) (alloc heapAlloc)
+(local) (alloc alloc16 heapAlloc)
 
 # Signals
 (local) (sig sigTerm sighandler)
