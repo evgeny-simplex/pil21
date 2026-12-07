@@ -52,7 +52,7 @@
       (setq *Lines (car @)  *Columns (cadr @))
       (quit "Can't get terminal size") ) )
 
-(local) (attr cup clreol hideCsr showCsr screen1 screen2)
+(local) (attr cup clreol clear hideCsr showCsr screen1 screen2)
 
 (de attr (A U)
    (if2 (<> A *AttrA) (<> U *AttrU)
