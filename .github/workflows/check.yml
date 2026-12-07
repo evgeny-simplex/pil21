@@ -89,6 +89,7 @@ jobs:
         run: |
           make -C src so
           awk '/^picolisp:/ { on = 1 } on { printf "%5d  %s\n", ++n, $0 } on && /^\.Lfunc_end/ { exit }' src/picolisp.so.s
+          objdump -d --no-show-raw-insn --disassemble=picolisp lib/picolisp.so
 
       - name: Changed lines of the .ll files
         run: |
