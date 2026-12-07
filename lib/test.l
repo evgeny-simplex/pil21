@@ -25,7 +25,8 @@
    "@test/src/db.l"
    "@test/src/net.l"
    "@test/src/ext.l"
-   "@test/src/ht.l" )
+   "@test/src/ht.l"
+   "@test/src/core.l" )
 
 (load "@test/lib.l")
 (load "@test/lib/db.l")
