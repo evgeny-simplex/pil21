@@ -1,0 +1,52 @@
+name: llvm-asm
+
+on:
+  push:
+    branches:
+      - ep/armv7-ci
+    paths:
+      - .github/workflows/llvm-asm.yml
+      - llvm/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  asm:
+    name: LLVM ${{ matrix.llvm }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        llvm: [18, 19, 20, 21, 22, 23]
+    steps:
+      - name: Clone
+        run: git clone -b ep/armv7-ci "https://github.com/$GITHUB_REPOSITORY.git" .
+
+      - name: LLVM
+        run: |
+          if [ "${{ matrix.llvm }}" = 18 ]; then
+            sudo apt-get update
+            sudo apt-get install -y llvm-18
+            echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          else
+            armv7/llvm.sh "${{ matrix.llvm }}"
+          fi
+
+      - name: GOT reference to $Ret, llc text, then the assembler
+        run: |
+          llvm-config --version
+          for t in armv7a-linux-gnueabihf armv7a-linux-androideabi26; do
+            llc -mtriple=$t -relocation-model=pic llvm/got.ll -o got.s
+            grep GOT_PREL got.s || true
+            if llvm-mc -triple=$t -filetype=obj got.s -o got.o; then
+              echo "$t: assembled"
+            else
+              echo "$t: rejected"
+            fi
+          done
