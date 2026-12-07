@@ -29,6 +29,12 @@ void *gRealloc(void *p, int64_t n) {
    return realloc(p, n);
 }
 
+void *alignedAlloc(int64_t n) {
+   void *p;
+
+   return posix_memalign(&p, 16, n)? NULL : p;
+}
+
 // Case mappings from the GNU Kaffe Project
 #define CHAR_UPPERCASE  1
 #define CHAR_LOWERCASE  2
