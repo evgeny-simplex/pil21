@@ -47,11 +47,11 @@ jobs:
 
       - name: Excluded calls as values of both branches of an if
         if: ${{ !cancelled() }}
-        run: min/branch.sh both _Put _Prop _SetCol _PropCol _Def || echo "exit status $?"
+        run: min/branch.sh both "dbFetch dbTouch" _Put _Prop _SetCol _PropCol _Def || echo "exit status $?"
 
       - name: Excluded calls ending one branch
         if: ${{ !cancelled() }}
-        run: min/branch.sh one _Zap rdOpen wrOpen || echo "exit status $?"
+        run: min/branch.sh one "dbZap forkErr execErr forkLisp _Fork _Pipe _Ctty _Exec _Call" _Zap rdOpen wrOpen || echo "exit status $?"
 
       - name: x86-64 build
         if: ${{ !cancelled() }}
