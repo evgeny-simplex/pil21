@@ -2,7 +2,8 @@
 
 (symbols '(llvm))
 
-(local) (mark gc need3)
+(local) (mark gc need3 cons cons2 cons3 consSym consStr consExt boxNum
+consNum box)
 
 (de void mark (E)
    (let Tos 0  # Clear
@@ -282,9 +283,6 @@
                CELLS
                (shl (evCnt Exe X) 16) ) ) )  # New default
       Y ) )
-
-# Cell allocation (consing)
-(local) (cons cons2 cons3 consSym consStr consExt boxNum consNum box)
 
 (de cons (Car Cdr)
    (let P (val $Avail)
