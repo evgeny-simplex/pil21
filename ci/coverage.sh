@@ -37,16 +37,17 @@ done
 cp bin/picolisp "$cov/picolisp.plain"
 cp "$cov/picolisp" bin/picolisp
 LLVM_PROFILE_FILE="$cov/prof/suite-%4m.profraw" ci/suite.sh . || echo "suite: exit status $?"
+LLVM_PROFILE_FILE="$cov/prof/proposed-%4m.profraw" bin/picolisp lib.l @ext.l ci/coretests.l -bye + < /dev/null || echo "proposed tests: exit status $?"
 cp "$cov/picolisp.plain" bin/picolisp
 for k in core-so core-lib; do
    (cd "$cov/run/$k" && LLVM_PROFILE_FILE="$cov/prof/$k-%4m.profraw" ./sotest) || echo "$k sotest: exit status $?"
    (cd "$cov/run/$k" && HOME=$PWD LLVM_PROFILE_FILE="$cov/prof/$k-%4m.profraw" ./calls) || echo "$k calls: exit status $?"
 done
 
-for g in suite core-so core-lib; do
+for g in suite core-so core-lib proposed; do
    ls "$cov/prof/$g"-*.profraw | wc -l
    llvm-profdata merge --failure-mode=all -o "$cov/$g.profdata" "$cov/prof/$g"-*.profraw
    llvm-profdata show --all-functions --counts "$cov/$g.profdata" > "$cov/$g.txt"
 done
-node ci/coverage.mjs split/partition.json "$cov/suite.txt" "$cov/core-so.txt" "$cov/core-lib.txt" > "$cov/coverage.txt"
+node ci/coverage.mjs split/partition.json "$cov/suite.txt" "$cov/core-so.txt" "$cov/core-lib.txt" "$cov/proposed.txt" > "$cov/coverage.txt"
 cat "$cov/coverage.txt"
