@@ -1,122 +1,122 @@
-setjmp.h setjmp
-setjmp.h longjmp
-stdio.h remove
-stdio.h rename
-stdio.h tmpfile
-stdio.h tmpnam
-stdio.h fclose
-stdio.h fflush
-stdio.h fopen
-stdio.h freopen
-stdio.h setbuf
-stdio.h setvbuf
-stdio.h fprintf
-stdio.h fscanf
-stdio.h printf
-stdio.h scanf
-stdio.h snprintf
-stdio.h sprintf
-stdio.h sscanf
-stdio.h vfprintf
-stdio.h vfscanf
-stdio.h vprintf
-stdio.h vscanf
-stdio.h vsnprintf
-stdio.h vsprintf
-stdio.h vsscanf
-stdio.h fgetc
-stdio.h fgets
-stdio.h fputc
-stdio.h fputs
-stdio.h getc
-stdio.h getchar
-stdio.h putc
-stdio.h putchar
-stdio.h puts
-stdio.h ungetc
-stdio.h fread
-stdio.h fwrite
-stdio.h fgetpos
-stdio.h fseek
-stdio.h fsetpos
-stdio.h ftell
-stdio.h rewind
-stdio.h clearerr
-stdio.h feof
-stdio.h ferror
-stdio.h perror
-stdio.h stdin
-stdio.h stdout
-stdio.h stderr
-stdlib.h atof
-stdlib.h atoi
-stdlib.h atol
-stdlib.h atoll
-stdlib.h strfromd
-stdlib.h strfromf
-stdlib.h strfroml
-stdlib.h strtod
-stdlib.h strtof
-stdlib.h strtold
-stdlib.h strtol
-stdlib.h strtoll
-stdlib.h strtoul
-stdlib.h strtoull
-stdlib.h rand
-stdlib.h srand
-stdlib.h aligned_alloc
-stdlib.h calloc
-stdlib.h free
-stdlib.h free_sized
-stdlib.h free_aligned_sized
-stdlib.h malloc
-stdlib.h realloc
-stdlib.h abort
-stdlib.h atexit
-stdlib.h at_quick_exit
-stdlib.h exit
-stdlib.h _Exit
-stdlib.h getenv
-stdlib.h quick_exit
-stdlib.h system
-stdlib.h bsearch
-stdlib.h qsort
-stdlib.h abs
-stdlib.h labs
-stdlib.h llabs
-stdlib.h div
-stdlib.h ldiv
-stdlib.h lldiv
-stdlib.h mblen
-stdlib.h mbtowc
-stdlib.h wctomb
-stdlib.h mbstowcs
-stdlib.h wcstombs
-stdlib.h memalignment
-stdlib.h call_once
-string.h memcpy
-string.h memccpy
-string.h memmove
-string.h strcpy
-string.h strncpy
-string.h strdup
-string.h strndup
-string.h strcat
-string.h strncat
-string.h memcmp
-string.h strcmp
-string.h strcoll
-string.h strncmp
-string.h strxfrm
-string.h memchr
-string.h strchr
-string.h strcspn
-string.h strpbrk
-string.h strrchr
-string.h strspn
-string.h strstr
-string.h strtok
-string.h memset
-string.h memset_explicit
-string.h strerror
-string.h strlen
+C11 setjmp.h setjmp
+C11 setjmp.h longjmp
+C11 stdio.h remove
+C11 stdio.h rename
+C11 stdio.h tmpfile
+C11 stdio.h tmpnam
+C11 stdio.h fclose
+C11 stdio.h fflush
+C11 stdio.h fopen
+C11 stdio.h freopen
+C11 stdio.h setbuf
+C11 stdio.h setvbuf
+C11 stdio.h fprintf
+C11 stdio.h fscanf
+C11 stdio.h printf
+C11 stdio.h scanf
+C11 stdio.h snprintf
+C11 stdio.h sprintf
+C11 stdio.h sscanf
+C11 stdio.h vfprintf
+C11 stdio.h vfscanf
+C11 stdio.h vprintf
+C11 stdio.h vscanf
+C11 stdio.h vsnprintf
+C11 stdio.h vsprintf
+C11 stdio.h vsscanf
+C11 stdio.h fgetc
+C11 stdio.h fgets
+C11 stdio.h fputc
+C11 stdio.h fputs
+C11 stdio.h getc
+C11 stdio.h getchar
+C11 stdio.h putc
+C11 stdio.h putchar
+C11 stdio.h puts
+C11 stdio.h ungetc
+C11 stdio.h fread
+C11 stdio.h fwrite
+C11 stdio.h fgetpos
+C11 stdio.h fseek
+C11 stdio.h fsetpos
+C11 stdio.h ftell
+C11 stdio.h rewind
+C11 stdio.h clearerr
+C11 stdio.h feof
+C11 stdio.h ferror
+C11 stdio.h perror
+C11 stdio.h stdin
+C11 stdio.h stdout
+C11 stdio.h stderr
+C11 stdlib.h atof
+C11 stdlib.h atoi
+C11 stdlib.h atol
+C11 stdlib.h atoll
+C11 stdlib.h strtod
+C11 stdlib.h strtof
+C11 stdlib.h strtold
+C11 stdlib.h strtol
+C11 stdlib.h strtoll
+C11 stdlib.h strtoul
+C11 stdlib.h strtoull
+C11 stdlib.h rand
+C11 stdlib.h srand
+C11 stdlib.h aligned_alloc
+C11 stdlib.h calloc
+C11 stdlib.h free
+C11 stdlib.h malloc
+C11 stdlib.h realloc
+C11 stdlib.h abort
+C11 stdlib.h atexit
+C11 stdlib.h at_quick_exit
+C11 stdlib.h exit
+C11 stdlib.h _Exit
+C11 stdlib.h getenv
+C11 stdlib.h quick_exit
+C11 stdlib.h system
+C11 stdlib.h bsearch
+C11 stdlib.h qsort
+C11 stdlib.h abs
+C11 stdlib.h labs
+C11 stdlib.h llabs
+C11 stdlib.h div
+C11 stdlib.h ldiv
+C11 stdlib.h lldiv
+C11 stdlib.h mblen
+C11 stdlib.h mbtowc
+C11 stdlib.h wctomb
+C11 stdlib.h mbstowcs
+C11 stdlib.h wcstombs
+C11 string.h memcpy
+C11 string.h memmove
+C11 string.h strcpy
+C11 string.h strncpy
+C11 string.h strcat
+C11 string.h strncat
+C11 string.h memcmp
+C11 string.h strcmp
+C11 string.h strcoll
+C11 string.h strncmp
+C11 string.h strxfrm
+C11 string.h memchr
+C11 string.h strchr
+C11 string.h strcspn
+C11 string.h strpbrk
+C11 string.h strrchr
+C11 string.h strspn
+C11 string.h strstr
+C11 string.h strtok
+C11 string.h memset
+C11 string.h strerror
+C11 string.h strlen
+C23 stdlib.h strfromd
+C23 stdlib.h strfromf
+C23 stdlib.h strfroml
+C23 stdlib.h free_sized
+C23 stdlib.h free_aligned_sized
+C23 stdlib.h memalignment
+C23 stdlib.h call_once
+C23 string.h memccpy
+C23 string.h strdup
+C23 string.h strndup
+C23 string.h memset_explicit

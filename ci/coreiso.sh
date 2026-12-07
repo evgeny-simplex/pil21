@@ -13,8 +13,8 @@ else
 fi
 mkdir -p iso
 node ci/corefns.mjs "$sha" > iso/corefns.txt
-clang -O3 -w -c -D_OS='"Linux"' -D_CPU='"x"' -include "$x/core/pico.h" "$x/core/lib.c" -o iso/corelib.o || status=1
-node ci/coreiso.mjs iso/corefns.txt iso/corelib.o \
+clang -std=c11 -pedantic-errors -Wno-empty-translation-unit -O3 -c -D_OS='"Linux"' -D_CPU='"x"' -include "$x/core/pico.h" "$x/core/lib.c" -o iso/corelib.o || status=1
+node ci/coreiso.mjs "$x" iso/corefns.txt iso/corelib.o \
    "pil21 executable" "$x/src/base.ll" "$x/src/lib.bc" \
    "pil21 shared library" "$x/src/base.so.ll" "$x/src/lib.so.bc" \
    "picolisp-lib" "$x/$lib/src/base.so.ll" "$x/$lib/src/lib.so.bc,$x/$lib/src/lib.fb.bc" || status=1
