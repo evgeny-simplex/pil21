@@ -54,7 +54,7 @@ int main(int ac, char *av[]) {
       " (unless (match \"Pat\" \"R\")"
       " (queue '*Failed (cons *CtN \"Prg\")) ) ) ) )" ));
    for (p = forms; p < forms + len; p += strlen(p) + 1) {
-      e = malloc(strlen(p) + 64);
+      e = malloc(sizeof(pre) + strlen(p) + sizeof(post));
       sprintf(e, "(setq *CtN %d)", n);
       free(evaluate(e));
       sprintf(e, "%s%s%s", pre, p, post);

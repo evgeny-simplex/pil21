@@ -22,16 +22,19 @@ for k in so lib; do
    llvm-profdata show --all-functions --counts "$cov/coretests-$k.profdata" > "$cov/coretests-$k.show"
 done
 
-san=(-O0 -fsanitize-coverage=bb,no-prune,inline-bool-flag,pc-table -Wno-override-module)
+san=(-passes=sancov-module -sanitizer-coverage-level=2 -sanitizer-coverage-inline-bool-flag -sanitizer-coverage-pc-table -sanitizer-coverage-prune-blocks=0)
 mkdir -p "$sc/run/so/lib" "$sc/run/lib" "$sc/d"
 clang -O2 -fPIC -c ci/sancov.c -o "$sc/sancov.o"
-clang "${san[@]}" -c "$x/src/base.ll" -o "$sc/base.o"
+opt "${san[@]}" "$x/src/base.ll" -o "$sc/base.bc"
+clang -O2 -c "$sc/base.bc" -o "$sc/base.o"
 clang "$sc/base.o" "$cov/lib.o" "$sc/sancov.o" -o "$sc/picolisp" -rdynamic -lc -lutil -lm -ldl $(pkg-config --libs readline libffi)
-clang "${san[@]}" -fPIC -c "$x/src/base.so.ll" -o "$sc/base.so.o"
+opt "${san[@]}" "$x/src/base.so.ll" -o "$sc/base.so.bc"
+clang -O2 -fPIC -c "$sc/base.so.bc" -o "$sc/base.so.o"
 clang -shared "$sc/base.so.o" "$cov/lib.so.o" "$sc/sancov.o" -o "$sc/run/so/picolisp.so" -ldl
-clang "${san[@]}" -fPIC -c "$x/$lib/src/base.so.ll" -o "$sc/lib.base.o"
+opt "${san[@]}" "$x/$lib/src/base.so.ll" -o "$sc/lib.base.bc"
+clang -O2 -fPIC -c "$sc/lib.base.bc" -o "$sc/lib.base.o"
 clang -shared "$sc/lib.base.o" "$cov/lib.lib.o" "$cov/lib.fb.o" "$sc/sancov.o" -o "$sc/run/lib/picolisp.so" -ldl
-echo "sancov builds: $(ls -la "$sc/picolisp" "$sc/run/so/picolisp.so" "$sc/run/lib/picolisp.so" | wc -l) binaries"
+echo "sancov builds: $(ls "$sc/picolisp" "$sc/run/so/picolisp.so" "$sc/run/lib/picolisp.so" | wc -l) binaries"
 cp "$x/lib.l" "$sc/run/so/"
 cp "$x/lib/misc.l" "$sc/run/so/lib/"
 for k in so lib; do
@@ -63,7 +66,8 @@ tail -n 5 "$sc/suite.log"
 (cd "$x" && SANCOV_DIR="$sc/d/proposed" bin/picolisp lib.l @ext.l "$root/ci/coretests.l" -bye + < /dev/null) > "$sc/proposed.log" 2>&1
 echo "sancov proposed: exit $?, $(ls "$sc/d/proposed" | wc -l) dumps"
 tail -n 3 "$sc/proposed.log"
-cp "$sc/picolisp.plain" "$x/bin/picolisp"
+cp "$sc/picolisp.plain" "$x/bin/picolisp.plain"
+mv -f "$x/bin/picolisp.plain" "$x/bin/picolisp"
 for k in so lib; do
    mkdir -p "$sc/d/$k" "$sc/d/reflect-$k" "$sc/d/coretests-$k"
    (cd "$sc/run/$k" && HOME=$PWD SANCOV_DIR="$sc/d/$k" ./sotest) > "$sc/$k-sotest.log" 2>&1
@@ -74,18 +78,13 @@ for k in so lib; do
    echo "sancov $k reflect: exit $?"
    (cd "$sc/run/$k" && HOME=$PWD SANCOV_DIR="$sc/d/coretests-$k" ./coretests core.forms) > "$sc/coretests-$k.txt" 2>&1
    echo "sancov $k coretests: exit $?"
-   diff "$cov/coretests-$k.txt" "$sc/coretests-$k.txt" > /dev/null
+   diff "$cov/coretests-$k.txt" "$sc/coretests-$k.txt"
    echo "coretests $k output equal in both builds: $?"
 done
 
 node ci/blocks.mjs "$cov/corefns.txt" "$sc/blocks.json" \
-   "pil21 executable" "$sc/picolisp" "$sc/d/suite" "$sc/d/proposed" \
-   "pil21 shared library" "$sc/run/so/picolisp.so" "$sc/d/so" "$sc/d/reflect-so,$sc/d/coretests-so" \
-   "picolisp-lib shared library" "$sc/run/lib/picolisp.so" "$sc/d/lib" "$sc/d/reflect-lib,$sc/d/coretests-lib" | tee "$sc/blocks.txt"
-echo "blocks.mjs: exit $?"
-node ci/xcheck.mjs "$sc/blocks.json" \
-   "pil21 executable" "$cov/suite.txt" "$cov/suite.txt,$cov/proposed.txt" \
-   "pil21 shared library" "$cov/so.txt" "$cov/so.txt,$cov/reflect-so.txt,$cov/coretests-so.show" \
-   "picolisp-lib shared library" "$cov/lib.txt" "$cov/lib.txt,$cov/reflect-lib.txt,$cov/coretests-lib.show" | tee "$sc/xcheck.txt"
-echo "xcheck.mjs: exit $?"
-cp "$sc/blocks.txt" "$sc/blocks.json" "$sc/xcheck.txt" "$sc/coretests-so.txt" "$sc/coretests-lib.txt" "$sc/suite.log" "$sc/proposed.log" "$cov/"
+   "pil21 executable" "$sc/picolisp" "$x/src/base.ll" "$sc/d/suite" "$sc/d/proposed" "$cov/suite.txt" "$cov/proposed.txt" \
+   "pil21 shared library" "$sc/run/so/picolisp.so" "$x/src/base.so.ll" "$sc/d/so" "$sc/d/reflect-so,$sc/d/coretests-so" "$cov/so.txt" "$cov/reflect-so.txt,$cov/coretests-so.show" \
+   "picolisp-lib shared library" "$sc/run/lib/picolisp.so" "$x/$lib/src/base.so.ll" "$sc/d/lib" "$sc/d/reflect-lib,$sc/d/coretests-lib" "$cov/lib.txt" "$cov/reflect-lib.txt,$cov/coretests-lib.show" | tee "$sc/blocks.txt"
+echo "blocks.mjs: exit ${PIPESTATUS[0]}"
+cp "$sc/blocks.txt" "$sc/blocks.json" "$sc/coretests-so.txt" "$sc/coretests-lib.txt" "$sc/suite.log" "$sc/proposed.log" "$cov/"
