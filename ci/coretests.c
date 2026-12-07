@@ -22,10 +22,12 @@ static char *slurp(char *name, long *len) {
    return buf;
 }
 
-static void show(char *exp) {
-   char *r = evaluate(exp);
+static void show(char *fmt, int i) {
+   char buf[64], *r;
 
-   printf("%s\n", r);
+   sprintf(buf, fmt, i);
+   r = evaluate(buf);
+   printf(" %s", r);
    free(r);
 }
 
@@ -34,8 +36,8 @@ int main(int ac, char *av[]) {
    static char *init[] = {"coretests", "lib.l", "lib/misc.l", NULL};
    static char pre[] = "(prog (off *CtOk) (setq *CtRes (catch '(NIL) ", post[] = " (on *CtOk))) (if *CtOk T *CtRes))";
    long len;
-   char *forms = slurp(ac > 1 ? av[1] : "core.forms", &len), *p, *e, *r, buf[64];
-   int n = 0, i;
+   char *forms = slurp(av[1], &len), *p, *e, *r;
+   int n = 0, i, skip;
 
    setvbuf(stdout, NULL, _IONBF, 0);
    if (!forms) {
@@ -52,8 +54,17 @@ int main(int ac, char *av[]) {
       " (bind (fish pat? \"Pat\")"
       " (let \"R\" (catch '(NIL) (run \"Prg\"))"
       " (unless (match \"Pat\" \"R\")"
-      " (queue '*Failed (cons *CtN \"Prg\")) ) ) ) )" ));
-   for (p = forms; p < forms + len; p += strlen(p) + 1) {
+      " (queue '*Failed (list *CtN \"R\" \"Prg\")) ) ) ) )" ));
+   for (p = forms; p < forms + len; p += strlen(p) + 1, ++n) {
+      for (skip = 0, i = 2; i < ac; ++i)
+         if (atoi(av[i]) == n)
+            skip = 1;
+      if (skip) {
+         printf("SKIP %d\n", n);
+         continue;
+      }
+      if (getenv("CORETESTS_TRACE"))
+         fprintf(stderr, "RUN %d\n", n);
       e = malloc(sizeof(pre) + strlen(p) + sizeof(post));
       sprintf(e, "(setq *CtN %d)", n);
       free(evaluate(e));
@@ -63,19 +74,17 @@ int main(int ac, char *av[]) {
          printf("ERR %d %s\n", n, r);
       free(r);
       free(e);
-      ++n;
    }
    printf("FORMS %d\n", n);
    r = evaluate("(length *Failed)");
    n = atoi(r);
    free(r);
    for (i = 1; i <= n; ++i) {
-      sprintf(buf, "(caar (nth *Failed %d))", i);
-      r = evaluate(buf);
-      printf("FAIL %s ", r);
-      free(r);
-      sprintf(buf, "(cdar (nth *Failed %d))", i);
-      show(buf);
+      printf("FAIL");
+      show("(car (car (nth *Failed %d)))", i);
+      show("(cadr (car (nth *Failed %d)))", i);
+      show("(caddr (car (nth *Failed %d)))", i);
+      printf("\n");
    }
    stoplisp();
    return 0;
