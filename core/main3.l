@@ -2,7 +2,7 @@
 
 (symbols '(llvm))
 
-(local) (cbl evaluate reflect)
+(local) (cbl serve picolisp evaluate reflect)
 
 # (quit ['any ['any]])
 (de _Quit (Exe)
@@ -321,6 +321,17 @@
             (if (atom (shift X))
                (val Z)
                (set Z (eval (car X))) ) ) ) ) )
+
+(noinline serve)
+
+(de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
+   (case (setjmp SoRst)
+      (0
+         (stack (ofs Stk Siz))
+         (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
+         (serve Ac Av) )
+      (1 YES)
+      (T NO) ) )
 
 (de i8* evaluate ((i8* . Str))
    (if (setjmp SoRst)

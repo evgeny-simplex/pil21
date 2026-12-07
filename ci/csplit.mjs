@@ -21,6 +21,18 @@ export function splitCSource(src) {
       k++;
       continue;
     }
+    if (/^#\s*if/.test(t)) {
+      const start = k;
+      let depth = 0;
+      for (; k < lines.length; k++) {
+        const s = lines[k].trim();
+        if (/^#\s*if/.test(s)) depth++;
+        else if (/^#\s*endif/.test(s) && --depth === 0) break;
+      }
+      items.push({ kind: 'cond', name: t, startLine: start + 1, endLine: k + 1, text: lines.slice(start, k + 1).join('\n') });
+      k++;
+      continue;
+    }
     if (t.startsWith('#')) {
       let m;
       let kind = 'pp', name = t;

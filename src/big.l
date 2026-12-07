@@ -72,4 +72,3 @@
 
 ### Random generator ###
 (local) initSeed
-

@@ -2,15 +2,15 @@
 
 (symbols '(llvm))
 
-(local) (ioxFrame caFrame coroutine malloc realloc free memcmp strlen
-strcpy strdup strcmp strchr strrchr setjmp longjmp exit TgOS TgCPU
-stderrMsg gPrintf JmpBufSize QuitRst SoRst boxFloat boxFlt boxDouble
-boxDbl chance isLowc isUppc isLetterOrDigit toUpperCase toLowerCase dbg
-equal compare evList cons cons2 cons3 consStr bufSize bufString mkStr
-firstByte pack subStr newline space outWord outString print repl putSrc
-caar cadr cdar cddr int cnt sign sym name memq member length boxNum
-box64 eval run stkChk needCnt needNum needSymb needPair needLst needVar
-chkVar needChkVar needNsp)
+(local) (ioxFrame caFrame coroutine malloc free memcmp strcpy strdup
+strcmp strchr strrchr setjmp longjmp exit TgOS TgCPU gRealloc
+alignedAlloc stderrMsg gPrintf JmpBufSize QuitRst SoRst boxFloat boxFlt
+boxDouble boxDbl chance isLowc isUppc isLetterOrDigit toUpperCase
+toLowerCase dbg equal compare evList cons cons2 cons3 consStr bufSize
+bufString mkStr firstByte pack subStr newline space outWord outString
+print repl putSrc caar cadr cdar cddr int cnt sign sym name memq member
+length boxNum box64 eval run stkChk needCnt needNum needSymb needPair
+needLst needVar chkVar needChkVar needNsp)
 
 (struct ioxFrame
    (link 8 i8*)         # Frame link
@@ -33,11 +33,9 @@ chkVar needChkVar needNsp)
    (rst 0 i8) )         # Restart jmp_buf (JmpBufSize)
 
 (de T i8* malloc (i64))
-(de T i8* realloc (i8* i64))
 (de T void free (i8*))
 
 (de T i32 memcmp (i8* i8* i64))
-(de T i64 strlen (i8*))
 (de T i8* strcpy (i8* i8*))
 (de T i8* strdup (i8*))
 (de T i32 strcmp (i8* i8*))
@@ -51,6 +49,9 @@ chkVar needChkVar needNsp)
 
 (var TgOS i8 NIL)  # Target OS
 (var TgCPU i8 NIL)  # Target CPU
+
+(de T i8* gRealloc (i8* i64))
+(de T i8* alignedAlloc (i64))
 
 (de T i8* stderrMsg (i8* i8*))
 (de T void gPrintf (i8* i32 i8* i8*))

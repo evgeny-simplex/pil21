@@ -4,10 +4,12 @@ set -uo pipefail
 run=$1
 shift
 status=0
-for k in orig-so core-so orig-lib core-lib; do
-   echo "== $k: sotest"
-   (cd "$run/$k" && "$@" ./sotest) || status=1
-   echo "== $k: calls"
-   (cd "$run/$k" && HOME=$PWD "$@" ./calls) || status=1
+for k in pil21 lib; do
+   for t in sotest calls reflect; do
+      if [ -f "$run/$k/$t" ]; then
+         echo "== $k: $t"
+         (cd "$run/$k" && HOME=$PWD "$@" "./$t") || status=1
+      fi
+   done
 done
 exit $status

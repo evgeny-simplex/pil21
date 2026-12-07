@@ -853,7 +853,7 @@ selectErr)
       (T
          (let (Mic (val $Mic)  P (i8* $Slot)  Cnt 4)
             (loop
-               (let N (write Mic P Cnt)
+               (let N (i64 (i32 (write Mic P Cnt)))
                   (cond
                      ((ge0 N)
                         (? (=0 (dec 'Cnt N)))
@@ -1575,7 +1575,7 @@ selectErr)
                   N (bufSize Nm)
                   P
                   (set $ReplPrmt
-                     (alloc (val $ReplPrmt) (+ N (strlen Prmt))) ) )
+                     (alloc (val $ReplPrmt) (+ N (gStrlen Prmt))) ) )
                (bufString Nm P)
                (strcpy (ofs P (dec N)) Prmt)
                P ) )
@@ -1651,4 +1651,3 @@ selectErr)
          (set $Transient Tr1)
          (set $NsLink Lnk)
          X ) ) )
-

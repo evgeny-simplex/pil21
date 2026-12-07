@@ -68,4 +68,3 @@
 
 ### Random generator ###
 (local) initSeed
-

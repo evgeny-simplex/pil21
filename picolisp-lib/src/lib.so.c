@@ -15,4 +15,3 @@ int putStdout(int c) {
 int putStderr(int c) {
    return fputc(c, stderr);
 }
-

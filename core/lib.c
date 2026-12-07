@@ -18,11 +18,50 @@ const int64_t JmpBufSize = sizeof(jmp_buf);
 jmp_buf QuitRst;
 jmp_buf SoRst;
 
+#ifdef __arm__
+__asm__(
+   ".text\n"
+   ".arm\n"
+   ".fpu vfpv3-d16\n"
+   ".p2align 2\n"
+   ".globl setjmp\n"
+   ".hidden setjmp\n"
+   ".type setjmp, %function\n"
+   "setjmp:\n"
+   "   stmia r0, {r4-r11, lr}\n"
+   "   str sp, [r0, #36]\n"
+   "   add r1, r0, #40\n"
+   "   vstmia r1, {d8-d15}\n"
+   "   mov r0, #0\n"
+   "   bx lr\n"
+   ".globl longjmp\n"
+   ".hidden longjmp\n"
+   ".type longjmp, %function\n"
+   "longjmp:\n"
+   "   add r2, r0, #40\n"
+   "   vldmia r2, {d8-d15}\n"
+   "   ldmia r0, {r4-r11, lr}\n"
+   "   ldr sp, [r0, #36]\n"
+   "   movs r0, r1\n"
+   "   moveq r0, #1\n"
+   "   bx lr\n" );
+#endif
+
 // Util
 int chance(int64_t m) {
    static uint32_t seed = 1664525;
 
    return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
+}
+
+void *gRealloc(void *p, int64_t n) {
+   return realloc(p, n);
+}
+
+void *alignedAlloc(int64_t n) {
+   void *p;
+
+   return posix_memalign(&p, 16, n)? NULL : p;
 }
 
 // Case mappings from the GNU Kaffe Project

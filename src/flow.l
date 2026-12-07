@@ -694,4 +694,3 @@
          (set $Mic 0)
          (set $Slot 0)
          (setsid) ) ) )
-

@@ -548,4 +548,3 @@
    (char "T") )
 
 (var $Sync i1 NO)                # Family IPC synchronization
-

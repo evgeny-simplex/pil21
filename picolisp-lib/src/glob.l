@@ -2,6 +2,8 @@
 
 (symbols '(llvm))
 
+# Database
+
 # Symbol Table
 (symTab
    ($Nil "NIL" $Nil)          # NIL symbol
@@ -402,4 +404,3 @@
    ($Chr i32 0)                  # Single-char look ahead
    ($Trace i32 0)                # Trace level
    #{($EnvPad i32 0)}# )         # Pad to 64 bit
-

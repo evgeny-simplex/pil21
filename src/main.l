@@ -3,7 +3,8 @@
 (symbols '(llvm))
 
 (begin "base" NIL
-   "vers.l" "defs.l" "glob.l" "../core/glob.l" "../core/dec.l" "dec.l" "../core/decl.l")
+   "vers.l" "defs.l" "glob.l" "../core/glob.l"
+   "../core/dec.l" "dec.l" "../core/decl.l" )
 
 (load "../core/main.l")
 
@@ -104,7 +105,7 @@ _getStdin _putStdout)
    (exit 127) )
 
 # Memory
-(local) (alloc heapAlloc)
+(local) (alloc alloc16 heapAlloc)
 
 # Signals
 (local) (sig sigTerm sighandler)
@@ -472,7 +473,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          (val 2 P)
          (let N (val $PilLen)
             (set P 0)
-            (let (Len (strlen S)  Q (b8 (+ N Len (+ 4 3 1))))
+            (let (Len (gStrlen S)  Q (b8 (+ N Len (+ 4 3 1))))
                (if (strchr S (char "/"))
                   (strcpy Q S)
                   (when N
@@ -533,7 +534,8 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                            (undefined F Exe) ) )
                      (setq Fun F  F V) ) ) ) ) ) ) )
 
-(load "../core/io.l" "io.l" "db.l" "../core/apply.l" "apply.l" "../core/flow.l" "flow.l" "../core/subr.l" "subr.l")
+(load "../core/io.l" "io.l" "db.l" "../core/apply.l" "apply.l"
+   "../core/flow.l" "flow.l" "../core/subr.l" "subr.l" )
 
 (load "../core/main3.l")
 
@@ -555,7 +557,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 
 # (pwd) -> sym
 (de _Pwd (Exe)
-   (let P (getcwd null 0)
+   (let P (gGetcwd null 0)
       (if P
          (prog1 (mkStr P) (free P))
          $Nil ) ) )
@@ -564,7 +566,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de _Cd (Exe)
    (let
       (Nm (xName (evSym (cdr Exe)))
-         P (getcwd null 0) )
+         P (gGetcwd null 0) )
       (if P
          (prog1
             (if (lt0 (chdir (dirString Nm (b8 (pathSize Nm)))))
@@ -596,11 +598,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                            (if (lt0 (poll Poll 2 -1))
                               (? (<> (gErrno) EINTR))
                               (when (readyIn Poll)
-                                 (let N (read 0 Buf BUFSIZ)
+                                 (let N (i64 (i32 (read 0 Buf BUFSIZ)))
                                     (? (le0 N))
                                     (write Fd Buf N) ) )
                               (when (readyIn (ofs Poll 1))
-                                 (let N (read Fd Buf BUFSIZ)
+                                 (let N (i64 (i32 (read Fd Buf BUFSIZ)))
                                     (? (le0 N))
                                     (write 1 Buf N) ) ) ) )
                         (exit 0) ) ) )
@@ -1006,7 +1008,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             Y ) ) ) )
 
 # Main entry points
-(local) (init signals sigChld main stoplisp picolisp evaluate reflect)
+(local) (init signals sigChld main stoplisp serve picolisp evaluate reflect)
 
 (de void init ((i32 . Ac) (i8** . Av))
    (set
@@ -1031,7 +1033,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                   (memcpy H P N)
                   (set (ofs H N) 0) ) ) ) ) )
    (when (getenv ($ "HOME"))
-      (set $UsrHome @  $UsrLen (strlen @)) )
+      (set $UsrHome @  $UsrLen (gStrlen @)) )
    (heapAlloc)
    (let P $Nil  # Init internal symbols
       (loop
@@ -1151,45 +1153,41 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       $InFile null
       $OutFile null ) )
 
-(de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
-   (if (setjmp SoRst)
-      YES
-      (stack (ofs Stk Siz))
-      (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
-      (init Ac Av)
-      (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
-      (pushOutFile
-         (set $Stdout (b8+ (ioFrame T)))
-         (initOutFile 1)  # Standard output
-         0 )
-      (pushInFile
-         (set $Stdin (b8+ (ioFrame T)))
-         (initInFile 0 null)  # Standard input
-         0 )
-      (set Tio (=0 (tcgetattr 0 OrgTermio)))  # Save terminal I/O
-      (signals)
-      (initReadline)
-      (ifn (setjmp QuitRst)
-         (loadAll 0)
-         (stoplisp)
-         (ret NO) )
-      (set $Ret
-         (case (setjmp QuitRst)
-            (0 (longjmp SoRst 1))
-            (1 (any (strdup ($ "-ERR-"))))
-            (2  # 2: evaluate
-               (let E
-                  (save
-                     (parse
-                        (name (val (tail (mkStr (i8* (val $Ret))))))
-                        YES (hex "20") 1 ) )  # Blank, EOF
-                  (setq E (safe (eval E)))
-                  (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
-                  (print E)
-                  (let Nm (name (val (tail (endString))))
-                     (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
-            (T  # 3: reflect
-               (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
-      (longjmp SoRst 1) ) )
+(de NIL serve ((i32 . Ac) (i8** . Av))
+   (init Ac Av)
+   (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
+   (pushOutFile
+      (set $Stdout (b8+ (ioFrame T)))
+      (initOutFile 1)  # Standard output
+      0 )
+   (pushInFile
+      (set $Stdin (b8+ (ioFrame T)))
+      (initInFile 0 null)  # Standard input
+      0 )
+   (set Tio (=0 (tcgetattr 0 OrgTermio)))  # Save terminal I/O
+   (signals)
+   (initReadline)
+   (when (setjmp QuitRst)
+      (stoplisp)
+      (longjmp SoRst 2) )
+   (loadAll 0)
+   (set $Ret
+      (case (setjmp QuitRst)
+         (0 (longjmp SoRst 1))
+         (1 (any (strdup ($ "-ERR-"))))
+         (2  # 2: evaluate
+            (let E
+               (save
+                  (parse
+                     (name (val (tail (mkStr (i8* (val $Ret))))))
+                     YES (hex "20") 1 ) )  # Blank, EOF
+               (setq E (safe (eval E)))
+               (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
+               (print E)
+               (let Nm (name (val (tail (endString))))
+                  (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
+         (T  # 3: reflect
+            (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
+   (longjmp SoRst 1) )
 
 (end "base.map" "lib.c")

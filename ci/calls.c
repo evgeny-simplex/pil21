@@ -5,7 +5,6 @@
 
 int picolisp(char *, int, int, char **);
 char *evaluate(char *);
-void reflect(void *, char *);
 void stoplisp(void);
 
 static int failed;
@@ -103,9 +102,6 @@ int main(int ac, char *av[]) {
       check("(pool)", "T");
    }
 #endif
-   check("*Reflect", "NIL");
-   reflect(NULL, "x");
-   check("(+ 1 2)", "3");
    stoplisp();
    printf(failed ? "FAILED\n" : "PASSED\n");
    return failed;

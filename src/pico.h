@@ -34,4 +34,3 @@ typedef void (*sighandler_t)(int);
 
 uint64_t natBuf(uint64_t, char*);
 uint64_t natRetBuf(uint64_t, char**);
-

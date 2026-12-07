@@ -1,12 +1,15 @@
 #!/bin/bash
 set -uo pipefail
 
-declare -A tree=([orig]=minlib-orig/minlib [core]=picolisp-lib)
+m=$1
+x=$2
+declare -A tree=([minlib]=$m/$(ci/lib.sh "$m") [this]=$x/$(ci/lib.sh "$x"))
+make -C "${tree[minlib]}/src" PIL="$PWD/$x"
 mkdir -p sdl shots
-c=$(cat picolisp-lib/sdl2gui.c)
+c=$(cat "${tree[this]}/sdl2gui.c")
 printf '%s\n' "${c/\"gui\", \"+\"/\"gui\"}" > sdl/nodbg.c
 grep -n 'static char \*init' sdl/nodbg.c
-for k in orig core; do
+for k in minlib this; do
    t=${tree[$k]}
    mkdir -p "sdl/$k"
    cp "$t/lib/picolisp.so" "$t/test1.l" "$t/test2.l" "sdl/$k/"
@@ -16,7 +19,7 @@ done
 Xvfb :99 -screen 0 1024x768x24 > shots/xvfb.log 2>&1 &
 export DISPLAY=:99
 sleep 2
-for k in orig core; do
+for k in minlib this; do
    for g in sdl2gui nodbg; do
       for t in test1 test2; do
          s=$k-$g-$t
@@ -32,10 +35,10 @@ done
 status=0
 for g in sdl2gui nodbg; do
    for t in test1 test2; do
-      if cmp -s "shots/orig-$g-$t.png" "shots/core-$g-$t.png"; then
-         echo "$g $t: picolisp-lib identical to Minlib"
+      if cmp -s "shots/minlib-$g-$t.png" "shots/this-$g-$t.png"; then
+         echo "$g $t: identical to Minlib 26.8.6"
       else
-         echo "$g $t: picolisp-lib differs from Minlib"
+         echo "$g $t: differs from Minlib 26.8.6"
          status=1
       fi
    done

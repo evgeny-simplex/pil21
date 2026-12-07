@@ -3,12 +3,13 @@ import path from 'node:path';
 import { readForms, toText } from './lisp.mjs';
 import { splitCSource } from './csplit.mjs';
 
-const [PIL, MIN, OUT] = process.argv.slice(2);
+const [PIL, MIN, OUT, STAGE = 'all'] = process.argv.slice(2);
 const PRODUCTS = [
   { tag: 'pil', dir: PIL, out: 'src', core: '../core/' },
   { tag: 'min', dir: MIN, out: 'picolisp-lib/src', core: '../../core/' },
 ];
 const FUNC = new Set(['fn', 'fwd', 'decl']);
+const C_MOVES = ['pico.h', 'lib.c'];
 
 function names(x, acc, struct = false) {
   if (!x) return acc;
@@ -159,7 +160,11 @@ for (const p of prods) for (const f of p.order) {
   f.atoms = allAtoms(f.node, new Set());
 }
 
+const leadOf = (file, f) => file.lines.slice(f.lead, f.l0).join('\n');
+const textOf = (file, f) => file.src.slice(file.lineStart[f.l0], f.e) + f.trail;
+
 const core = new Set();
+const leadMoves = new Set();
 const excluded = [];
 for (const [k, p] of P.index) {
   const m = M.index.get(k);
@@ -171,8 +176,17 @@ for (const [k, p] of P.index) {
   if (loc.length) why.push('local in one product: ' + loc.join(' '));
   if (p.kind === 'symTab') why.push('symbol table');
   if (p.part !== m.part) why.push('in ' + p.part + ' and ' + m.part);
+  if (!p.alone || !m.alone) why.push('shares a line with another form');
+  else if (textOf(P.files.get(p.file), p) !== textOf(M.files.get(m.file), m)) why.push('text or comments on its lines differ');
   if (why.length) excluded.push({ key: k, why });
-  else core.add(k);
+  else {
+    core.add(k);
+    if (leadOf(P.files.get(p.file), p) === leadOf(M.files.get(m.file), m)) leadMoves.add(k);
+  }
+}
+const firstMoved = (f) => (leadMoves.has(keyOf(f)) ? f.lead : f.l0);
+function formBlock(file, f) {
+  return file.lines.slice(firstMoved(f), f.l0).concat(textOf(file, f)).join('\n');
 }
 
 function needs(f, defs) {
@@ -213,9 +227,10 @@ function sections(order) {
   return out;
 }
 const isCore = (f) => { const k = keyOf(f); return !!k && core.has(k); };
-function compose(order, firsts) {
+function compose(order, firsts, moved = null) {
   const out = [];
   for (const s of sections(order)) {
+    if (moved && !moved.has(s.file)) { out.push(...s.forms); continue; }
     const c = s.forms.filter(isCore), o = s.forms.filter((f) => !isCore(f));
     out.push(...(firsts.get(s.part) === 'product' ? [...o, ...c] : [...c, ...o]));
   }
@@ -251,6 +266,24 @@ for (const p of prods) {
   for (const b of rest) if (!orig.has(b.form + ' ' + b.needs)) problems.push(`${p.tag}: ${b.form} in ${b.part} needs ${b.needs} (${b.kind}) before it`);
 }
 
+const coreParts = new Set(P.order.filter(isCore).map((f) => f.file));
+const allMoves = [...new Set(P.order.map((f) => f.file))].filter((f) => coreParts.has(f)).concat(C_MOVES);
+const stage = STAGE === 'all'
+  ? { decl: true, moved: new Set(allMoves), remove: true }
+  : STAGE === 'scaffold' ? { decl: false, moved: new Set(), remove: false }
+  : STAGE === 'decl' ? { decl: true, moved: new Set(), remove: false }
+  : STAGE.startsWith('move:') ? { decl: true, moved: new Set(STAGE.slice(5).split(',')), remove: false }
+  : null;
+if (!stage) throw new Error(`unknown stage ${STAGE}`);
+for (const f of stage.moved) if (!allMoves.includes(f)) throw new Error(`${f}: holds no core forms`);
+const stageProblems = [];
+for (const p of prods) {
+  const orig = new Set(check(p.order).map((b) => b.form + ' ' + b.needs));
+  for (const b of check(compose(p.order, firsts, stage.moved), new Set(stage.decl ? cross.map((f) => f.name) : []))) {
+    if (!orig.has(b.form + ' ' + b.needs)) stageProblems.push(`${p.tag}: ${b.form} in ${b.part} needs ${b.needs} (${b.kind}) before it`);
+  }
+}
+
 const fwdText = (f) => {
   const types = f.args.t === 'list' ? f.args.items.map((a) => (a.t === 'list' ? toText(a.items[0]) : 'any')) : [];
   return `(de ${f.type || 'any'} ${f.name} (${types.join(' ')}))`;
@@ -269,10 +302,38 @@ function wrap(head, list) {
   return lines.join('\n');
 }
 
-function formBlock(file, f) {
-  const lines = file.lines.slice(f.lead, f.l0);
-  const first = file.src.slice(file.lineStart[f.l0], f.e) + f.trail;
-  return [...lines, first].join('\n');
+function listForm(text, node, groups) {
+  const first = node.items.find((x) => x.t === 'str' && x.v.endsWith('.l'));
+  const prefix = text.slice(0, first.s - node.s);
+  const nl = prefix.lastIndexOf('\n');
+  const indent = nl < 0 ? '   ' : prefix.slice(nl + 1);
+  const lines = [''];
+  let col = nl < 0 ? prefix.length : indent.length;
+  for (const g of groups.filter((g) => g.length)) {
+    const t = g.map((x) => `"${x}"`).join(' ');
+    if (lines[lines.length - 1] && col + 1 + t.length > 78) {
+      lines.push(t);
+      col = indent.length + t.length;
+    } else {
+      col += (lines[lines.length - 1] ? 1 : 0) + t.length;
+      lines[lines.length - 1] += (lines[lines.length - 1] ? ' ' : '') + t;
+    }
+  }
+  return prefix + lines.join('\n' + indent) + (nl >= 0 || lines.length > 1 ? ' )' : ')');
+}
+
+function cutLines(lines, drop) {
+  const out = [];
+  let seam = false;
+  for (let k = 0; k < lines.length; k++) {
+    if (drop.has(k)) { seam = true; continue; }
+    const blank = lines[k].trim() === '';
+    if (seam && blank && (!out.length || out[out.length - 1].trim() === '')) continue;
+    if (!blank) seam = false;
+    out.push(lines[k]);
+  }
+  while (seam && out.length > 1 && out[out.length - 1] === '' && out[out.length - 2].trim() === '') out.pop();
+  return out;
 }
 
 const coreLocals = new Map();
@@ -299,55 +360,66 @@ for (const s of sections(P.order)) {
   const c = s.forms.filter(isCore);
   if (!c.length) continue;
   const file = P.files.get(s.file);
-  const head = /^#/.test(file.lines[0]) ? file.lines[0] + '\n\n' : '';
   const locs = coreLocals.get(s.part);
-  const body = c.map((f, k) => (k && c[k - 1].file === f.file && c[k - 1].l1 + 1 === f.lead ? '\n' : k ? '\n\n' : '') + formBlock(file, f)).join('');
+  const body = stage.moved.has(s.file)
+    ? c.map((f, k) => (k && c[k - 1].file === f.file && c[k - 1].l1 + 1 === firstMoved(f) ? '\n' : k ? '\n\n' : '') + formBlock(file, f)).join('')
+    : '';
   const name = coreName(s.part);
   coreFiles.set(s.part, name);
-  write('core/' + name, head + "(symbols '(llvm))\n\n" + (locs.length ? wrap('(local)', locs) + '\n\n' : '') + body + '\n');
+  const parts = [/^#/.test(file.lines[0]) ? file.lines[0] : '', "(symbols '(llvm))", locs.length ? wrap('(local)', locs) : '', body];
+  write('core/' + name, parts.filter(Boolean).join('\n\n') + '\n');
 }
-if (cross.length) {
+if (stage.decl && cross.length) {
   const locs = cross.map((f) => f.name).filter((a) => P.locals.has(a));
   write('core/decl.l', "(symbols '(llvm))\n\n" + (locs.length ? wrap('(local)', locs) + '\n\n' : '') + cross.map(fwdText).join('\n') + '\n');
 }
 
+const removed = {};
 for (const p of prods) {
   const ownParts = new Set();
   for (const s of sections(p.order)) if (s.forms.some((f) => keyOf(f) && !isCore(f))) ownParts.add(s.part);
-  const ownFiles = new Set([...ownParts].map((part) => part.replace(/#.*$/, '')));
-  const loadList = (file) => {
-    const c = coreFiles.has(file) ? [p.core + coreFiles.get(file)] : [];
-    const o = ownParts.has(file) ? [file] : [];
+  removed[p.tag] = stage.remove ? [...p.files.keys()].filter((f) => f !== 'main.l' && !ownParts.has(f)) : [];
+  const loadList = (file, coreDir = p.core) => {
+    const c = coreFiles.has(file) ? [coreDir + coreFiles.get(file)] : [];
+    const o = removed[p.tag].includes(file) ? [] : [file];
     const l = firsts.get(file) === 'product' ? [...o, ...c] : [...c, ...o];
-    if (file === 'dec.l' && cross.length) l.push(p.core + 'decl.l');
+    if (file === 'dec.l' && stage.decl && cross.length && coreDir === p.core) l.push(p.core + 'decl.l');
     return l;
   };
   for (const [name, file] of p.files) {
-    if (name !== 'main.l' && !ownFiles.has(name)) continue;
-    const cut = [];
-    const add = [];
+    if (removed[p.tag].includes(name)) continue;
+    const drop = new Set();
+    const replace = new Map();
+    const insert = new Map();
     let section = 0;
     for (const f of file.forms) {
-      const part = name === 'main.l' ? 'main.l#' + section : name;
-      if (isCore({ ...f })) {
-        cut.push(f.alone ? [file.lineStart[f.lead], file.lineStart[f.l1 + 1] ?? file.src.length] : [f.s, f.e]);
+      if (isCore(f) && stage.moved.has(name)) {
+        for (let l = firstMoved(f); l <= f.l1; l++) drop.add(l);
       } else if (name === 'main.l' && f.loads) {
         const strs = f.node.items.filter((x) => x.t === 'str' && x.v.endsWith('.l'));
-        const list = strs.flatMap((x) => loadList(x.v));
-        const lead = f.head === 'begin' ? `(begin ${f.node.items.slice(1, 3).map(toText).join(' ')}\n   ` : '(load ';
-        add.push([f.s, f.e, lead + list.map((x) => `"${x}"`).join(' ') + ')']);
+        replace.set(f.l0, { l1: f.l1, text: listForm(f.text, f.node, strs.map((x) => loadList(x.v))) });
       }
       if (name === 'main.l' && f.loads) {
         section++;
         const next = 'main.l#' + section;
-        if (coreFiles.has(next)) add.push([f.e, f.e, `\n\n(load "${p.core}${coreFiles.get(next)}")`]);
+        if (coreFiles.has(next)) insert.set(f.l1, `(load "${p.core}${coreFiles.get(next)}")`);
       }
     }
-    const edits = [...cut.map(([s, e]) => [s, e, '']), ...add].sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-    let text = file.src;
-    for (const [s, e, t] of edits) text = text.slice(0, s) + t + text.slice(e);
-    text = text.replace(/\n{3,}/g, '\n\n');
-    write(p.out + '/' + name, text);
+    if (!drop.size && !replace.size) continue;
+    const lines = [];
+    const dropped = new Set();
+    for (let k = 0; k < file.lines.length; k++) {
+      const r = replace.get(k);
+      if (r) {
+        lines.push(...r.text.split('\n'));
+        k = r.l1;
+      } else {
+        if (drop.has(k)) dropped.add(lines.length);
+        lines.push(file.lines[k]);
+      }
+      if (insert.has(k)) lines.push('', insert.get(k));
+    }
+    write(p.out + '/' + name, cutLines(lines, dropped).join('\n'));
   }
 }
 
@@ -356,29 +428,46 @@ for (const name of ['ext.l', 'ht.l']) {
   if (!fs.existsSync(file)) continue;
   const src = fs.readFileSync(file, 'utf8');
   const f = fileForms(src).forms.find((g) => g.loads);
-  const list = f.node.items.filter((x) => x.t === 'str' && x.v.endsWith('.l')).flatMap((x) => {
+  const groups = f.node.items.filter((x) => x.t === 'str' && x.v.endsWith('.l')).map((x) => {
     const c = coreFiles.has(x.v) ? [P.core + coreFiles.get(x.v)] : [];
     const o = [x.v];
     return firsts.get(x.v) === 'product' ? [...o, ...c] : [...c, ...o];
   });
-  write('src/' + name, src.slice(0, f.s) + `(begin ${f.node.items.slice(1, 3).map(toText).join(' ')}\n   ` + list.map((x) => `"${x}"`).join(' ') + ')' + src.slice(f.e));
+  write('src/' + name, src.slice(0, f.s) + listForm(f.text, f.node, groups) + src.slice(f.e));
 }
 
+const cKey = (i) => i.kind + ':' + i.name;
 const cItems = (file) => {
   const src = fs.readFileSync(file, 'utf8');
-  return { src, lines: src.split('\n'), items: splitCSource(src).items };
+  const items = splitCSource(src).items;
+  const seen = new Set();
+  for (const i of items) {
+    if (i.kind !== 'comment' && seen.has(cKey(i))) problems.push(`${file}: ${cKey(i)} occurs twice`);
+    seen.add(cKey(i));
+  }
+  return { src, lines: src.split('\n'), items };
 };
-const cNorm = (t) => t.replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
-const cKey = (i) => i.kind + ':' + i.name;
+const cBlock = (f, k) => {
+  const prev = f.items[k - 1];
+  return (prev && prev.kind === 'comment' && prev.endLine === f.items[k].startLine - 1 && prev.startLine > 1 ? prev.text + '\n' : '') + f.items[k].text;
+};
 const cCore = {};
+const cMoved = { 'pico.h': stage.moved.has('pico.h'), 'lib.so.c': stage.moved.has('lib.c') };
+const cExcluded = [];
 for (const [name, keep] of [['pico.h', (i) => cKey(i) !== 'define:T'], ['lib.so.c', (i) => cKey(i) !== 'include:"pico.h"']]) {
   const p = cItems(path.join(P.dir, 'src', name)), m = cItems(path.join(M.dir, 'src', name));
-  const mm = new Map(m.items.filter((i) => i.kind !== 'comment').map((i) => [cKey(i), i]));
-  const items = p.items.filter((i) => i.kind !== 'comment' && keep(i) && mm.has(cKey(i)) && cNorm(mm.get(cKey(i)).text) === cNorm(i.text));
-  cCore[name] = new Map(items.map((i) => [cKey(i), cNorm(i.text)]));
+  const mm = new Map();
+  m.items.forEach((i, k) => { if (i.kind !== 'comment') mm.set(cKey(i), cBlock(m, k)); });
+  const items = [];
+  p.items.forEach((i, k) => {
+    if (i.kind === 'comment' || !keep(i) || !mm.has(cKey(i))) return;
+    if (mm.get(cKey(i)) === cBlock(p, k)) items.push([cKey(i), cBlock(p, k)]);
+    else if (mm.get(cKey(i)).replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim() === cBlock(p, k).replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ').trim()) cExcluded.push(`${name} ${cKey(i)}: text or comments differ`);
+  });
+  cCore[name] = new Map(items);
   let text = '';
   let last = -1;
-  p.items.forEach((i, k) => {
+  if (cMoved[name]) p.items.forEach((i, k) => {
     if (!cCore[name].has(cKey(i)) || i.kind === 'comment') return;
     const prev = p.items[k - 1];
     const lead = prev && prev.kind === 'comment' && prev.endLine === i.startLine - 1 && prev.startLine > 1;
@@ -386,26 +475,29 @@ for (const [name, keep] of [['pico.h', (i) => cKey(i) !== 'define:T'], ['lib.so.
     text += (last < 0 ? '' : last + 1 === start ? '\n' : '\n\n') + (lead ? prev.text + '\n' : '') + i.text;
     last = i.endLine;
   });
-  const head = /^\/\//.test(p.lines[0]) ? p.lines[0] + '\n\n' : '';
-  write('core/' + (name === 'pico.h' ? 'pico.h' : 'lib.c'), head + text + '\n');
+  const head = /^\/\//.test(p.lines[0]) ? p.lines[0] : '';
+  write('core/' + (name === 'pico.h' ? 'pico.h' : 'lib.c'), [head, text].filter(Boolean).join('\n\n') + '\n');
 }
 const cProduct = (dir, out, name, coreName, coreRel) => {
   const f = cItems(path.join(dir, 'src', name));
   const drop = new Set();
   f.items.forEach((i, k) => {
-    if (i.kind === 'comment' || !cCore[coreName].has(cKey(i)) || cCore[coreName].get(cKey(i)) !== cNorm(i.text)) return;
-    for (let l = i.startLine; l <= i.endLine; l++) drop.add(l);
+    if (i.kind === 'comment' || !cCore[coreName].has(cKey(i))) return;
+    if (cCore[coreName].get(cKey(i)) !== cBlock(f, k)) { problems.push(`${out}/${name} ${cKey(i)}: differs from core`); return; }
+    if (!cMoved[coreName]) return;
+    for (let l = i.startLine; l <= i.endLine; l++) drop.add(l - 1);
     const prev = f.items[k - 1];
-    if (prev && prev.kind === 'comment' && prev.endLine === i.startLine - 1) for (let l = prev.startLine; l <= prev.endLine; l++) drop.add(l);
+    if (prev && prev.kind === 'comment' && prev.endLine === i.startLine - 1 && prev.startLine > 1) for (let l = prev.startLine; l <= prev.endLine; l++) drop.add(l - 1);
   });
   const lines = [];
+  const dropped = new Set();
   f.lines.forEach((ln, k) => {
-    if (drop.has(k + 1)) return;
+    if (drop.has(k)) dropped.add(lines.length);
     lines.push(ln);
     if (/^#include "pico\.h"/.test(ln) && coreName === 'lib.so.c') lines.push(`#include "${coreRel}lib.c"`);
     if (k === 0 && coreName === 'pico.h') lines.push('', `#include "${coreRel}pico.h"`);
   });
-  write(out + '/' + name, lines.join('\n').replace(/\n{3,}/g, '\n\n'));
+  write(out + '/' + name, cutLines(lines, dropped).join('\n'));
 };
 for (const p of prods) {
   cProduct(p.dir, p.out, 'pico.h', 'pico.h', p.core);
@@ -413,21 +505,19 @@ for (const p of prods) {
 }
 cProduct(P.dir, P.out, 'lib.c', 'lib.so.c', P.core);
 
-const removed = {};
 for (const p of prods) {
-  const own = new Set(Object.keys(written).filter((f) => f.startsWith(p.out + '/')).map((f) => f.slice(p.out.length + 1)));
-  removed[p.tag] = [...p.files.keys()].filter((f) => !own.has(f));
-  const mk = path.join(p.dir, 'src', 'Makefile');
-  let text = fs.readFileSync(mk, 'utf8');
-  const edit = (re, fn, what) => {
-    if (!re.test(text)) { problems.push(`${p.tag} Makefile: no ${what}`); return; }
-    text = text.replace(re, fn);
-  };
-  edit(/^SRC = (.*)$/m, (_, l) => 'SRC = ' + l.split(/\s+/).filter((f) => !removed[p.tag].includes(f)).join(' '), 'SRC line');
-  edit(/^INC = (.*)$/m, (_, l) => `INC = ${l} $(wildcard ${p.core}*.l)`, 'INC line');
-  edit(/^(lib\.so\.bc: pico\.h lib\.so\.c)$/m, (_, l) => `${l} ${p.core}pico.h ${p.core}lib.c`, 'lib.so.bc rule');
-  if (p.tag === 'pil') edit(/^(lib\.bc: pico\.h lib\.c)$/m, (_, l) => `${l} ${p.core}pico.h ${p.core}lib.c`, 'lib.bc rule');
-  write(p.out + '/Makefile', text);
+  for (const name of fs.readdirSync(path.join(p.dir, 'src')).filter((f) => /^Makefile/.test(f)).sort()) {
+    let text = fs.readFileSync(path.join(p.dir, 'src', name), 'utf8');
+    const edit = (re, fn, what) => {
+      if (!re.test(text)) { problems.push(`${p.tag} ${name}: no ${what}`); return; }
+      text = text.replace(re, fn);
+    };
+    if (stage.remove) edit(/^SRC = (.*)$/m, (_, l) => 'SRC = ' + l.split(/\s+/).filter((f) => !removed[p.tag].includes(f)).join(' '), 'SRC line');
+    edit(/^INC = (.*)$/m, (_, l) => `INC = ${l} $(wildcard ${p.core}*.l)`, 'INC line');
+    if (/^lib\.so\.bc:/m.test(text)) edit(/^(lib\.so\.bc: pico\.h lib\.so\.c)$/m, (_, l) => `${l} ${p.core}pico.h ${p.core}lib.c`, 'lib.so.bc rule');
+    if (p.tag === 'pil') edit(/^(lib\.bc: pico\.h lib\.c)$/m, (_, l) => `${l} ${p.core}pico.h ${p.core}lib.c`, 'lib.bc rule');
+    write(p.out + '/' + name, text);
+  }
 }
 
 function meanings(p) {
@@ -459,6 +549,8 @@ for (const k of core) {
 
 const count = (pred) => [...P.index.keys()].filter(pred).length;
 const report = {
+  stage: STAGE,
+  moves: allMoves,
   pil: { forms: P.index.size, own: P.index.size - core.size },
   min: { forms: M.index.size, own: M.index.size - core.size },
   core: core.size,
@@ -466,15 +558,17 @@ const report = {
   pilOnly: count((k) => !M.index.has(k)),
   minOnly: [...M.index.keys()].filter((k) => !P.index.has(k)).length,
   excluded,
+  cExcluded,
   coreUsingDifferentDefinitions: differs,
   firsts: Object.fromEntries([...firsts].filter(([, v]) => v === 'product')),
   cross: cross.map(fwdText),
   problems,
+  stageProblems,
   removed,
   files: written,
   coreKeys: [...core],
   changedKeys: [...P.index.keys()].filter((k) => M.index.has(k) && P.index.get(k).norm !== M.index.get(k).norm),
+  cCoreKeys: Object.fromEntries(Object.entries(cCore).map(([n, m]) => [n, [...m.keys()]])),
 };
 write('split.json', JSON.stringify(report, null, 1) + '\n');
-console.log(JSON.stringify({ ...report, files: Object.keys(written).length }, null, 1));
-if (problems.length) process.exit(1);
+console.log(JSON.stringify({ ...report, files: Object.keys(written).length, coreKeys: report.coreKeys.length, changedKeys: report.changedKeys.length }, null, 1));

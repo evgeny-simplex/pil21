@@ -4,40 +4,29 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const [ORIG, MINLIB] = process.argv.slice(2).map((p) => path.resolve(p));
-process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
-const out = fs.mkdtempSync(path.join(os.tmpdir(), 'split-'));
-execFileSync('node', ['split/split.mjs', ORIG, MINLIB, out], { stdio: ['ignore', 'ignore', 'inherit'] });
+const [FROM, TO, STAGE = 'all'] = process.argv.slice(2);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'regen-'));
+const tree = path.join(tmp, 'tree'), out = path.join(tmp, 'out');
+fs.mkdirSync(tree);
+execFileSync('sh', ['-c', `git archive ${FROM} | tar -x -C ${tree}`]);
+execFileSync('node', [path.join(here, 'split.mjs'), tree, path.join(tree, 'picolisp-lib'), out, STAGE], { stdio: ['ignore', 'ignore', 'inherit'] });
 const report = JSON.parse(fs.readFileSync(path.join(out, 'split.json'), 'utf8'));
-const bad = [];
-const same = (a, b) => fs.existsSync(a) && fs.existsSync(b) && fs.readFileSync(a).equals(fs.readFileSync(b));
-const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-  const p = path.join(dir, e.name);
-  return e.isDirectory() ? walk(p, base) : [path.relative(base, p)];
-});
-
+const ls = (sha) => new Set(execFileSync('git', ['ls-tree', '-r', '--name-only', sha, '--', 'src', 'core', 'picolisp-lib'], { encoding: 'utf8' }).split('\n').filter(Boolean));
+const show = (sha, f) => execFileSync('git', ['show', `${sha}:${f}`], { maxBuffer: 1 << 28 });
+const before = ls(FROM), after = ls(TO);
 const written = new Set(Object.keys(report.files).filter((f) => f !== 'split.json'));
-const coreFiles = walk('core').map((f) => 'core/' + f);
-for (const f of coreFiles) if (!written.has(f)) bad.push(`${f}: not generated`);
-for (const f of written) if (!same(path.join(out, f), f)) bad.push(`${f}: differs from the generated file`);
-if (!same(path.join(out, 'split.json'), 'split/partition.json')) bad.push('split/partition.json differs');
-const trees = [
-  { from: path.join(ORIG, 'src'), to: 'src', removed: report.removed.pil },
-  { from: MINLIB, to: 'picolisp-lib', removed: report.removed.min.map((f) => 'src/' + f) },
-];
-for (const t of trees) {
-  for (const f of walk(t.from)) {
-    const rel = path.join(t.to, f);
-    if (written.has(rel)) continue;
-    if (t.removed.includes(f)) {
-      if (fs.existsSync(rel)) bad.push(`${rel}: should be removed`);
-    } else if (!same(path.join(t.from, f), rel)) bad.push(`${rel}: differs from ${path.join(t.from, f)}`);
-  }
-}
-for (const f of walk('picolisp-lib')) {
-  const rel = 'picolisp-lib/' + f;
-  if (!written.has(rel) && !fs.existsSync(path.join(MINLIB, f))) bad.push(`${rel}: not in Minlib`);
+const removed = new Set([...report.removed.pil.map((f) => 'src/' + f), ...report.removed.min.map((f) => 'picolisp-lib/src/' + f)]);
+const bad = [];
+for (const f of new Set([...before, ...after, ...written])) {
+  const want = written.has(f) ? fs.readFileSync(path.join(out, f)) : removed.has(f) || !before.has(f) ? null : show(FROM, f);
+  const got = after.has(f) ? show(TO, f) : null;
+  if (want === null && got === null) continue;
+  if (want === null) bad.push(`${f}: in ${TO.slice(0, 10)}, not generated`);
+  else if (got === null) bad.push(`${f}: generated, not in ${TO.slice(0, 10)}`);
+  else if (!want.equals(got)) bad.push(`${f}: differs from the generated file`);
 }
 for (const b of bad) console.log(b);
-console.log(bad.length ? `${bad.length} differences` : `core/, src/ and picolisp-lib/ are what split/split.mjs generates from ${ORIG} and ${MINLIB}`);
-process.exit(bad.length ? 1 : 0);
+console.log(`stage ${STAGE}: core ${report.core} forms, ${report.cross.length} forward declarations, problems: ${report.problems.length + report.stageProblems.length}`);
+console.log(bad.length ? `${bad.length} differences` : `src/, core/ and picolisp-lib/ at ${TO.slice(0, 10)} are what ci/split.mjs generates from ${FROM.slice(0, 10)}`);
+process.exit(bad.length || report.problems.length || report.stageProblems.length ? 1 : 0);
