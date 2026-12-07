@@ -2,7 +2,7 @@
 
 (symbols '(llvm))
 
-(local) (cbl serve evaluate reflect)
+(local) (cbl serve picolisp evaluate reflect)
 
 # (quit ['any ['any]])
 (de _Quit (Exe)
