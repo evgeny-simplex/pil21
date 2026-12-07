@@ -41,10 +41,8 @@ fileno fsync pipe memcmp strlen strcpy strdup strcmp strchr strrchr dlsym
 dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 
 (de T i8* malloc (i64))
-(de T i8* realloc (i8* i64))
 (de T void free (i8*))
 (de T i32 memcmp (i8* i8* i64))
-(de T i64 strlen (i8*))
 (de T i8* strcpy (i8* i8*))
 (de T i32 strcmp (i8* i8*))
 (de T i8* strchr (i8* i32))
@@ -64,6 +62,8 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 (local) (stderrMsg gPrintf strErrno openRd openWr openRdWr openRdWrExcl
 openRdWrCreate openRdWrAppend openWrAppend fseekOfs fseek0 seek0 truncate0
 socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
+
+(de T i8* gRealloc (i8* i64))
 
 (de T i8* stderrMsg (i8* i8*))
 (de T void gPrintf (i8* i32 i8* i8*))

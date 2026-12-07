@@ -86,16 +86,15 @@
    (pad 4 i8) )         # Padding
 
 # libc
-(local) (malloc realloc free fork getenv setenv getpid getpgrp setsid alarm
+(local) (malloc free fork getenv setenv getpid getpgrp setsid alarm
 setpgid execvp isatty openpty login_tty tcgetattr tcgetpgrp tcsetpgrp read write
-pread pwrite fread fwrite putc_unlocked getc_unlocked fopen fflush feof fclose
-fileno fsync pipe memcmp strlen strcpy strdup strcmp strchr strrchr dlsym
+putc_unlocked getc_unlocked fopen fflush feof fclose
+fileno fsync pipe memcmp strcpy strdup strcmp strchr strrchr dlsym
 dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 
 (de T i32 fork ())
 (de T i8* getenv (i8*))
 (de T i32 setenv (i8* i8* i32))
-(de T i8* getcwd (i8* i64))
 (de T i32 chdir (i8*))
 (de T i32 getpid ())
 (de T i32 getpgrp ())
@@ -111,10 +110,6 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 (de T i32 tcsetpgrp (i32 i32))
 (de T i64 read (i32 i8* i64))
 (de T i64 write (i32 i8* i64))
-(de T i64 pread (i32 i8* i64 i64))
-(de T i64 pwrite (i32 i8* i64 i64))
-(de T i32 fread (i8* i64 i64 i8*))
-(de T i32 fwrite (i8* i64 i64 i8*))
 (de T i32 putc_unlocked (i32 i8*))
 (de T i32 getc_unlocked (i8*))
 (de T i8* fopen (i8* i8*))
@@ -147,6 +142,15 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 (var PipeBufSize i32 NIL)  # PIPE_BUF
 (var Fsign i1 NIL)  # Float conversion
 (var Fdigit i64 NIL)
+
+(local) (gRealloc gGetcwd gPread gPwrite gFread gFwrite gStrlen)
+
+(de T i8* gGetcwd (i8* i64))
+(de T i64 gPread (i32 i8* i64 i64))
+(de T i64 gPwrite (i32 i8* i64 i64))
+(de T i32 gFread (i8* i64 i64 i8*))
+(de T i32 gFwrite (i8* i64 i64 i8*))
+(de T i64 gStrlen (i8*))
 
 (local) (stderrMsg gPrintf strErrno openRd openWr openRdWr openRdWrExcl
 openRdWrCreate openRdWrAppend openWrAppend fseekOfs fseek0 seek0 truncate0
