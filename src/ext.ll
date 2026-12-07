@@ -10,49 +10,14 @@ declare i8* @llvm.stacksave()
 declare void @llvm.stackrestore(i8*)
 declare void @llvm.donothing() nounwind readnone
 
-@$AV0 = external global i8*
-@$AV = external global i8**
-@$PilHome = external global i8*
-@$PilLen = external global i64
 @$UsrHome = external global i8*
 @$UsrLen = external global i64
-@$Heaps = external global i64
-@$Avail = external global i64
-@$Extern = external global i64
-@$ExtCnt = external global i64
-@$ExtSkip = external global i64
-@$Coroutines = external global i8*
-@$Current = external global i8*
-@$CrtLast = external global i8*
-@$CrtFree = external global i8*
-@$SysStkLimit = external global i8*
-@$StkLimit = external global i8*
-@$StkSizeT = external global i64
-@$StkSize = external global i64
-@$Stdin = external global i8*
-@$Stdout = external global i8*
-@$LinePtr = external global i8*
-@$LineBuf = external global i8*
 @$LinePrmt = external global i8*
 @$ReplPrmt = external global i8*
 @$ContPrmt = external global i8*
-@$Ret = external global i64
-@$Ret2 = external global i64
 @$TtyPid = external global i32
-@$InFDs = external global i32
-@$InFiles = external global i8**
-@$OutFiles = external global i8**
-@$IoCnt = external global i32
-@$IoIx = external global i64
-@$InChar = external global i64
-@$OutChar = external global i64
-@$PutBin = external global void(i8)*
-@$GetBin = external global i32()*
-@$OutFDs = external global i32
 @$Nfds = external global i32
 @$Poll = external global i64*
-@$SeedL = external global i64
-@$SeedH = external global i64
 @$USec = external global i64
 @$Rt = external global i64
 @$Child = external global i8*
@@ -70,13 +35,8 @@ declare void @llvm.donothing() nounwind readnone
 @$BufX = external global i8*
 @$PtrX = external global i8*
 @$EndX = external global i8*
-@$ExtN = external global i32
-@$Extn = external global i32
-@$StrP = external global i64*
-@$GcCount = external global i64
 @$DbFiles = external global i8*
 @$DbFile = external global i8*
-@$DBs = external global i32
 @$MaxBlkSize = external global i32
 @$DbBlock = external global i8*
 @$BlkIndex = external global i64
@@ -87,28 +47,115 @@ declare void @llvm.donothing() nounwind readnone
 @$DbLog = external global i8*
 @$Signal = external global [16 x i32]
 @SymTab = external global [898 x i64]
+@env = external global [25 x i64]
+@$TBuf = external global [2 x i8]
+@$Sync = external global i1
+@$AV0 = external global i8*
+@$AV = external global i8**
+@$PilHome = external global i8*
+@$PilLen = external global i64
+@$Heaps = external global i64
+@$Avail = external global i64
+@$Extern = external global i64
+@$ExtCnt = external global i64
+@$ExtSkip = external global i64
+@$Coroutines = external global i8*
+@$Current = external global i8*
+@$CrtLast = external global i8*
+@$CrtFree = external global i8*
+@$SysStkLimit = external global i8*
+@$StkLimit = external global i8*
+@$StkSizeT = external global i64
+@$StkSize = external global i64
+@$Stdin = external global i8*
+@$Stdout = external global i8*
+@$LinePtr = external global i8*
+@$LineBuf = external global i8*
+@$Ret = external global i64
+@$Ret2 = external global i64
+@$InFDs = external global i32
+@$InFiles = external global i8**
+@$OutFiles = external global i8**
+@$IoCnt = external global i32
+@$IoIx = external global i64
+@$InChar = external global i64
+@$OutChar = external global i64
+@$PutBin = external global void(i8)*
+@$GetBin = external global i32()*
+@$OutFDs = external global i32
+@$SeedL = external global i64
+@$SeedH = external global i64
+@$ExtN = external global i32
+@$Extn = external global i32
+@$StrP = external global i64*
+@$GcCount = external global i64
+@$DBs = external global i32
 @gcData = external global [53 x i64]
 @cbFuns = external global [24 x i64]
-@env = external global [25 x i64]
 @$Cell = external global [2 x i64]
 @$Version = external global [3 x i64]
-@$TBuf = external global [2 x i8]
 @$Month = external global [13 x i8]
 @$Repl = external global i1
 @$PRepl = external global i1
 @$Tc = external global i1
 @$Jam = external global i1
 @$InBye = external global i1
-@$Sync = external global i1
 @$Empty = constant [1 x i8] c"\00"
 @$Delim = constant [16 x i8] c" \09\0A\0D\22'(),[]`{}~\00"
 declare i8* @malloc(i64)
-declare i8* @realloc(i8*, i64)
 declare void @free(i8*)
+declare i32 @memcmp(i8*, i8*, i64)
+declare i8* @strcpy(i8*, i8*)
+declare i8* @strdup(i8*)
+declare i32 @strcmp(i8*, i8*)
+declare i8* @strchr(i8*, i32)
+declare i8* @strrchr(i8*, i32)
+declare i32 @setjmp(i8*)
+declare void @longjmp(i8*, i32)
+declare void @exit(i32)
+@TgOS = external global i8
+@TgCPU = external global i8
+declare i8* @gRealloc(i8*, i64)
+declare i8* @alignedAlloc(i64)
+declare i8* @stderrMsg(i8*, i8*)
+declare void @gPrintf(i8*, i32, i8*, i8*)
+@JmpBufSize = external global i64
+@QuitRst = external global i8
+@SoRst = external global i8
+declare i64 @boxFloat(i32, i64)
+declare i64 @boxFlt()
+declare i64 @boxDouble(i64, i64)
+declare i64 @boxDbl()
+declare i1 @chance(i64)
+declare i1 @isLowc(i32)
+declare i1 @isUppc(i32)
+declare i1 @isLetterOrDigit(i32)
+declare i32 @toUpperCase(i32)
+declare i32 @toLowerCase(i32)
+declare i64 @dbg(i64, i64)
+declare i1 @equal(i64, i64)
+declare i64 @compare(i64, i64)
+declare i64 @evList(i64)
+declare i64 @cons(i64, i64)
+declare i64 @cons2(i64, i64, i64)
+declare i64 @cons3(i64, i64, i64, i64)
+declare i64 @consStr(i64)
+declare i64 @bufSize(i64)
+declare i8* @bufString(i64, i8*)
+declare i64 @mkStr(i8*)
+declare i8 @firstByte(i64)
+declare void @pack(i64, i64*)
+declare i64 @subStr(i64, i64, i64)
+declare void @newline()
+declare void @space()
+declare void @outWord(i64)
+declare void @outString(i8*)
+declare void @print(i64)
+declare i64 @repl(i64, i8*, i64)
+declare void @putSrc(i64, i64)
 declare i32 @fork()
 declare i8* @getenv(i8*)
 declare i32 @setenv(i8*, i8*, i32)
-declare i8* @getcwd(i8*, i64)
 declare i32 @chdir(i8*)
 declare i32 @getpid()
 declare i32 @getpgrp()
@@ -124,10 +171,6 @@ declare i32 @tcgetpgrp(i32)
 declare i32 @tcsetpgrp(i32, i32)
 declare i64 @read(i32, i8*, i64)
 declare i64 @write(i32, i8*, i64)
-declare i64 @pread(i32, i8*, i64, i64)
-declare i64 @pwrite(i32, i8*, i64, i64)
-declare i32 @fread(i8*, i64, i64, i8*)
-declare i32 @fwrite(i8*, i64, i64, i8*)
 declare i32 @putc_unlocked(i32, i8*)
 declare i32 @getc_unlocked(i8*)
 declare i8* @fopen(i8*, i8*)
@@ -137,13 +180,6 @@ declare i32 @fclose(i8*)
 declare i32 @fileno(i8*)
 declare i32 @fsync(i32)
 declare i32 @pipe(i32*)
-declare i32 @memcmp(i8*, i8*, i64)
-declare i64 @strlen(i8*)
-declare i8* @strcpy(i8*, i8*)
-declare i8* @strdup(i8*)
-declare i32 @strcmp(i8*, i8*)
-declare i8* @strchr(i8*, i32)
-declare i8* @strrchr(i8*, i32)
 declare i8* @dlsym(i8*, i8*)
 declare i8* @dlerror()
 declare i32 @dup(i32)
@@ -152,20 +188,19 @@ declare i32 @close(i32)
 declare i8* @signal(i32, i8*)
 declare i32 @waitpid(i32, i32*, i32)
 declare i32 @poll(i64*, i32, i64)
-declare i32 @setjmp(i8*)
-declare void @longjmp(i8*, i32)
 declare i32 @kill(i32, i32)
-declare void @exit(i32)
 declare void @add_history(i8*)
 declare i8*** @history_list()
 declare void @clear_history()
-@TgOS = external global i8
-@TgCPU = external global i8
 @PipeBufSize = external global i32
 @Fsign = external global i1
 @Fdigit = external global i64
-declare i8* @stderrMsg(i8*, i8*)
-declare void @gPrintf(i8*, i32, i8*, i8*)
+declare i8* @gGetcwd(i8*, i64)
+declare i64 @gPread(i32, i8*, i64, i64)
+declare i64 @gPwrite(i32, i8*, i64, i64)
+declare i32 @gFread(i8*, i64, i64, i8*)
+declare i32 @gFwrite(i8*, i64, i64, i8*)
+declare i64 @gStrlen(i8*)
 declare i8* @strErrno()
 declare i32 @openRd(i8*)
 declare i32 @openWr(i8*)
@@ -227,50 +262,16 @@ declare i32 @rdLock(i32, i64, i64, i1)
 declare i32 @wrLock(i32, i64, i64, i1)
 declare i32 @unLock(i32, i64, i64)
 declare i32 @getLock(i32, i64, i64)
-@JmpBufSize = external global i64
-@QuitRst = external global i8
-@SoRst = external global i8
 declare i8* @dlOpen(i8*)
 declare i8* @ffiPrep(i8*, i8*, i64)
 declare i64 @ffiCall(i8*, i64)
-declare i64 @boxFloat(i32, i64)
-declare i64 @boxFlt()
-declare i64 @boxDouble(i64, i64)
-declare i64 @boxDbl()
 declare void @bufFloat(i64, i64, i32*)
 declare void @bufDouble(i64, i64, i64*)
-declare i1 @chance(i64)
-declare i1 @isLowc(i32)
-declare i1 @isUppc(i32)
-declare i1 @isLetterOrDigit(i32)
-declare i32 @toUpperCase(i32)
-declare i32 @toLowerCase(i32)
-declare i64 @dbg(i64, i64)
-declare i1 @equal(i64, i64)
-declare i64 @compare(i64, i64)
-declare i64 @evList(i64)
-declare i64 @cons(i64, i64)
-declare i64 @cons2(i64, i64, i64)
-declare i64 @cons3(i64, i64, i64, i64)
-declare i64 @consStr(i64)
-declare i64 @bufSize(i64)
-declare i8* @bufString(i64, i8*)
-declare i64 @mkStr(i8*)
-declare i8 @firstByte(i64)
-declare void @pack(i64, i64*)
-declare i64 @subStr(i64, i64, i64)
 declare i1 @flush(i8*)
 declare void @flushAll()
-declare void @newline()
-declare void @space()
-declare void @outWord(i64)
-declare void @outString(i8*)
-declare void @print(i64)
-declare i64 @repl(i64, i8*, i64)
 declare void @dbFetch(i64, i64)
 declare void @dbTouch(i64, i64)
 declare void @dbZap(i64)
-declare void @putSrc(i64, i64)
 declare i64 @brkLoad(i64)
 declare void @stkErr(i64)
 declare void @cntErr(i64, i64)
@@ -478,7 +479,7 @@ declare i64 @twice(i64)
   i8 0,
   i8 0,
   i8 78
-]
+], align 16
 
 define i64 @Snx(i64) align 8 {
 $1:
