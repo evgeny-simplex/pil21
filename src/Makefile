@@ -20,6 +20,13 @@ endif
 OS = $(shell uname)
 CPU = $(shell uname -m)
 
+TARGET =
+ifneq ($(TARGET),)
+	TFLAGS = --target=$(TARGET)
+	ASM += -mtriple=$(TARGET)
+	LLC += -mtriple=$(TARGET)
+endif
+
 BIN = ../bin
 LIB = ../lib
 
@@ -56,7 +63,7 @@ lib.bc: pico.h lib.c
 # Base system as shared library
 $(LIB)/picolisp.so: picolisp.so.bc
 	$(LLC) picolisp.so.bc -relocation-model=pic -o picolisp.so.s
-	$(CC) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
+	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
 	$(STRIP) $(LIB)/picolisp.so
 
 picolisp.so.bc: base.so.bc lib.so.bc
@@ -70,7 +77,7 @@ base.so.ll: $(INC) $(SRC) lib/so.l
 	rm base.map
 
 lib.so.bc: pico.h lib.so.c
-	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
+	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
 
 # Extension libraries
 $(LIB)/ext.so: ext.bc
