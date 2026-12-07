@@ -112,7 +112,7 @@ jobs:
             -camera-back none -camera-front none -memory 2048 -cores 4 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
 
       - name: Host pil21, Minlib with the patches
-        run: armv7/prepare.sh "$HEAD" full noalign inline
+        run: armv7/prepare.sh "$HEAD" full noalign inline x64 a64
 
       - name: armv7 build
         run: armv7/android.sh build full
@@ -122,6 +122,12 @@ jobs:
 
       - name: Control (b) build, serve without noinline
         run: armv7/android.sh build inline || echo "exit status $?"
+
+      - name: x86-64 build
+        run: armv7/android.sh build x64 || echo "exit status $?"
+
+      - name: arm64 build
+        run: armv7/android.sh build a64 || echo "exit status $?"
 
       - name: Wait for Android
         run: |
@@ -142,11 +148,29 @@ jobs:
       - name: armv7 checks on the emulator
         run: armv7/android.sh run full
 
+      - name: armv7 probe on the emulator
+        if: ${{ !cancelled() }}
+        run: armv7/android.sh probe full
+
       - name: Control (a) on the emulator
+        if: ${{ !cancelled() }}
         run: armv7/android.sh run noalign || echo "exit status $?"
 
       - name: Control (b) on the emulator
+        if: ${{ !cancelled() }}
         run: armv7/android.sh run inline || echo "exit status $?"
+
+      - name: x86-64 checks on the emulator, without translation
+        if: ${{ !cancelled() }}
+        run: |
+          armv7/android.sh run x64 || echo "exit status $?"
+          armv7/android.sh probe x64
+
+      - name: arm64 checks on the emulator, translated
+        if: ${{ !cancelled() }}
+        run: |
+          armv7/android.sh run a64 || echo "exit status $?"
+          armv7/android.sh probe a64
 
       - name: Emulator log
         if: failure()
