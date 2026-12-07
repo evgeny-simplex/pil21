@@ -40,6 +40,10 @@ int chance(int64_t m) {
    return (((seed = seed * 1664525 + 1) >> 16) & (int32_t)m) != 0;
 }
 
+void *gRealloc(void *p, int64_t n) {
+   return realloc(p, n);
+}
+
 
 // Case mappings from the GNU Kaffe Project
 #define CHAR_UPPERCASE  1
