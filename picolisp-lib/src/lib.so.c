@@ -15,3 +15,9 @@ int putStdout(int c) {
 int putStderr(int c) {
    return fputc(c, stderr);
 }
+
+void *alignedAlloc(int64_t n) {
+   void *p;
+
+   return posix_memalign(&p, 16, n)? NULL : p;
+}

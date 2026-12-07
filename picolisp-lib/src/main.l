@@ -80,7 +80,7 @@ _getStdin _putStdout)
    (exit N) )
 
 # Memory
-(local) (alloc heapAlloc)
+(local) (alloc alloc16 heapAlloc)
 
 # Error handling
 (local) (pushOutFile err stkErr argErr cntErr numErr symErr charErr

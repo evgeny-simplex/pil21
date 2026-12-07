@@ -58,7 +58,7 @@ strrchr setjmp longjmp exit)
 # Glue lib.c
 (local) (TgOS TgCPU)
 
-(local) (getStdin putStdout putStderr stderrMsg gPrintf gRealloc)
+(local) (getStdin putStdout putStderr stderrMsg gPrintf gRealloc alignedAlloc)
 
 (de T i32 getStdin ())
 (de T i32 putStdout (i32))
