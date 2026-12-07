@@ -1,3 +1,6 @@
+#include <dlfcn.h>
+#include <setjmp.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -15,14 +18,32 @@ static void step(char *expr) {
    free(res);
 }
 
+static void words(char *name) {
+   uint32_t *p = dlsym(RTLD_DEFAULT, name);
+
+   if (p)
+      printf("%s at %p: %08x %08x %08x %08x\n", name, (void *)p, p[0], p[1], p[2], p[3]);
+   else
+      printf("%s not found\n", name);
+}
+
 int main(void) {
 #ifndef STATIC
    _Alignas(16) char stack[1024 * 1024];
 #endif
    static char *init[] = {"probe", NULL};
+   Dl_info info;
 
    setvbuf(stdout, NULL, _IONBF, 0);
+   if (dladdr((void *)picolisp, &info))
+      printf("picolisp.so base %p\n", info.dli_fbase);
+   printf("jmp_buf %zu bytes\n", sizeof(jmp_buf));
    printf("stack at %p\n", (void *)stack);
+   words("SymTab");
+   words("$Cell");
+   words("gcData");
+   words("env");
+   words("$JumpTab");
    printf("picolisp without files\n");
    if (!picolisp(stack, sizeof(stack), 1, init)) {
       printf("picolisp failed\n");

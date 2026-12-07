@@ -33,9 +33,10 @@ case $1 in
     "$ndk/bin/llvm-strip" "$v/minlib/lib/picolisp.so"
     armv7/report.sh "$v"
     for p in sotest probe; do
-      "$ndk/bin/clang" --target=$target $mode -O2 -o "$v/$p" armv7/$p.c -L "$v/minlib/lib" -l:picolisp.so -Wl,-rpath,"$dir"
+      "$ndk/bin/clang" --target=$target $mode -O2 -o "$v/$p" armv7/$p.c -L "$v/minlib/lib" -l:picolisp.so -ldl -Wl,-rpath,"$dir"
     done
-    "$ndk/bin/clang" --target=$target $mode -O2 -DSTATIC -o "$v/probe-static" armv7/probe.c -L "$v/minlib/lib" -l:picolisp.so -Wl,-rpath,"$dir"
+    "$ndk/bin/clang" --target=$target $mode -O2 -DSTATIC -o "$v/probe-static" armv7/probe.c -L "$v/minlib/lib" -l:picolisp.so -ldl -Wl,-rpath,"$dir"
+    llvm-readelf -d -r "$v/sotest"
     ;;
   run)
     adb shell mkdir -p "$dir"
@@ -49,10 +50,12 @@ case $1 in
     ;;
   switch)
     mkdir -p switch
-    "$ndk/bin/clang" --target=$target -marm -O2 -o switch/switch armv7/switch.c
     adb shell mkdir -p "$dir"
-    adb push switch/switch "$dir/"
-    adb shell chmod 755 "$dir/switch"
-    run switch
+    for p in switch0 switch switch2; do
+      "$ndk/bin/clang" --target=$target -marm -O2 -o switch/$p armv7/$p.c
+      adb push switch/$p "$dir/"
+      adb shell chmod 755 "$dir/$p"
+      run $p || true
+    done
     ;;
 esac

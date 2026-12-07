@@ -1,0 +1,10 @@
+--- a/src/glob.l
++++ b/src/glob.l
+@@ -528,6 +528,7 @@
+    #{($EnvPad i32 0)}# )         # Pad to 64 bit
+ 
+ # Temporary cell
++(var $CellPad 2)
+ (array $Cell any
+    $Nil
+    $Nil )

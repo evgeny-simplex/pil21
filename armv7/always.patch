@@ -1,0 +1,11 @@
+--- a/src/lib/llvm.l
++++ b/src/lib/llvm.l
+@@ -600,7 +600,7 @@
+                      (prin ", " A) ) ) )
+             (cond
+                (Ext (prinl ")"))
+-               (Body (prinl ")" (and (memq Sym *NoInline) " noinline") " align 8 {")) )
++               (Body (prinl ")" (and (memq Sym *NoInline) " alwaysinline") " align 8 {")) )
+             (def This
+                (list 'pico~@
+                   (make

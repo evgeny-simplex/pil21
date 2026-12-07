@@ -53,16 +53,18 @@ jobs:
 
       - name: C stack switch under qemu-arm
         run: |
-          clang --target=armv7a-linux-gnueabihf -marm -O2 -o switch armv7/switch.c
-          qemu-arm -L /usr/arm-linux-gnueabihf ./switch || echo "exit status $?"
+          for p in switch0 switch switch2; do
+            clang --target=armv7a-linux-gnueabihf -marm -O2 -o $p armv7/$p.c
+            qemu-arm -L /usr/arm-linux-gnueabihf ./$p || echo "exit status $?"
+          done
 
       - name: armv7 checks under qemu-arm
         run: armv7/qemu.sh full
 
-      - name: Control (a), generator without the alignment of c271fb9
+      - name: Control (a), $Cell at 8 mod 16, generator without the alignment of c271fb9
         run: armv7/qemu.sh noalign || echo "exit status $?"
 
-      - name: Control (b), serve without noinline
+      - name: Control (b), serve inlined by alwaysinline
         run: armv7/qemu.sh inline || echo "exit status $?"
 
   android:
@@ -116,30 +118,6 @@ jobs:
           nohup emulator -avd armv7 -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect \
             -camera-back none -camera-front none -memory 2048 -cores 4 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
 
-      - name: Host pil21, Minlib with the patches
-        run: armv7/prepare.sh "$HEAD" full noalign inline x64 a64 marm trace
-
-      - name: armv7 build
-        run: armv7/android.sh build full
-
-      - name: Control (a) build, generator without the alignment of c271fb9
-        run: armv7/android.sh build noalign || echo "exit status $?"
-
-      - name: Control (b) build, serve without noinline
-        run: armv7/android.sh build inline || echo "exit status $?"
-
-      - name: x86-64 build
-        run: armv7/android.sh build x64 || echo "exit status $?"
-
-      - name: arm64 build
-        run: armv7/android.sh build a64 || echo "exit status $?"
-
-      - name: armv7 build with the C code in ARM mode
-        run: armv7/android.sh build marm || echo "exit status $?"
-
-      - name: armv7 build with a startup trace
-        run: armv7/android.sh build trace || echo "exit status $?"
-
       - name: Wait for Android
         run: |
           deadline=$((SECONDS + 600))
@@ -158,6 +136,30 @@ jobs:
 
       - name: C stack switch on the emulator
         run: armv7/android.sh switch || echo "exit status $?"
+
+      - name: Host pil21, Minlib with the patches
+        run: armv7/prepare.sh "$HEAD" full noalign inline x64 a64 marm trace
+
+      - name: armv7 build
+        run: armv7/android.sh build full
+
+      - name: Control (a) build, $Cell at 8 mod 16, generator without the alignment of c271fb9
+        run: armv7/android.sh build noalign || echo "exit status $?"
+
+      - name: Control (b) build, serve inlined by alwaysinline
+        run: armv7/android.sh build inline || echo "exit status $?"
+
+      - name: x86-64 build
+        run: armv7/android.sh build x64 || echo "exit status $?"
+
+      - name: arm64 build
+        run: armv7/android.sh build a64 || echo "exit status $?"
+
+      - name: armv7 build with the C code in ARM mode
+        run: armv7/android.sh build marm || echo "exit status $?"
+
+      - name: armv7 build with a startup trace
+        run: armv7/android.sh build trace || echo "exit status $?"
 
       - name: armv7 checks on the emulator
         run: armv7/android.sh run full
