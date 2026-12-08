@@ -1174,7 +1174,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (set $Ret
       (case (setjmp QuitRst)
          (0 (longjmp SoRst 1))
-         (1 (any (strdup ($ "-ERR-"))))
+         (1 (any (gStrdup ($ "-ERR-"))))
          (2  # 2: evaluate
             (let E
                (save
@@ -1185,7 +1185,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
                (print E)
                (let Nm (name (val (tail (endString))))
-                  (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
+                  (any (gStrdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
          (T  # 3: reflect
             (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
    (longjmp SoRst 1) )

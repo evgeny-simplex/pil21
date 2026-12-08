@@ -89,7 +89,7 @@
 (local) (malloc free fork getenv setenv getpid getpgrp setsid alarm
 setpgid execvp isatty openpty login_tty tcgetattr tcgetpgrp tcsetpgrp read write
 putc_unlocked getc_unlocked fopen fflush feof fclose
-fileno fsync pipe memcmp strcpy strdup strcmp strchr strrchr dlsym
+fileno fsync pipe memcmp strcpy strcmp strchr strrchr dlsym
 dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 
 (de T i32 fork ())
@@ -119,7 +119,6 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 (de T i32 fileno (i8*))
 (de T i32 fsync (i32))
 (de T i32 pipe (i32*))
-(de T i8* strdup (i8*))
 (de T i8* dlsym (i8* i8*))
 (de T i8* dlerror ())
 (de T i32 dup (i32))

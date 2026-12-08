@@ -50,10 +50,8 @@
    (rst 0 i8) )         # Restart jmp_buf (JmpBufSize)
 
 # libc
-(local) (malloc free memcmp strcpy strdup strcmp strchr
+(local) (malloc free memcmp strcpy strcmp strchr
 strrchr setjmp longjmp exit)
-
-(de T i8* strdup (i8*))
 
 # Glue lib.c
 (local) (TgOS TgCPU)

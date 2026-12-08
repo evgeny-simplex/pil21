@@ -2,7 +2,7 @@
 
 (symbols '(llvm))
 
-(local) (ioxFrame caFrame coroutine malloc free memcmp strcpy strcmp
+(local) (ioxFrame caFrame coroutine malloc free memcmp strcpy gStrdup strcmp
 strchr strrchr setjmp longjmp exit TgOS TgCPU gRealloc alignedAlloc
 stderrMsg gPrintf JmpBufSize QuitRst SoRst boxFloat boxFlt boxDouble
 boxDbl chance isLowc isUppc isLetterOrDigit toUpperCase toLowerCase dbg
@@ -37,7 +37,7 @@ chkVar needChkVar needNsp)
 
 (de T i32 memcmp (i8* i8* i64))
 (de T i8* strcpy (i8* i8*))
-
+(de T i8* gStrdup (i8*))
 (de T i32 strcmp (i8* i8*))
 (de T i8* strchr (i8* i32))
 (de T i8* strrchr (i8* i32))

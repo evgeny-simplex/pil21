@@ -29,6 +29,13 @@ void *gRealloc(void *p, int64_t n) {
    return realloc(p, n);
 }
 
+char *gStrdup(char *s) {
+   size_t n = strlen(s) + 1;
+   char *p = malloc(n);
+
+   return p? memcpy(p, s, n) : NULL;
+}
+
 // Case mappings from the GNU Kaffe Project
 #define CHAR_UPPERCASE  1
 #define CHAR_LOWERCASE  2

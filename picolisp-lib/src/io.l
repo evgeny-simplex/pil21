@@ -135,7 +135,7 @@
             (while (strcmp (val P) S)
                (unless (val (setq P (ofs P 2)))
                   (openErr Exe X) ) )
-            (pushInFile Io (initInFile 3 (strdup S) (val 2 P))) ) ) ) )
+            (pushInFile Io (initInFile 3 (gStrdup S) (val 2 P))) ) ) ) )
 
 (de void wrOpen (Exe X (i8* . Io))
    (cond

@@ -963,7 +963,7 @@ selectErr)
                   (openErr Exe X) )
                (sigChk Exe) )
             (closeOnExec Exe Fd)
-            (pushInFile Io (initInFile Fd (strdup S)) 1) ) )
+            (pushInFile Io (initInFile Fd (gStrdup S)) 1) ) )
       (T  # Pipe
          (let
             (Pfd (b32 2)
@@ -1407,7 +1407,7 @@ selectErr)
       (loop
          (? (ge0 (if Flg (openRdWrCreate S) (openRd S)))
             (closeOnExec Exe @)
-            (initInFile @ (strdup S))
+            (initInFile @ (gStrdup S))
             (initOutFile @)
             (cnt (i64 @)) )
          (? (<> (gErrno) EINTR) $Nil)

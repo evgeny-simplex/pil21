@@ -65,4 +65,4 @@
          null )
       (T
          (let Nm (name (val (tail (xSym @))))
-            (strdup (bufString Nm (b8 (bufSize Nm)))) ) ) ) )
+            (gStrdup (bufString Nm (b8 (bufSize Nm)))) ) ) ) )
