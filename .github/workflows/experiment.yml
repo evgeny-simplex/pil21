@@ -18,12 +18,49 @@ env:
   LLVM: 23
 
 jobs:
+  regen:
+    name: Regenerated files at ${{ matrix.at }}
+    strategy:
+      fail-fast: false
+      matrix:
+        at: [deb73c81115d1934944e567a5a03dc72656c09aa, 227ce549639eefd2db20c1f2232394dc8297dbe1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "${{ matrix.at }}"
+          git worktree add --detach p "${{ matrix.at }}^"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev libssl-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build
+        run: ci/build.sh x p
+
+      - name: Outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-${{ matrix.at }}
+          path: |
+            x/src/base.ll
+            x/src/ext.ll
+            x/src/ht.ll
+            x/lib/map
+
   libtests:
     name: pil21's test/src in both shared libraries, ${{ matrix.target }} ${{ matrix.at }}
     strategy:
       fail-fast: false
       matrix:
-        at: [2c2ed696de, 096308cced]
+        at: [2540edb91a7f441132ca18471f66eb0263d0aeec, 227ce549639eefd2db20c1f2232394dc8297dbe1]
         target: [x86-64, arm64]
     runs-on: ${{ matrix.target == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 60
@@ -61,11 +98,11 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: libtests2-${{ matrix.target }}-${{ matrix.at }}
+          name: libtests3-${{ matrix.target }}-${{ matrix.at }}
           path: out/*.json
 
   armv7:
-    name: pil21's test/src in both shared libraries under qemu-arm, 096308cced
+    name: pil21's test/src in both shared libraries under qemu-arm, and readdir
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -73,8 +110,8 @@ jobs:
         run: |
           git clone "https://github.com/$GITHUB_REPOSITORY.git" .
           git checkout --detach "$GITHUB_SHA"
-          git worktree add --detach x 096308cced
-          git worktree add --detach p 096308cced^
+          git worktree add --detach x 227ce549639eefd2db20c1f2232394dc8297dbe1
+          git worktree add --detach p 227ce549639eefd2db20c1f2232394dc8297dbe1^
 
       - name: Packages
         run: |
@@ -83,6 +120,39 @@ jobs:
           mkdir v8
           git archive "$ARMV7_CI" armv7 | tar -x -C v8
           v8/armv7/llvm.sh "$LLVM"
+
+      - name: readdir of 32-bit glibc under qemu-arm, without and with 64-bit offsets
+        run: |
+          mkdir -p rd/dir
+          touch rd/dir/.abc rd/dir/a rd/dir/b rd/dir/c
+          printf '%s\n' \
+            '#include <dirent.h>' \
+            '#include <errno.h>' \
+            '#include <stdio.h>' \
+            '#include <string.h>' \
+            'int main(int ac, char *av[]) {' \
+            '   DIR *dp = opendir(av[1]);' \
+            '   int n = 0;' \
+            '   if (!dp) {' \
+            '      printf("opendir: %s\n", strerror(errno));' \
+            '      return 1;' \
+            '   }' \
+            '   errno = 0;' \
+            '   while (readdir(dp))' \
+            '      ++n;' \
+            '   printf("%d entries, errno %d %s\n", n, errno, errno ? strerror(errno) : "");' \
+            '   return 0;' \
+            '}' > rd/rd.c
+          cc -O2 -o rd/native rd/rd.c
+          clang --target=armv7a-linux-gnueabihf -O2 -o rd/arm rd/rd.c
+          clang --target=armv7a-linux-gnueabihf -O2 -D_FILE_OFFSET_BITS=64 -o rd/arm64off rd/rd.c
+          df -T rd/dir
+          echo "native:"
+          rd/native rd/dir
+          echo "armv7:"
+          qemu-arm -L /usr/arm-linux-gnueabihf rd/arm rd/dir
+          echo "armv7, _FILE_OFFSET_BITS=64:"
+          qemu-arm -L /usr/arm-linux-gnueabihf rd/arm64off rd/dir
 
       - name: Build for armv7
         run: ci/arm32.sh x p
@@ -102,5 +172,5 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: libtests2-armv7-096308cced
+          name: libtests3-armv7-227ce54963
           path: out/*.json

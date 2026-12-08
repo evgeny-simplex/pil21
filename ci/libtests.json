@@ -3,13 +3,11 @@
  "pil21": {
   "load": ["lib.l", "ext.l", "+"],
   "cwd": "tree",
-  "skipFiles": {},
   "forms": []
  },
  "picolisp-lib": {
   "load": ["lib.l", "lib/misc.l", "+"],
   "cwd": "run",
-  "skipFiles": {},
   "forms": []
  }
 }

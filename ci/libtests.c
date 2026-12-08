@@ -48,7 +48,7 @@ static void show(char *fmt, int i) {
 
 int main(int ac, char *av[]) {
    static _Alignas(16) char stack[4 * 1024 * 1024];
-   static char pre[] = "(prog (off *CtOk) (setq *CtRes (catch '(NIL) ", post[] = " (on *CtOk))) (if *CtOk T *CtRes))";
+   static char pre[] = "(prog (off *CtOk) (setq *CtRes (catch '(NIL) ", post[] = " (on *CtOk))) (if *CtOk T (list *CtRes ^)))";
    static char av0[] = "libtests";
    char *init[16] = {av0}, *skips = ac > 3 ? av[3] : "", *forms, *p, *e, *r, *s;
    long len;
