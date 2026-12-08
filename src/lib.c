@@ -1,6 +1,7 @@
 // 10nov25 Software Lab. Alexander Burger
 
 #include "pico.h"
+#include "../core/lib.c"
 
 const char TgOS[] = _OS;
 const char TgCPU[] = _CPU;
