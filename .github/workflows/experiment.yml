@@ -17,21 +17,17 @@ env:
   LLVM: 23
 
 jobs:
-  nm:
-    name: Imports of picolisp-lib's library at the new head, ${{ matrix.target }}
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [x86-64, arm64]
-    runs-on: ${{ matrix.target == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+  regen:
+    name: Regenerated files at d3788c2
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Clone
         run: |
           git clone "https://github.com/$GITHUB_REPOSITORY.git" .
           git checkout --detach "$GITHUB_SHA"
-          git worktree add --detach x 1aaea3b
-          git worktree add --detach p 1aaea3b^
+          git worktree add --detach x d3788c2f5a22d430158397e4b96481daa1b26820
+          git worktree add --detach p d3788c2f5a22d430158397e4b96481daa1b26820^
 
       - name: Packages
         run: |
@@ -44,31 +40,12 @@ jobs:
       - name: Build
         run: ci/build.sh x p
 
-      - name: Imports
-        run: node x/ci/libiso.mjs check x/picolisp-lib/lib/picolisp.so
-
-  armv7:
-    name: Imports of picolisp-lib's library at the new head, armv7
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Clone
-        run: |
-          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
-          git checkout --detach "$GITHUB_SHA"
-          git worktree add --detach x 1aaea3b
-          git worktree add --detach p 1aaea3b^
-
-      - name: Packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
-          mkdir v8
-          git archive "$ARMV7_CI" armv7 | tar -x -C v8
-          v8/armv7/llvm.sh "$LLVM"
-
-      - name: Build for armv7
-        run: ci/arm32.sh x p
-
-      - name: Imports
-        run: node x/ci/libiso.mjs report x/picolisp-lib/lib/picolisp.so
+      - name: Outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-d3788c2
+          path: |
+            x/src/base.ll
+            x/src/ext.ll
+            x/src/ht.ll
+            x/lib/map
