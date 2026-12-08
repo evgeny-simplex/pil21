@@ -1,0 +1,15 @@
+{
+ "files": ["test/src/main.l", "test/src/apply.l", "test/src/flow.l", "test/src/sym.l", "test/src/subr.l", "test/src/big.l", "test/src/io.l", "test/src/db.l", "test/src/net.l", "test/src/ext.l", "test/src/ht.l", "test/src/core.l"],
+ "pil21": {
+  "load": ["lib.l", "ext.l", "+"],
+  "cwd": "tree",
+  "skipFiles": {},
+  "forms": []
+ },
+ "picolisp-lib": {
+  "load": ["lib.l", "lib/misc.l", "+"],
+  "cwd": "run",
+  "skipFiles": {},
+  "forms": []
+ }
+}

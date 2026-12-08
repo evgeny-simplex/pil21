@@ -1,0 +1,65 @@
+name: experiment
+
+on:
+  push:
+    branches:
+      - ep/core
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ARMV7_CI: 09f6b6de66d3454ebb730bb48a87fd380b8808d6
+  BASE: c9da3383abb67328dcf824819be51a3927d56086
+  LLVM: 23
+
+jobs:
+  libtests:
+    name: pil21's test/src in both shared libraries, ${{ matrix.target }} ${{ matrix.at }}
+    strategy:
+      fail-fast: false
+      matrix:
+        at: [2c2ed696de, 096308cced]
+        target: [x86-64, arm64]
+    runs-on: ${{ matrix.target == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "${{ matrix.at }}"
+          git worktree add --detach p "${{ matrix.at }}^"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev libssl-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build
+        run: ci/build.sh x p
+
+      - name: Discover the outcome of each form
+        run: |
+          mkdir -p run/pil21 run/lib out
+          cp x/lib/picolisp.so run/pil21/
+          cp x/picolisp-lib/lib/picolisp.so run/lib/
+          for k in pil21 lib; do
+             cc -O2 -o "run/$k/libtests" ci/libtests.c -L "run/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$PWD/run/$k"
+          done
+          node ci/libtests.mjs --discover out/pil21.json x pil21 run/pil21
+          node ci/libtests.mjs --discover out/picolisp-lib.json x picolisp-lib run/lib
+
+      - name: Outputs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: libtests-${{ matrix.target }}-${{ matrix.at }}
+          path: out/*.json
