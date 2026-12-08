@@ -17,7 +17,15 @@ int putStderr(int c) {
 }
 
 void *alignedAlloc(int64_t n) {
-   void *p;
+   char *p = malloc(n + 16), *q;
 
-   return posix_memalign(&p, 16, n)? NULL : p;
+   if (!p)
+      return NULL;
+   q = p + 16 - ((uintptr_t)p & 15);
+   ((char**)q)[-1] = p;
+   return q;
+}
+
+void alignedFree(void *q) {
+   free(((char**)q)[-1]);
 }
