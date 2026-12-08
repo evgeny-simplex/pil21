@@ -61,5 +61,46 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: libtests-${{ matrix.target }}-${{ matrix.at }}
+          name: libtests2-${{ matrix.target }}-${{ matrix.at }}
+          path: out/*.json
+
+  armv7:
+    name: pil21's test/src in both shared libraries under qemu-arm, 096308cced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x 096308cced
+          git worktree add --detach p 096308cced^
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build for armv7
+        run: ci/arm32.sh x p
+
+      - name: Discover the outcome of each form
+        run: |
+          mkdir -p run32/pil21 run32/lib out
+          cp x/lib/picolisp.so run32/pil21/
+          cp x/picolisp-lib/lib/picolisp.so run32/lib/
+          for k in pil21 lib; do
+             clang --target=armv7a-linux-gnueabihf -O2 -o "run32/$k/libtests" ci/libtests.c -L "run32/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$PWD/run32/$k"
+          done
+          node ci/libtests.mjs --discover out/pil21.json x pil21 run32/pil21 qemu-arm -L /usr/arm-linux-gnueabihf
+          node ci/libtests.mjs --discover out/picolisp-lib.json x picolisp-lib run32/lib qemu-arm -L /usr/arm-linux-gnueabihf
+
+      - name: Outputs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: libtests2-armv7-096308cced
           path: out/*.json
