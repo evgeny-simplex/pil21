@@ -18,7 +18,7 @@ env:
 
 jobs:
   nm:
-    name: Undefined symbols of both libraries, ${{ matrix.target }}
+    name: Imports of picolisp-lib's library at the new head, ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
@@ -30,8 +30,8 @@ jobs:
         run: |
           git clone "https://github.com/$GITHUB_REPOSITORY.git" .
           git checkout --detach "$GITHUB_SHA"
-          git worktree add --detach x f31b48ee6ee0eea2dd77422d65195c7c24e83ff5
-          git worktree add --detach p f31b48ee6ee0eea2dd77422d65195c7c24e83ff5^
+          git worktree add --detach x 1aaea3b
+          git worktree add --detach p 1aaea3b^
 
       - name: Packages
         run: |
@@ -44,9 +44,31 @@ jobs:
       - name: Build
         run: ci/build.sh x p
 
-      - name: Undefined dynamic symbols
+      - name: Imports
+        run: node x/ci/libiso.mjs check x/picolisp-lib/lib/picolisp.so
+
+  armv7:
+    name: Imports of picolisp-lib's library at the new head, armv7
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Clone
         run: |
-          for so in x/picolisp-lib/lib/picolisp.so x/lib/picolisp.so; do
-             echo "== $so"
-             llvm-nm -D --undefined-only -P "$so"
-          done
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x 1aaea3b
+          git worktree add --detach p 1aaea3b^
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config qemu-user gcc-arm-linux-gnueabihf
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build for armv7
+        run: ci/arm32.sh x p
+
+      - name: Imports
+        run: node x/ci/libiso.mjs report x/picolisp-lib/lib/picolisp.so
