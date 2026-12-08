@@ -1604,6 +1604,7 @@ declare void @exit(i32)
 @TgCPU = external global i8
 declare i8* @gRealloc(i8*, i64)
 declare i8* @alignedAlloc(i64)
+declare void @alignedFree(i8*)
 declare i8* @stderrMsg(i8*, i8*)
 declare void @gPrintf(i8*, i32, i8*, i8*)
 @JmpBufSize = external global i64
@@ -8483,8 +8484,8 @@ $110:
   %686 = load i64, i64* %685
 ; # (i8* (val H))
   %687 = inttoptr i64 %686 to i8*
-; # (free (i8* (val H)))
-  call void @free(i8* %687)
+; # (alignedFree (i8* (val H)))
+  call void @alignedFree(i8* %687)
 ; # (set H Heap)
   %688 = inttoptr i64 %679 to i64*
   store i64 %684, i64* %688
