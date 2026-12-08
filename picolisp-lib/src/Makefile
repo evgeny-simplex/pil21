@@ -4,7 +4,7 @@
 
 CC = clang
 PIL = ../..
-ASM = opt -O2
+ASM = opt -O2 -disable-builtin=bcmp
 LLC = llc
 LINK = llvm-link
 SHARED = -shared
@@ -47,13 +47,13 @@ base.so.ll: $(INC) $(SRC) lib/so.l lib/files.l $(PIL)/src/lib/ptr32.l $(FILES)
 	$(if $(PTR32),$(PIL)/pil $(PIL)/src/lib/ptr32.l -bye < base.so.ll > base32.so.ll && mv base32.so.ll base.so.ll)
 
 lib.so.bc: pico.h lib.so.c ../../core/pico.h ../../core/lib.c
-	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
+	$(CC) $(TFLAGS) -O3 -w -fno-builtin-bcmp -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' -emit-llvm lib.so.c
 
 lib.fb.bc: lib.fb.c
-	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
+	$(CC) $(TFLAGS) -O3 -w -fno-builtin-bcmp -c -fPIC -o lib.fb.bc -emit-llvm lib.fb.c
 
 arm32.bc: ../../core/arm32.c
-	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o arm32.bc -emit-llvm ../../core/arm32.c
+	$(CC) $(TFLAGS) -O3 -w -fno-builtin-bcmp -c -fPIC -o arm32.bc -emit-llvm ../../core/arm32.c
 
 # Clean up
 clean:
