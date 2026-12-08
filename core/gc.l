@@ -284,6 +284,7 @@ consNum box)
                (shl (evCnt Exe X) 16) ) ) )  # New default
       Y ) )
 
+# Cell allocation (consing)
 (de cons (Car Cdr)
    (let P (val $Avail)
       (unless P
