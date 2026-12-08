@@ -3,7 +3,7 @@
 (symbols '(llvm))
 
 (local) (ioxFrame caFrame coroutine malloc free memcmp strcpy gStrdup strcmp
-strchr strrchr setjmp longjmp exit TgOS TgCPU gRealloc alignedAlloc
+strchr strrchr setjmp longjmp exit TgOS TgCPU gRealloc alignedAlloc alignedFree
 stderrMsg gPrintf JmpBufSize QuitRst SoRst boxFloat boxFlt boxDouble
 boxDbl chance isLowc isUppc isLetterOrDigit toUpperCase toLowerCase dbg
 equal compare evList cons cons2 cons3 consStr bufSize bufString mkStr
@@ -52,6 +52,7 @@ chkVar needChkVar needNsp)
 
 (de T i8* gRealloc (i8* i64))
 (de T i8* alignedAlloc (i64))
+(de T void alignedFree (i8*))
 
 (de T i8* stderrMsg (i8* i8*))
 (de T void gPrintf (i8* i32 i8* i8*))

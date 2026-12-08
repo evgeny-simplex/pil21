@@ -133,3 +133,8 @@
    (native "@" "free" NIL P) )
 (for N 24
    (lisp (intern (pack "tstCb" N))) )
+
+
+### gc (empty heaps freed) ###
+(test 4 (gc 4))
+(test 0 (gc 0))

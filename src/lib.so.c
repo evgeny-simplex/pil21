@@ -395,3 +395,7 @@ void *alignedAlloc(int64_t n) {
 
    return posix_memalign(&p, 16, n)? NULL : p;
 }
+
+void alignedFree(void *p) {
+   free(p);
+}
