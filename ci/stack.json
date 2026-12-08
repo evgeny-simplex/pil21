@@ -1,0 +1,15 @@
+[
+ { "head": 2, "expect": "generated code: same; lib/map: same; forms and lines: differs" },
+ { "head": 3, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 4, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 5, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 8, "expect": "generated code: same; lib/map: same; forms and lines: differs" },
+ { "head": 20, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 21, "expect": "generated code: same; lib/map: same; forms and lines: differs" },
+ { "head": 22, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 30, "expect": "generated code: differs; lib/map: differs; forms and lines: differs" },
+ { "head": 32, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 35, "expect": "generated code: differs; lib/map: differs; forms and lines: differs" },
+ { "head": 36, "expect": "generated code: same; lib/map: same; forms and lines: same" },
+ { "head": 37, "expect": "generated code: same; lib/map: same; forms and lines: same" }
+]

@@ -32,6 +32,9 @@ const out = {
   macos: pick(0, firstCore - 1, extEnd, last).map(row),
   regen: firstCore < 0 ? null : { from: git('rev-parse', `${tested[firstCore].sha}^`), to: tested[extEnd].sha },
   stages: [],
+  stack: (fs.existsSync('ci/stack.json') ? JSON.parse(fs.readFileSync('ci/stack.json', 'utf8')) : [])
+    .filter((s) => s.head <= commits.length)
+    .map((s, k, l) => ({ pr: k + 1, base: k ? commits[l[k - 1].head - 1].sha : git('rev-parse', BASE), head: commits[s.head - 1].sha, subject: commits[s.head - 1].subject, expect: s.expect })),
 };
 if (firstCore >= 0) {
   const moved = [];

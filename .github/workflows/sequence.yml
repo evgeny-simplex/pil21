@@ -34,6 +34,7 @@ jobs:
       coverage: ${{ steps.list.outputs.coverage }}
       macos: ${{ steps.list.outputs.macos }}
       regen: ${{ steps.list.outputs.regen }}
+      stack: ${{ steps.list.outputs.stack }}
     steps:
       - name: Clone
         run: |
@@ -150,6 +151,38 @@ jobs:
             x/src/ext.ll
             x/src/ht.ll
             x/lib/map
+
+  stack:
+    needs: commits
+    if: ${{ needs.commits.outputs.stack != '[]' }}
+    name: PR ${{ matrix.pr.pr }} up to ${{ matrix.pr.subject }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.commits.outputs.stack) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: ci/equiv.sh, the PR's base against its head
+        env:
+          EXPECT: ${{ matrix.pr.expect }}
+        run: |
+          ci/equiv.sh "${{ matrix.pr.base }}" "${{ matrix.pr.head }}" | tee equiv.txt || true
+          echo "expected: $EXPECT"
+          grep -qxF "$EXPECT" equiv.txt
 
   armv7:
     needs: commits
