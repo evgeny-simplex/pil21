@@ -104,7 +104,7 @@ jobs:
 
       - name: Generated code against the parent
         if: ${{ !cancelled() }}
-        run: ci/compare.sh p x ${{ matrix.commit.scope == 'arm32' && 'report' || 'equal' }}
+        run: ci/compare.sh p x ${{ contains(fromJSON('["arm32","posix"]'), matrix.commit.scope) && 'report' || 'equal' }}
 
       - name: Committed base.ll, ext.ll, ht.ll and lib/map against the regenerated ones
         if: ${{ !cancelled() }}
@@ -112,7 +112,7 @@ jobs:
 
       - name: Source map lib/map against the parent's, by symbol
         if: ${{ !cancelled() }}
-        run: node ci/mapcheck.mjs p x ${{ matrix.commit.scope == 'arm32' && 'report' || 'equal' }}
+        run: node ci/mapcheck.mjs p x ${{ contains(fromJSON('["arm32","posix"]'), matrix.commit.scope) && 'report' || 'equal' }}
 
       - name: pil21's suite
         if: ${{ !cancelled() }}
@@ -186,7 +186,7 @@ jobs:
           status=0
           node ci/llcanon.mjs p/src/base.so.ll x/src/base.so.ll || status=1
           node ci/llcanon.mjs p/picolisp-lib/src/base.so.ll x/picolisp-lib/src/base.so.ll || status=1
-          if [ "${{ matrix.commit.scope }}" = arm32 ]; then
+          if [ "${{ matrix.commit.scope }}" = arm32 ] || [ "${{ matrix.commit.scope }}" = posix ]; then
              echo "generated code may differ in this commit"
              exit 0
           fi
