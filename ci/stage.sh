@@ -16,7 +16,7 @@ for k in pil21 lib; do
       cp "$x/lib/misc.l" "$x/lib/pilog.l" "$run/$k/lib/"
       flags=()
    fi
-   for t in sotest calls reflect coretests; do
+   for t in sotest calls reflect libtests; do
       src=ci/$t.c
       if [ $t = sotest ]; then
          src=v8/armv7/sotest.c

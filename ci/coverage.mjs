@@ -6,8 +6,8 @@ import { readForms, toText } from './lisp.mjs';
 const [FNS, OUT, BASE, FIRST, DIR] = process.argv.slice(2);
 const binaries = [
   { name: 'pil21 executable', product: 'pil21', existing: ['suite'], proposed: ['proposed'] },
-  { name: 'pil21 shared library', product: 'pil21', existing: ['so'], proposed: ['reflect-so', 'coretests-so'] },
-  { name: 'picolisp-lib shared library', product: 'picolisp-lib', existing: ['lib'], proposed: ['reflect-lib', 'coretests-lib'] },
+  { name: 'pil21 shared library', product: 'pil21', existing: ['so'], proposed: ['reflect-so', 'libtests-so'] },
+  { name: 'picolisp-lib shared library', product: 'picolisp-lib', existing: ['lib', 'demos-lib'], proposed: ['reflect-lib', 'libtests-lib'] },
 ];
 
 function parse(group) {

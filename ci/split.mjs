@@ -10,6 +10,7 @@ const PRODUCTS = [
 ];
 const FUNC = new Set(['fn', 'fwd', 'decl']);
 const C_MOVES = ['pico.h', 'lib.c'];
+const OWN = new Set(['decl:strdup']);
 
 function names(x, acc, struct = false) {
   if (!x) return acc;
@@ -175,6 +176,7 @@ for (const [k, p] of P.index) {
   const loc = [...p.atoms].filter((a) => P.locals.has(a) !== M.locals.has(a));
   if (loc.length) why.push('local in one product: ' + loc.join(' '));
   if (p.kind === 'symTab') why.push('symbol table');
+  if (OWN.has(k)) why.push('kept in each product by rule');
   if (p.part !== m.part) why.push('in ' + p.part + ' and ' + m.part);
   if (!p.alone || !m.alone) why.push('shares a line with another form');
   else if (textOf(P.files.get(p.file), p) !== textOf(M.files.get(m.file), m)) why.push('text or comments on its lines differ');

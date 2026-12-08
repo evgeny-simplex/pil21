@@ -51,8 +51,10 @@ build() {
       cc -O2 -o "$dir/$k/sotest" v8/armv7/sotest.c -L "$dir/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$dir/$k"
       cc -O2 "${flags[@]}" -o "$dir/$k/calls" ci/calls.c -L "$dir/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$dir/$k"
       cc -O2 -o "$dir/$k/reflect" ci/reflect.c -L "$dir/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$dir/$k"
-      cc -O2 -o "$dir/$k/coretests" ci/coretests.c -L "$dir/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$dir/$k"
+      cc -O2 -o "$dir/$k/libtests" ci/libtests.c -L "$dir/$k" -l:picolisp.so -ldl -lm -Wl,-rpath,"$dir/$k"
    done
+   cp "$x/$lib/test1.l" "$x/$lib/test2.l" "$dir/lib/"
+   cc -O2 -w -o "$dir/lib/sdl2gui" "$x/$lib/sdl2gui.c" $(sdl2-config --cflags --libs) -L "$dir/lib" -l:picolisp.so -Wl,-rpath,"$dir/lib"
 }
 build pgo
 build sc
@@ -68,8 +70,17 @@ run() {
    fi
 }
 
+Xvfb :99 -screen 0 1024x768x24 > "$cov/xvfb.log" 2>&1 &
+export DISPLAY=:99
+until [ -S /tmp/.X11-unix/X99 ]; do
+   sleep 1
+done
+
 cp "$x/bin/picolisp" "$cov/picolisp.plain"
 for kind in pgo sc; do
+   for t in test1 test2; do
+      (cd "$cov/$kind/lib" && run $kind demos-lib timeout -s TERM 10 ./sdl2gui "(co 'gui (load \"$t.l\"))") > "$cov/$kind-lib-$t.log" 2>&1 || true
+   done
    cp "$cov/$kind/picolisp" "$x/bin/picolisp.new"
    mv -f "$x/bin/picolisp.new" "$x/bin/picolisp"
    (cd "$x" && run $kind suite bin/picolisp lib.l @ext.l "$cov/test.l" -bye + < /dev/null) > "$cov/$kind-suite.log" 2>&1 || echo "$kind suite: exit status $?"
@@ -88,15 +99,15 @@ for kind in pgo sc; do
          if [ $k = lib ]; then
             product=picolisp-lib
          fi
-         run $kind coretests-$k node ci/coretests.mjs "$x/test/src/core.l" $product "$d" > "$cov/$kind-$k-coretests.log" 2>&1 || echo "$kind $k core.l: exit status $?"
-         grep "^$product: " "$cov/$kind-$k-coretests.log" || true
+         run $kind libtests-$k node ci/libtests.mjs "$x" $product "$d" > "$cov/$kind-$k-libtests.log" 2>&1 || echo "$kind $k test/src: exit status $?"
+         grep "^$product: " "$cov/$kind-$k-libtests.log" || true
       fi
    done
 done
 cp "$cov/picolisp.plain" "$x/bin/picolisp.new"
 mv -f "$x/bin/picolisp.new" "$x/bin/picolisp"
 
-for g in suite proposed so reflect-so coretests-so lib reflect-lib coretests-lib; do
+for g in suite proposed so reflect-so libtests-so lib demos-lib reflect-lib libtests-lib; do
    if ls "$cov/prof/$g"-*.profraw > /dev/null 2>&1; then
       llvm-profdata merge --failure-mode=all -o "$cov/$g.profdata" "$cov/prof/$g"-*.profraw
       llvm-profdata show --all-functions --counts "$cov/$g.profdata" > "$cov/$g.txt"
@@ -106,6 +117,6 @@ s=$cov/dumps
 c=$cov
 node ci/blocks.mjs "$cov/corefns.txt" "$cov/blocks.json" \
    "pil21 executable" "$cov/sc/picolisp" "$x/src/base.ll" "$s/suite" "$s/proposed" "$c/suite.txt" "$c/proposed.txt" \
-   "pil21 shared library" "$cov/sc/so/picolisp.so" "$x/src/base.so.ll" "$s/so" "$s/reflect-so,$s/coretests-so" "$c/so.txt" "$c/reflect-so.txt,$c/coretests-so.txt" \
-   "picolisp-lib shared library" "$cov/sc/lib/picolisp.so" "$x/$lib/src/base.so.ll" "$s/lib" "$s/reflect-lib,$s/coretests-lib" "$c/lib.txt" "$c/reflect-lib.txt,$c/coretests-lib.txt" | tee "$cov/blocks.txt"
+   "pil21 shared library" "$cov/sc/so/picolisp.so" "$x/src/base.so.ll" "$s/so" "$s/reflect-so,$s/libtests-so" "$c/so.txt" "$c/reflect-so.txt,$c/libtests-so.txt" \
+   "picolisp-lib shared library" "$cov/sc/lib/picolisp.so" "$x/$lib/src/base.so.ll" "$s/lib,$s/demos-lib" "$s/reflect-lib,$s/libtests-lib" "$c/lib.txt,$c/demos-lib.txt" "$c/reflect-lib.txt,$c/libtests-lib.txt" | tee "$cov/blocks.txt"
 node ci/coverage.mjs "$cov/corefns.txt" "$cov/coverage.json" "$BASE" "$first" "$cov" | tee "$cov/coverage.txt"

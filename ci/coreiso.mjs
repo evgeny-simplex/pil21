@@ -57,7 +57,7 @@ for (const d of decls) {
   const where = coreDef.has(d.name) ? 'core/lib.c' : iso.has(d.name) ? isoText(d.name) : null;
   const defs = mods.filter((m) => m.c.has(d.name)).map((m) => m.label);
   const kind = where || (defs.length ? `C of ${defs.join(', ')}` : 'defined nowhere');
-  if (kind === 'defined nowhere') bad++;
+  if (kind === 'defined nowhere' || (iso.has(d.name) && iso.get(d.name).std !== 'C11')) bad++;
   const uses = mods.map((m) => {
     const by = [...(m.calls.get(d.name) || [])].sort();
     const inCore = by.filter((f) => core.has(f)), own = by.filter((f) => !core.has(f));
@@ -77,7 +77,7 @@ for (const m of mods) {
     else if (m.c.has(s)) groups[`${m.label}'s C`].push(s);
     else groups['defined elsewhere'].push(s);
   }
-  bad += groups['defined elsewhere'].length;
+  bad += groups['defined elsewhere'].length + groups['ISO C, since C23'].length;
   console.log(`${m.label}: core functions call or read outside the generated code`);
   for (const [g, l] of Object.entries(groups)) if (l.length) console.log(`  ${g}: ${l.join(' ')}`);
 }
