@@ -16,7 +16,7 @@ CPU = $(shell uname -m)
 LIB = ../lib
 
 INC = vers.l defs.l glob.l dec.l $(wildcard ../../core/*.l)
-SRC = main.l gc.l big.l sym.l io.l apply.l flow.l subr.l fb.l
+SRC = main.l big.l sym.l io.l apply.l flow.l subr.l fb.l
 FILES = ../lib.l ../lib/debug.l ../lib/misc.l ../lib/gui.l ../test1.l ../test2.l
 
 all: $(LIB)/picolisp.so
