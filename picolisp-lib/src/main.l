@@ -291,7 +291,7 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
    (let P (val $Heaps)
       (loop
          (let Q (val (ofs P HEAP))
-            (free (i8* P))
+            (alignedFree (i8* P))
             (? (=0 (setq P Q)) ) ) ) )
    (set
       $Heaps 0
