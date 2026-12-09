@@ -55,5 +55,4 @@ added define @sharedLib
 # The globals that join core, and the string of newId
 added global @$UsrHome
 added global @$UsrLen
-added ; # (err Exe 0 ($ "Bad DB file") null)
 added string [12 x i8] c"Bad DB file\00"
