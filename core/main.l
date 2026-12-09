@@ -3,10 +3,10 @@
 (symbols '(llvm))
 
 (local) (put get popInFiles popOutFiles popErrFiles popCtlFiles
-_getStdin _putStdout execAt runAt evExe dbg stop giveup alloc heapAlloc
-err stkErr argErr cntErr numErr symErr charErr atomErr pairErr lstErr
-varErr itemErr protErr symNspErr xCnt evCnt evLst xSym evSym packExtNm
-xName circ funq tmDate tmTime)
+_getStdin _putStdout execAt runAt evExe dbg stop giveup alloc alloc16
+heapAlloc err stkErr argErr cntErr numErr symErr charErr atomErr pairErr
+lstErr varErr itemErr protErr symNspErr xCnt evCnt evLst xSym evSym
+packExtNm xName circ funq tmDate tmTime)
 
 (de void put (any any any))
 (de any get (any any))
@@ -64,13 +64,18 @@ xName circ funq tmDate tmTime)
       (set $CrtFree Crt) ) )
 
 (de i8* alloc ((i8* . Ptr) (i64 . Siz))
-   (unless (realloc Ptr Siz)   # Reallocate pointer
+   (unless (gRealloc Ptr Siz)   # Reallocate pointer
+      (giveup ($ "No memory")) )
+   @ )
+
+(de i8* alloc16 ((i64 . Siz))
+   (unless (alignedAlloc Siz)
       (giveup ($ "No memory")) )
    @ )
 
 (de void heapAlloc ()
    (let
-      (H (any (alloc null (* 8 (inc HEAP))))
+      (H (any (alloc16 (* 8 (inc HEAP))))
          P (ofs H HEAP)
          A (val $Avail) )
       (set P (val $Heaps)  $Heaps H)
