@@ -268,3 +268,38 @@
       (from "-> ")
       (read) ) )
 (alarm 0)
+
+
+### stack ###
+(test T (and (num? (fin (stack))) T))
+(let L (co 'tstStack (yield (stack)))
+   (test 'tstStack (caar L))
+   (test T (and (num? (cdar L)) T))
+   (test (fin (stack)) (fin L)) )
+(co 'tstStack)
+
+
+### version ###
+(test 3 (length (version T)))
+(test "Inadequate PicoLisp version"
+   (catch '("Inadequate PicoLisp version") (version (999 1 1))) )
+
+
+### lisp ###
+(let P (native "@" "malloc" 'P 3)
+   (for N 24
+      (byte P 3)
+      (byte (inc P) 1)
+      (byte (+ P 2) 2)
+      (native "@" "qsort" NIL P 3 1
+         (lisp (intern (pack "tstCb" N)) '((A B) (- (byte A) (byte B)))) )
+      (test (1 2 3) (list (byte P) (byte (inc P)) (byte (+ P 2)))) )
+   (native "@" "free" NIL P) )
+(for N 24
+   (lisp (intern (pack "tstCb" N))) )
+
+
+### gc ###
+(test 4 (gc 4))
+(test 0 (gc 0))
+(test 300000 (length (need 300000)))

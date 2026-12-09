@@ -291,3 +291,32 @@
 (when (info "/dev/full")
    (test "bytes write"
       (catch '("bytes write") (out "/dev/full" (prin "a") (flush))) ) )
+
+
+### io errors ###
+(test "Atom expected" (catch '("Atom expected") (char (1 2))))
+(test "EOF Overrun" (catch '("EOF Overrun") (any "\"abc")))
+(test "Bad input" (catch '("Bad input") (any "{P1}")))
+(test "Bad FD" (catch '("Bad FD") (poll 999)))
+
+
+### input (errors) ###
+(test "Symbol expected" (catch '("Symbol expected") (input 7 (char))))
+(test "Char expected"
+   (catch '("Char expected")
+      (input "abcdefghijklmnopqrstuvwxyz" (char)) ) )
+
+
+### sym (external) fd eol ###
+(test "{A1}" (sym '{A1}))
+(test T (and (gt0 (in "@lib.l" (fd))) T))
+(test T (in "/dev/null" (eol)))
+
+
+### remark ###
+(test "-> 3 # 3"
+   (in
+      (list "sh" "-c"
+         (pack "echo '(+ 1 2)' | " *CMD " -'de remark (X) (prin \" # \" X)'") )
+      (from "-> ")
+      (pack "-> " (line T)) ) )
