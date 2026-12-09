@@ -136,7 +136,7 @@ jobs:
         run: ci/coreiso.sh x "${{ matrix.commit.sha }}"
 
       - name: sdl2gui demos under Xvfb, against Minlib 26.8.6
-        if: ${{ !cancelled() && matrix.target == 'x86-64' }}
+        if: ${{ !cancelled() && matrix.target == 'x86-64' && hashFiles('x/picolisp-lib/sdl2gui.c', 'x/minlib/sdl2gui.c') != '' }}
         run: ci/sdl.sh m x
 
       - name: Regenerated files

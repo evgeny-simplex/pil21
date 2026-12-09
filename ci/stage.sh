@@ -8,6 +8,9 @@ shift 3
 lib=$(ci/lib.sh "$x")
 declare -A so=([pil21]=$x/lib/picolisp.so [lib]=$x/$lib/lib/picolisp.so)
 for k in pil21 lib; do
+   if [ $k = lib ] && [ -z "$lib" ]; then
+      continue
+   fi
    mkdir -p "$run/$k/lib"
    cp "${so[$k]}" "$run/$k/"
    flags=(-DFB -DLIB)
