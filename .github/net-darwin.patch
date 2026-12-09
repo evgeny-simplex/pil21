@@ -1,0 +1,13 @@
+diff --git a/lib/net.l b/lib/net.l
+index 6a4604a..7f833d4 100644
+--- a/lib/net.l
++++ b/lib/net.l
+@@ -76,7 +76,7 @@
+                      '(NIL (4 . I) (`sockaddr_in6 . 4)) ) )
+                (let Sd2 @
+                   (%@ "fcntlSetFl" 'I Sd Flg)
+-                  ~(as (member *OS '("OpenBSD" "FreeBSD"))
++                  ~(as (member *OS '("OpenBSD" "FreeBSD" "Darwin"))
+                      (%@ "fcntlSetFl" 'I Sd2 0) )
+                   (buf Str INET6_ADDRSTRLEN
+                      (setq *Adr

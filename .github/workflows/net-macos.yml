@@ -13,8 +13,8 @@ defaults:
     shell: bash
 
 jobs:
-  trace:
-    name: c9da338, unmodified, connect and accept traced
+  flags:
+    name: c9da338, the accepted socket's flags, then with Darwin in lib/net.l:79
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -38,17 +38,20 @@ jobs:
           rm x/src/*.ll
           make -C x/src -f Makefile.macos CC=clang
 
-      - name: localhost's addresses
-        run: |
-          grep -i localhost /etc/hosts
-          dscacheutil -q host -a name localhost
-
-      - name: The form of test/src/net.l:4, 50 times, with each connect attempt of the child and each accept of the parent printed
+      - name: c9da338 as it is, 50 tries; each line is N, what rd returned, the accepted socket, its fcntl F_GETFL flags and O_NONBLOCK
         if: ${{ !cancelled() }}
         run: |
           set +e
-          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-trace.l" + < /dev/null) 2>&1 | tee trace.txt
-          echo "first accepts that read (a b c): $(grep -c '^P[0-9]* first accept: .*rd (a b c)' trace.txt) of $(grep -c '^P[0-9]* first accept' trace.txt)"
-          echo "second accepts that read (a b c): $(grep -c '^P[0-9]* second accept: .*rd (a b c)' trace.txt)"
-          echo "connect attempts that failed: $(grep -c 'attempt: .*connect -1' trace.txt)"
+          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-flags.l" + < /dev/null) 2>&1 | tee before.txt
+          echo "as it is: (a b c) in $(grep -c '^[0-9]* (a b c) ' before.txt) of $(grep -c '^[0-9]* ' before.txt), accepted socket non-blocking in $(grep -c ' non-blocking$' before.txt)"
+          exit 0
+
+      - name: With "Darwin" in lib/net.l:79, 50 tries
+        if: ${{ !cancelled() }}
+        run: |
+          set +e
+          git -C x apply "$GITHUB_WORKSPACE/.github/net-darwin.patch"
+          git -C x diff
+          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-flags.l" + < /dev/null) 2>&1 | tee after.txt
+          echo "with Darwin: (a b c) in $(grep -c '^[0-9]* (a b c) ' after.txt) of $(grep -c '^[0-9]* ' after.txt), accepted socket non-blocking in $(grep -c ' non-blocking$' after.txt)"
           exit 0
