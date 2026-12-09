@@ -478,7 +478,7 @@ declare i64 @twice(i64)
   i8 0,
   i8 0,
   i8 78
-]
+], align 16
 
 define i64 @Snx(i64) align 8 {
 $1:
