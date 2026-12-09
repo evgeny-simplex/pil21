@@ -116,6 +116,7 @@ declare void @exit(i32)
 @TgCPU = external global i8
 declare i8* @gRealloc(i8*, i64)
 declare i8* @alignedAlloc(i64)
+declare void @alignedFree(i8*)
 declare i8* @stderrMsg(i8*, i8*)
 declare void @gPrintf(i8*, i32, i8*, i8*)
 @JmpBufSize = external global i64
