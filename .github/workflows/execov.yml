@@ -15,7 +15,6 @@ defaults:
 env:
   ARMV7_CI: 09f6b6de66d3454ebb730bb48a87fd380b8808d6
   BASE: eb96a0ac1d79ac1c7d0fead7156b65d1bae88855
-  HEAD: a72a15eaf161a2e6808c7cf2ec59097be9f03a6e
   LLVM: 23
 
 jobs:
@@ -28,9 +27,13 @@ jobs:
         run: |
           git clone "https://github.com/$GITHUB_REPOSITORY.git" .
           git checkout --detach "$GITHUB_SHA"
-          git worktree add --detach h "$HEAD"
-          git worktree add --detach b "$BASE"
-          git diff --stat "$BASE" "$HEAD"
+          for t in b m h; do
+             git worktree add --detach $t "$BASE"
+          done
+          cp -R cand1/test m/
+          cp -R cand2/test h/
+          git -C m diff --stat
+          git -C h diff --stat
 
       - name: Packages
         run: |
@@ -42,7 +45,7 @@ jobs:
           sudo apt-get install -y "libclang-rt-$LLVM-dev"
 
       - name: Instrumented runs of the suite
-        run: ci/execov.sh h b h
+        run: ci/execov.sh h b m h
 
       - name: Results
         if: ${{ !cancelled() }}

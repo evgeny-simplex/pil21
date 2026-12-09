@@ -1,0 +1,5 @@
+(de test ("Pat" . "Prg")
+   (bind (fish pat? "Pat")
+      (let "R" (catch '(NIL) (run "Prg"))
+         (unless (match "Pat" "R")
+            (out 2 (println 'FAIL "Prg" 'EXPECTED "Pat" 'GOT "R")) ) ) ) )

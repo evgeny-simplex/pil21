@@ -22,6 +22,9 @@ opt "${san[@]}" "$h/src/base.ll" -o "$cov/sc.bc"
 clang -O2 -c "$cov/sc.bc" -o "$cov/sc.o"
 clang "$cov/sc.o" "$cov/lib.o" "$cov/sancov.o" -o "$cov/sc" -rdynamic -lc -lutil -lm -ldl $(pkg-config --libs readline libffi)
 cp "$h/bin/picolisp" "$cov/plain"
+(cd "$h" && timeout 900 ./pil "$root/ci/nofail.l" lib/test.l -bye + < /dev/null) > "$cov/diag.log" 2>&1 || echo "all tests with failures listed: exit status $?"
+grep -E "^FAIL|^OK$" "$cov/diag.log" || true
+tail -n 5 "$cov/diag.log"
 
 for t in "$@"; do
    if [ "$t" != "$h" ]; then
@@ -32,7 +35,7 @@ for t in "$@"; do
       cp "$cov/$kind" "$t/bin/picolisp.new"
       mv -f "$t/bin/picolisp.new" "$t/bin/picolisp"
       mkdir -p "$cov/dumps/$t"
-      (cd "$t" && env LLVM_PROFILE_FILE="$cov/prof/$t-%4m.profraw" SANCOV_DIR="$cov/dumps/$t" ./pil lib/test.l -bye + < /dev/null) > "$cov/$kind-$t.log" 2>&1 || echo "$kind $t: exit status $?"
+      (cd "$t" && env LLVM_PROFILE_FILE="$cov/prof/$t-%4m.profraw" SANCOV_DIR="$cov/dumps/$t" timeout 900 ./pil lib/test.l -bye + < /dev/null) > "$cov/$kind-$t.log" 2>&1 || echo "$kind $t: exit status $?"
       tail -n 3 "$cov/$kind-$t.log"
    done
    llvm-profdata merge --failure-mode=all -o "$cov/$t.profdata" "$cov/prof/$t"-*.profraw
