@@ -1,6 +1,6 @@
 // 27sep25 Software Lab. Alexander Burger
 
-#include "core/pico.h"
+#include "../core/pico.h"
 
 #include <unistd.h>
 #include <limits.h>
