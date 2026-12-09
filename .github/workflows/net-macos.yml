@@ -13,14 +13,8 @@ defaults:
     shell: bash
 
 jobs:
-  loop:
-    name: ${{ matrix.tree.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        tree:
-          - { name: "c9da338, unmodified", sha: c9da3383abb67328dcf824819be51a3927d56086 }
-          - { name: "3dd57f2, PR 2 of the stack", sha: 3dd57f29778a76a01e62938d892301c1a6f2a0b2 }
+  trace:
+    name: c9da338, unmodified, connect and accept traced
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -28,7 +22,7 @@ jobs:
         run: |
           git clone "https://github.com/$GITHUB_REPOSITORY.git" .
           git checkout --detach "$GITHUB_SHA"
-          git worktree add --detach x "${{ matrix.tree.sha }}"
+          git worktree add --detach x c9da3383abb67328dcf824819be51a3927d56086
           git -C x log -1 --format='%H %s'
 
       - name: Packages
@@ -44,21 +38,17 @@ jobs:
           rm x/src/*.ll
           make -C x/src -f Makefile.macos CC=clang
 
-      - name: The form of test/src/net.l:4, 50 times; each line is N, what rd returned, the accepted socket and *Adr
-        if: ${{ !cancelled() }}
+      - name: localhost's addresses
         run: |
-          set +e
-          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-loop.l" + < /dev/null) 2>&1 | tee loop.txt
-          echo "returned (a b c): $(grep -c '^[0-9]* (a b c) ' loop.txt) of $(grep -c '^[0-9]* ' loop.txt)"
-          exit 0
+          grep -i localhost /etc/hosts
+          dscacheutil -q host -a name localhost
 
-      - name: pil21's suite, 10 times
+      - name: The form of test/src/net.l:4, 50 times, with each connect attempt of the child and each accept of the parent printed
         if: ${{ !cancelled() }}
         run: |
           set +e
-          for k in $(seq 10); do
-             (cd x && ./pil lib/test.l -bye + < /dev/null) > suite.txt 2>&1
-             echo "run $k: exit status $?, last line: $(tail -n 1 suite.txt)"
-             grep -a -B 1 "'test' failed\|!?" suite.txt
-          done
+          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-trace.l" + < /dev/null) 2>&1 | tee trace.txt
+          echo "first accepts that read (a b c): $(grep -c '^P[0-9]* first accept: .*rd (a b c)' trace.txt) of $(grep -c '^P[0-9]* first accept' trace.txt)"
+          echo "second accepts that read (a b c): $(grep -c '^P[0-9]* second accept: .*rd (a b c)' trace.txt)"
+          echo "connect attempts that failed: $(grep -c 'attempt: .*connect -1' trace.txt)"
           exit 0

@@ -1,0 +1,53 @@
+(de traceConnect (N Node Port)
+   (use Lst
+      (when
+         (=0
+            (%@ "getaddrinfo" 'I Node (pack Port)
+               (cons NIL (`addrinfo)
+                  (0 . 4)
+                  (`AF_UNSPEC . 4)
+                  (cons SOCK_STREAM 4)
+                  0 )
+               '(Lst (8 . P)) ) )
+         (prog1
+            (let (P Lst  Sd NIL  R NIL  E 0)
+               (loop
+                  (setq
+                     Sd (%@ "socket" 'I (struct (+ P ai_family) 'I) (struct (+ P ai_socktype) 'I) 0)
+                     R (%@ "connect" 'I Sd (struct (+ P ai_addr) 'P) (struct (+ P ai_addrlen) 'I))
+                     E (if (=0 R) 0 (errno)) )
+                  (prinl "C" N " attempt: family " (struct (+ P ai_family) 'I) ", socket " Sd ", connect " R ", errno " E)
+                  (flush)
+                  (T (=0 R)
+                     (%@ "initInFile" NIL Sd 0)
+                     (%@ "initOutFile" NIL Sd)
+                     Sd )
+                  (close Sd)
+                  (T (=0 (setq P (struct (+ P ai_next) 'P))) NIL) ) )
+            (%@ "freeaddrinfo" 'I Lst) ) ) ) )
+
+(for N 50
+   (set '"ListenPort" '"ListenPort")
+   (let P (port 0 "ListenPort")
+      (flush)
+      (unless (fork)
+         (close P)
+         (let S NIL
+            (until (setq S (traceConnect N "localhost" "ListenPort"))
+               (prinl "C" N " no connection, wait 80 ms")
+               (flush)
+               (wait 80) )
+            (prinl "C" N " writes (a b c) to socket " S)
+            (flush)
+            (out S (pr '(a b c))) )
+         (bye) )
+      (let (S1 (listen P 3000)  R1 (and S1 (in S1 (rd))))
+         (prinl "P" N " first accept: socket " S1 ", peer " (and S1 *Adr) " port " (and S1 *SPort) ", rd " (sym R1))
+         (flush)
+         (let (S2 (listen P 1000)  R2 (and S2 (in S2 (rd))))
+            (prinl "P" N " second accept: socket " S2 ", peer " (and S2 *Adr) " port " (and S2 *SPort) ", rd " (sym R2))
+            (flush)
+            (and S2 (close S2)) )
+         (and S1 (close S1))
+         (close P) ) ) )
+(bye)
