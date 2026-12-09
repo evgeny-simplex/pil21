@@ -1,0 +1,19 @@
+{
+ "checks": [
+  { "name": "self-test: a commit against itself", "base": "c9da3383abb67328dcf824819be51a3927d56086", "head": "c9da3383abb67328dcf824819be51a3927d56086", "expect": ["same", "same", "same", "stale"] },
+  { "name": "self-test: the generator change of simplex-chat/pil21#1", "base": "eb96a0ac1d79ac1c7d0fead7156b65d1bae88855", "head": "c9da3383abb67328dcf824819be51a3927d56086", "expect": ["differs", "*", "same", "stale"] }
+ ],
+ "prs": [
+  { "pr": 2, "branch": "ep/core-2-gen", "expect": ["same", "same", "same", "current"] },
+  { "pr": 3, "branch": "ep/core-3-import", "expect": ["same", "same", "differs", "current"] },
+  { "pr": 4, "branch": "ep/core-4-tests", "expect": ["same", "same", "same", "current"] },
+  { "pr": 5, "branch": "ep/core-5-scaffold", "expect": ["same", "same", "differs", "stale"] },
+  { "pr": 6, "branch": "ep/core-6-move", "expect": ["same", "same", "same", "stale"] },
+  { "pr": 7, "branch": "ep/core-7-gc", "expect": ["same", "same", "differs", "stale"] },
+  { "pr": 8, "branch": "ep/core-8-gen", "expect": ["same", "same", "same", "current"] },
+  { "pr": 9, "branch": "ep/core-9-arm32", "expect": ["differs", "differs", "differs", "stale"] },
+  { "pr": 10, "branch": "ep/core-10-move", "expect": ["same", "same", "same", "current"] },
+  { "pr": 11, "branch": "ep/core-11-heap", "expect": ["differs", "differs", "differs", "stale"] },
+  { "pr": 12, "branch": "ep/core-12-gen", "expect": ["same", "same", "same", "current"] }
+ ]
+}
