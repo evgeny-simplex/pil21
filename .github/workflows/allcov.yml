@@ -1,0 +1,63 @@
+name: coverage of all functions
+
+on:
+  push:
+    branches:
+      - ep/coverage-all
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ARMV7_CI: 09f6b6de66d3454ebb730bb48a87fd380b8808d6
+  BASE: c9da3383abb67328dcf824819be51a3927d56086
+  TESTS: ebfba78
+  CORE: 0711f56c86
+  LLVM: 23
+
+jobs:
+  coverage:
+    name: pil21 at c9da338 and Minlib 26.8.6, every generated function
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "$TESTS"
+          git worktree add --detach p "$TESTS^"
+          echo "source besides Minlib and tests, against c9da338:"
+          git diff --stat "$BASE" "$TESTS" -- src ':(exclude)src/*.ll'
+          echo "Minlib's source, against the import:"
+          git diff --stat fd708b7 "$TESTS" -- picolisp-lib
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev libssl-dev pkg-config xvfb libsdl2-dev
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+          sudo apt-get install -y "libclang-rt-$LLVM-dev"
+
+      - name: Build
+        run: ci/build.sh x p
+
+      - name: Instrumented runs, each test set apart
+        run: ci/allcov.sh x "$CORE"
+
+      - name: Results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allcov
+          path: |
+            cov/*.txt
+            cov/*.json
+            cov/*.log
+            cov/merged/*.txt
