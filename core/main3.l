@@ -2,7 +2,7 @@
 
 (symbols '(llvm))
 
-(local) (cbl evaluate reflect)
+(local) (cbl serve evaluate reflect)
 
 # (quit ['any ['any]])
 (de _Quit (Exe)
@@ -321,6 +321,8 @@
             (if (atom (shift X))
                (val Z)
                (set Z (eval (car X))) ) ) ) ) )
+
+(noinline serve)
 
 (de i8* evaluate ((i8* . Str))
    (if (setjmp SoRst)
