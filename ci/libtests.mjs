@@ -14,7 +14,7 @@ const prod = spec[PRODUCT];
 const cwd = path.resolve(prod.cwd === 'tree' ? TREE : DIR);
 const quoted = (t) => '"' + t.replace(/[\\"^]/g, (c) => '\\' + c).replace(/\n/g, '^J').replace(/\t/g, '^I').replace(/\r/g, '^M') + '"';
 
-const files = spec.files;
+const files = process.env.LIBTESTS_FILES ? process.env.LIBTESTS_FILES.split(' ') : spec.files;
 const groups = files.map((file) => {
   const src = fs.readFileSync(path.join(TREE, file), 'utf8');
   const seen = new Map();
@@ -71,7 +71,7 @@ if (discover) {
 }
 
 const listed = new Map(), bad = [];
-for (const e of prod.forms) {
+for (const e of prod.forms.filter((e) => files.includes(e.key.split(':')[0]))) {
   if (!all.some((f) => f.key === e.key)) bad.push(`${e.key}: listed, names no form`);
   else if (!e.arch || e.arch.includes(arch)) listed.set(e.key, e);
 }

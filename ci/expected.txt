@@ -1,0 +1,59 @@
+# Entities of picolisp-lib's base.so.ll that differ from Minlib 26.8.6's, both made by the same generator
+# The functions that take pil21's text
+changed define @_Cut
+changed define @_Dec
+changed define @_Def
+changed define @_Del
+changed define @_Fifo
+changed define @_Getd
+changed define @_Getl
+changed define @_Inc
+changed define @_Isa
+changed define @_Maps
+changed define @_Meta
+changed define @_Method
+changed define @_New
+changed define @_Pop
+changed define @_Prop
+changed define @_PropCol
+changed define @_Prove
+changed define @_Push
+changed define @_Push1
+changed define @_Push1q
+changed define @_Put
+changed define @_Putl
+changed define @_Queue
+changed define @_Rid
+changed define @_Send
+changed define @_Set
+changed define @_SetCol
+changed define @_Shift
+changed define @_Size
+changed define @_Swap
+changed define @_Try
+changed define @_Type
+changed define @_Val
+changed define @_Xchg
+changed define @_Zap
+changed define @__Meth
+changed define @evList
+changed define @getn
+changed define @giveup
+changed define @pathSize
+changed define @pathString
+# The declarations that take pil21's text
+changed declare @bufDouble
+changed declare @bufFloat
+# The stubs
+added define @dbFetch
+added define @dbTouch
+added define @dbZap
+added define @isLife
+added define @newId
+added define @setCooked
+added define @sharedLib
+# The globals that join core, and the string of newId
+added global @$UsrHome
+added global @$UsrLen
+added ; # (err Exe 0 ($ "Bad DB file") null)
+added string [12 x i8] c"Bad DB file\00"

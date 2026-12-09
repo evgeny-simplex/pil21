@@ -1,0 +1,230 @@
+name: recreate
+
+on:
+  push:
+    branches:
+      - ep/recreate-check
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ARMV7_CI: 09f6b6de66d3454ebb730bb48a87fd380b8808d6
+  TESTS: e2727056d5175c3caa6c16a2f66e4ea49d5448b9
+  S2A: e16fe8530fedb7a4fd6a46bea1875b0a501f572e
+  S2B: adf0604ee15e5650636b8f566afecc3b56e1e0a2
+  S3: 9cb774f8ec8b96e5f66634d683934065cc50afe5
+  S4A: 582483d41df6402c66e74b0ab0356cd22f818428
+  S4B: bb5be1c32da8f747249d74f6781604330969ee41
+  S5: 016327eabe5178b20377b429ea754e23bf7a231f
+  LLVM: 23
+
+jobs:
+  reproduce:
+    name: Each step is its commands' output, byte for byte
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Clone, unpack the pinned tarball
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          echo "2ecd6f10ef2a9c3d4a16f2c196409f52ee300ba9d793e47d1a372187e75dc9c6  ci/minlib.tgz" | sha256sum -c
+          mkdir m
+          tar -xzf ci/minlib.tgz -C m
+          awk --version | head -n 1 || true
+          wc -l ci/split.sh
+
+      - name: "Step 2: sh split.sh pil21 on the tests' commit gives the split commit"
+        run: |
+          git worktree add --detach w2 "$TESTS"
+          (cd w2 && sh ../ci/split.sh pil21 ../m/minlib ../ci/keys.txt)
+          git -C w2 add -A
+          echo "script: $(git -C w2 write-tree)  commit: $(git rev-parse "$S2A^{tree}")"
+          test "$(git -C w2 write-tree)" = "$(git rev-parse "$S2A^{tree}")"
+          echo "the same tree; then by hand, besides make's output:"
+          git diff --stat "$S2A" "$S2B" -- . ':(exclude)src/*.ll' ':(exclude)lib/map'
+
+      - name: "Step 3: git mv and one sed give the move commit"
+        run: |
+          git worktree add --detach w3 "$S2B"
+          cd w3
+          git mv src/core core
+          for f in src/main.l src/ext.l src/ht.l src/pico.h src/lib.c src/lib.so.c src/Makefile src/Makefile.macos src/Makefile.openbsd; do
+             sed 's#\([" (]\)core/#\1../core/#g' $f > $f.new
+             mv $f.new $f
+          done
+          git add -A
+          git diff --cached --stat "$S3" -- . ':(exclude)src/*.ll' ':(exclude)lib/map'
+          git diff --cached --quiet "$S3" -- . ':(exclude)src/*.ll' ':(exclude)lib/map'
+          echo "the same tree, besides make's output"
+
+      - name: "Step 4: sh split.sh lib on the move commit gives picolisp-lib's commit"
+        run: |
+          git worktree add --detach w4 "$S3"
+          (cd w4 && sh ../ci/split.sh lib ../m/minlib ../ci/keys.txt)
+          git -C w4 add -A
+          echo "script: $(git -C w4 write-tree)  commit: $(git rev-parse "$S4A^{tree}")"
+          test "$(git -C w4 write-tree)" = "$(git rev-parse "$S4A^{tree}")"
+          echo "the same tree; against the tarball:"
+          diff -rq m/minlib w4/picolisp-lib || true
+          echo "then by hand:"
+          git diff --stat "$S4A" "$S4B"
+          git diff "$S4A" "$S4B"
+
+  equiv:
+    name: Generated code of each step
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: "Step 2: pil21 against the tests' commit"
+        if: ${{ !cancelled() }}
+        run: |
+          ci/equiv.sh "$TESTS" "$S2B" | tee e2.txt || true
+          grep -q "^generated code: same; lib/map: same;" e2.txt
+
+      - name: "Step 3: pil21 against step 2"
+        if: ${{ !cancelled() }}
+        run: |
+          ci/equiv.sh "$S2B" "$S3" | tee e3.txt || true
+          grep -q "^generated code: same; lib/map: same;" e3.txt
+
+      - name: "Step 4: pil21 against step 3"
+        if: ${{ !cancelled() }}
+        run: |
+          ci/equiv.sh "$S3" "$S4B" | tee e4.txt || true
+          grep -q "^generated code: same; lib/map: same;" e4.txt
+
+      - name: "Step 4: picolisp-lib against Minlib 26.8.6, both by step 4's generator"
+        if: ${{ !cancelled() }}
+        run: |
+          git worktree add --detach x "$S4B"
+          mkdir m
+          tar -xzf ci/minlib.tgz -C m
+          make -C x/src ../lib/sysdefs ../bin/picolisp
+          make -C x/picolisp-lib/src base.so.ll PIL="$PWD/x"
+          make -C m/minlib/src base.so.ll PIL="$PWD/x"
+          node ci/entities.mjs m/minlib/src/base.so.ll x/picolisp-lib/src/base.so.ll ci/expected.txt
+
+  tests:
+    name: ${{ matrix.target }} ${{ matrix.at.name }} suites and C hosts
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86-64, arm64]
+        at:
+          - { name: "step 2", sha: adf0604ee15e5650636b8f566afecc3b56e1e0a2 }
+          - { name: "step 3", sha: 9cb774f8ec8b96e5f66634d683934065cc50afe5 }
+          - { name: "step 4 and the tests", sha: 016327eabe5178b20377b429ea754e23bf7a231f }
+    runs-on: ${{ matrix.target == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "${{ matrix.at.sha }}"
+          git worktree add --detach p "${{ matrix.at.sha }}^"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev libssl-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build
+        run: ci/build.sh x p
+
+      - name: Committed base.ll, ext.ll, ht.ll and lib/map against the regenerated ones
+        if: ${{ !cancelled() }}
+        run: ci/generated.sh x report
+
+      - name: pil21's suite
+        if: ${{ !cancelled() }}
+        run: ci/suite.sh x
+
+      - name: Shared libraries in C hosts
+        if: ${{ !cancelled() }}
+        run: |
+          ci/stage.sh "$PWD/run" "$PWD/run" x cc
+          ci/check.sh run
+
+      - name: test/src in both shared libraries, against the outcomes listed for Minlib 26.8.6
+        if: ${{ !cancelled() && hashFiles('x/picolisp-lib/src/main.l') != '' }}
+        run: |
+          status=0
+          node ci/libtests.mjs x pil21 run/pil21 || status=1
+          node ci/libtests.mjs x picolisp-lib run/lib || status=1
+          exit $status
+
+      - name: The two new forms in Minlib 26.8.6 and in picolisp-lib
+        if: ${{ !cancelled() && hashFiles('x/picolisp-lib/src/main.l') != '' }}
+        run: |
+          mkdir m
+          tar -xzf ci/minlib.tgz -C m
+          make -C m/minlib/src PIL="$PWD/x"
+          mkdir -p old
+          cp m/minlib/lib/picolisp.so old/
+          cc -O2 -o old/libtests ci/libtests.c -L old -l:picolisp.so -ldl -lm -Wl,-rpath,"$PWD/old"
+          for d in old run/lib; do
+             LIBTESTS_FILES=test/src/core.l node ci/libtests.mjs --discover "$d.json" x picolisp-lib "$d" || true
+             echo "== $d"
+             jq -r '.[] | select(.key | test("Bad DB file")) | "\(.outcome) \(.key)"' "$d.json"
+          done
+
+      - name: Regenerated files
+        if: ${{ !cancelled() && matrix.target == 'x86-64' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-${{ matrix.at.sha }}
+          path: |
+            x/src/base.ll
+            x/src/ext.ll
+            x/src/ht.ll
+            x/lib/map
+
+  sdl:
+    name: sdl2gui demos under Xvfb, against Minlib 26.8.6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "$S5"
+          git worktree add --detach p "$S5^"
+          mkdir m
+          tar -xzf ci/minlib.tgz -C m
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev libssl-dev pkg-config xvfb libsdl2-dev imagemagick libgl1-mesa-dri
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build
+        run: ci/build.sh x p
+
+      - name: Demos
+        run: ci/sdl.sh m x

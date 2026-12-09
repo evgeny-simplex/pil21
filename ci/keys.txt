@@ -1,0 +1,76 @@
+# Forms of pil21 that Minlib takes with pil21's text. split.sh reads this file in both modes.
+# Each line: the file, then the start of the form, whitespace squeezed, comments left out.
+# A form matches when its text starts with the key followed by a space or a parenthesis.
+
+# Database calls as statements: Minlib cut them out; with the stubs dbFetch, dbTouch and dbZap pil21's text compiles (28)
+apply.l (de _Maps
+big.l (de _Inc
+big.l (de _Dec
+flow.l (de __Meth
+flow.l (de _Type
+flow.l (de _Isa
+flow.l (de _Method
+flow.l (de _Send
+subr.l (de _Size
+subr.l (de _Prove
+sym.l (de _Val
+sym.l (de _Set
+sym.l (de _Swap
+sym.l (de _Xchg
+sym.l (de _Push
+sym.l (de _Push1
+sym.l (de _Push1q
+sym.l (de _Pop
+sym.l (de _Shift
+sym.l (de _Cut
+sym.l (de _Del
+sym.l (de _Queue
+sym.l (de _Fifo
+sym.l (de _Rid
+sym.l (de getn
+sym.l (de _Putl
+sym.l (de _Getl
+sym.l (de _Meta
+
+# Database calls in both branches of an if (5)
+flow.l (de _Def
+sym.l (de _Put
+sym.l (de _Prop
+sym.l (de _SetCol
+sym.l (de _PropCol
+
+# Database calls in one branch (_Zap: dbZap) or used as a value (_New: newId, "Bad DB file"; _Try: isLife, YES) (3)
+flow.l (de _New
+flow.l (de _Try
+sym.l (de _Zap
+
+# File names starting with "~"; the globals $UsrHome and $UsrLen join core below (2)
+sym.l (de i64 pathSize
+sym.l (de i8* pathString
+
+# Shared-library functions: the stub sharedLib (NO) (2)
+main.l (de evList
+sym.l (de _Getd
+
+# Terminal reset: setCooked is excluded in Minlib's lib/so.l (1)
+main.l (de NIL giveup
+
+# Declarations and constants (3)
+dec.l (de T void bufFloat
+dec.l (de T void bufDouble
+defs.l (equ HEAP
+
+# pil21-only forms the forms above need (3)
+defs.l (equ BLK
+glob.l (var $UsrHome
+glob.l (var $UsrLen
+
+# Forms that differ only in their comments; Minlib takes pil21's (3)
+glob.l (var $Ret
+glob.l (var $Ret2
+glob.l (var $DBs
+
+# Identical in both, kept in each product: a key starting with "!" is never shared (2)
+# strdup is ISO C only since C23; sigChk calls pil21's sighandler
+dec.l !(de T i8* strdup
+dec.l !(inline sigChk
