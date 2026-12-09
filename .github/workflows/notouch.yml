@@ -1,0 +1,23 @@
+name: notouch
+
+on:
+  push:
+    branches:
+      - ep/ci-notouch
+
+jobs:
+  build:
+    name: macOS build without touching the .ll files
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Modification times of the tracked generated files and their sources
+        run: ls -l --time-style=full-iso src/*.ll src/*.l src/lib/llvm.l 2>/dev/null || stat -f '%Fm %N' src/*.ll src/*.l src/lib/llvm.l
+      - name: Build on macOS
+        run: |
+          brew install llvm readline libffi openssl pkgconf
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          make -n -d -C src -f Makefile.macos CC=clang | grep -E "Must remake target|is newer than target" | head -20 || true
+          make -C src -f Makefile.macos CC=clang
+      - name: Test
+        run: ./pil lib/test.l -bye +
