@@ -391,15 +391,6 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
             (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
    (longjmp SoRst 1) )
 
-(de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
-   (case (setjmp SoRst)
-      (0
-         (stack (ofs Stk Siz))
-         (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
-         (serve Ac Av) )
-      (1 YES)
-      (T NO) ) )
-
 # Embedded Files
 (pico~load (pico~opt))
 
