@@ -240,17 +240,22 @@
 
 
 ### SIGINT ###
-(test '("" "ok")
+(test NIL
    (pipe
       (call *CMD "-kill *Pid 2" "-wait 200" "-prin 'ok" "-bye")
-      (make (while (line T) (link @))) ) )
+      (line T) ) )
+(test "ok"
+   (in
+      (list "sh" "-c"
+         (pack "printf '(kill *Pid 2)\\n(wait 200)\\n(prinl (quote ok))\\n' | " *CMD) )
+      (from "ok") ) )
 
 
 ### No memory ###
 (when (= *OS "Linux")
    (test "Give up: No memory"
       (pipe
-         (call "sh" "-c" "ulimit -v 300000; exec \"$0\" \"$@\" 2>&1" *CMD
+         (call "bash" "-c" "ulimit -v 300000; exec \"$0\" \"$@\" 2>&1" *CMD
             "-let L NIL (loop (push 'L (need 100000)))" )
          (line T) ) ) )
 
