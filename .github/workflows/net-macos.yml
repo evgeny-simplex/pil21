@@ -47,14 +47,18 @@ jobs:
       - name: The form of test/src/net.l:4, 50 times; each line is N, what rd returned, the accepted socket and *Adr
         if: ${{ !cancelled() }}
         run: |
-          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-loop.l" + < /dev/null) | tee loop.txt
-          echo "returned (a b c): $(grep -c ' (a b c) ' loop.txt) of $(wc -l < loop.txt)"
+          set +e
+          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-loop.l" + < /dev/null) 2>&1 | tee loop.txt
+          echo "returned (a b c): $(grep -c '^[0-9]* (a b c) ' loop.txt) of $(grep -c '^[0-9]* ' loop.txt)"
+          exit 0
 
       - name: pil21's suite, 10 times
         if: ${{ !cancelled() }}
         run: |
+          set +e
           for k in $(seq 10); do
              (cd x && ./pil lib/test.l -bye + < /dev/null) > suite.txt 2>&1
              echo "run $k: exit status $?, last line: $(tail -n 1 suite.txt)"
-             grep "'test' failed" suite.txt || true
+             grep -a -B 1 "'test' failed\|!?" suite.txt
           done
+          exit 0

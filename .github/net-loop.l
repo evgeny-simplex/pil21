@@ -1,4 +1,5 @@
 (for N 50
+   (set '"ListenPort" '"ListenPort")
    (let S NIL
       (println N
          (let P (port 0 "ListenPort")
