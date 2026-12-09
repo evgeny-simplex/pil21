@@ -1,5 +1,6 @@
 // 27sep25 Software Lab. Alexander Burger
 
+#define _FILE_OFFSET_BITS 64
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
