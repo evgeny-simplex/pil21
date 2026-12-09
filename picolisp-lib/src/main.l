@@ -3,7 +3,10 @@
 (symbols '(llvm))
 
 (begin "base" NIL
-   "vers.l" "defs.l" "glob.l" "dec.l" )
+   "vers.l" "defs.l" "glob.l" "../../core/glob.l"
+   "../../core/dec.l" "dec.l" "../../core/decl.l" )
+
+(load "../../core/main.l")
 
 (local) (put get popInFiles popOutFiles popErrFiles popCtlFiles
 _getStdin _putStdout)
@@ -529,7 +532,10 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
                         (cons (cnt (% (/ N 60) 60))
                            (cons (cnt (% N 60)) $Nil) ) ) ) ) ) ) ) ) )
 
-(load "gc.l" "big.l" "sym.l")
+(load "../../core/gc.l" "gc.l" "../../core/big.l" "big.l"
+   "../../core/sym.l" "sym.l" )
+
+(load "../../core/main2.l")
 
 # Comparisons
 (local) (equalBig equal compare)
@@ -777,7 +783,10 @@ atomErr pairErr lstErr varErr itemErr protErr symNspErr)
                         (undefined F Exe) )
                      (setq Fun F  F V) ) ) ) ) ) ) )
 
-(load "io.l" "apply.l" "flow.l" "subr.l" "fb.l")
+(load "../../core/io.l" "io.l" "../../core/apply.l" "apply.l"
+   "../../core/flow.l" "flow.l" "../../core/subr.l" "subr.l" "fb.l" )
+
+(load "../../core/main3.l")
 
 # (quit ['any ['any]])
 (de _Quit (Exe)

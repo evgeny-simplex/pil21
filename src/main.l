@@ -3,7 +3,10 @@
 (symbols '(llvm))
 
 (begin "base" NIL
-   "vers.l" "defs.l" "glob.l" "dec.l" )
+   "vers.l" "defs.l" "glob.l" "../core/glob.l"
+   "../core/dec.l" "dec.l" "../core/decl.l" )
+
+(load "../core/main.l")
 
 (local) (put get popInFiles popOutFiles popErrFiles popCtlFiles
 _getStdin _putStdout)
@@ -785,7 +788,9 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                      (set Sym (dlfun (i64 @)))
                      YES ) ) ) ) ) ) )
 
-(load "gc.l" "big.l" "sym.l")
+(load "../core/gc.l" "gc.l" "../core/big.l" "big.l" "../core/sym.l" "sym.l")
+
+(load "../core/main2.l")
 
 (local) dirString
 
@@ -1043,7 +1048,10 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                            (undefined F Exe) ) )
                      (setq Fun F  F V) ) ) ) ) ) ) )
 
-(load "io.l" "db.l" "apply.l" "flow.l" "subr.l")
+(load "../core/io.l" "io.l" "db.l" "../core/apply.l" "apply.l"
+   "../core/flow.l" "flow.l" "../core/subr.l" "subr.l" )
+
+(load "../core/main3.l")
 
 # (quit ['any ['any]])
 (de _Quit (Exe)
@@ -2054,4 +2062,4 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                (err Exe V ($ "Inadequate PicoLisp version") null) ) ) )
       V ) )
 
-(end "base.map" "lib.c")
+(end "base.map" "lib.c" "../core/lib.c")
