@@ -22,6 +22,7 @@ CPU = $(shell uname -m)
 
 TARGET =
 PTR32 =
+ARM32 = $(if $(filter-out arm64%,$(filter arm% thumb%,$(TARGET))),arm32.bc)
 ifneq ($(TARGET),)
 	TFLAGS = --target=$(TARGET)
 	ASM += -mtriple=$(TARGET)
@@ -67,8 +68,8 @@ $(LIB)/picolisp.so: picolisp.so.bc
 	$(CC) $(TFLAGS) picolisp.so.s -o $(LIB)/picolisp.so $(SHARED)
 	$(STRIP) $(LIB)/picolisp.so
 
-picolisp.so.bc: base.so.bc lib.so.bc
-	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc
+picolisp.so.bc: base.so.bc lib.so.bc $(ARM32)
+	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc $(ARM32)
 
 base.so.bc: base.so.ll
 	$(ASM) -o base.so.bc base.so.ll
@@ -80,6 +81,9 @@ base.so.ll: $(INC) $(SRC) lib/so.l lib/ptr32.l
 
 lib.so.bc: pico.h lib.so.c ../core/pico.h ../core/lib.c
 	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
+
+arm32.bc: ../core/arm32.c
+	$(CC) $(TFLAGS) -O3 -w -c -fPIC -o arm32.bc -emit-llvm ../core/arm32.c
 
 # Extension libraries
 $(LIB)/ext.so: ext.bc
