@@ -1,0 +1,40 @@
+name: coverage
+
+on: [push, pull_request]
+
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with SanitizerCoverage and test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          .github/coverage.sh .
+          cat cov/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare with the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          git worktree add --detach base FETCH_HEAD
+          .github/coverage.sh base
+          read entered functions < cov/functions
+          read base_entered base_functions < base/cov/functions
+          echo "Base branch: $base_entered / $base_functions functions entered" >> "$GITHUB_STEP_SUMMARY"
+          if [ $((entered * base_functions)) -lt $((base_entered * functions)) ]; then
+             echo "::error::$entered / $functions functions entered, a smaller share than the base branch's $base_entered / $base_functions"
+             exit 1
+          fi
+      - name: Badge
+        if: github.event_name == 'push' && github.ref_name == 'simplex'
+        run: |
+          git fetch --depth=1 origin badges && git switch -c badges FETCH_HEAD || git switch --orphan badges
+          cp cov/badge.json coverage.json
+          git add coverage.json
+          git diff --cached --quiet || git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "coverage of $GITHUB_SHA"
+          git push origin badges
