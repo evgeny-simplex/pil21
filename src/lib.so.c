@@ -1,7 +1,7 @@
 // 05sep25 Software Lab. Alexander Burger
 
 #include "pico.h"
-#include "core/lib.c"
+#include "../core/lib.c"
 
 // I/O
 const int32_t PipeBufSize = PIPE_BUF;

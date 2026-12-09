@@ -3,9 +3,9 @@
 (symbols '(llvm))
 
 (begin "base" NIL
-   "vers.l" "core/defs.l" "defs.l" "glob.l" "core/glob.l" "core/dec.l" "dec.l" "core/decl.l" )
+   "vers.l" "../core/defs.l" "defs.l" "glob.l" "../core/glob.l" "../core/dec.l" "dec.l" "../core/decl.l" )
 
-(load "core/main.l")
+(load "../core/main.l")
 
 (local) (put get popInFiles popOutFiles popErrFiles popCtlFiles
 _getStdin _putStdout)
@@ -483,9 +483,9 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                      (set Sym (dlfun (i64 @)))
                      YES ) ) ) ) ) ) )
 
-(load "core/gc.l" "gc.l" "core/big.l" "big.l" "core/sym.l" "sym.l")
+(load "../core/gc.l" "gc.l" "../core/big.l" "big.l" "../core/sym.l" "sym.l")
 
-(load "core/main2.l")
+(load "../core/main2.l")
 
 (local) dirString
 
@@ -499,9 +499,9 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 # Evaluation
 (local) (undefined evExpr evList)
 
-(load "core/io.l" "io.l" "db.l" "core/apply.l" "apply.l" "core/flow.l" "flow.l" "core/subr.l" "subr.l")
+(load "../core/io.l" "io.l" "db.l" "../core/apply.l" "apply.l" "../core/flow.l" "flow.l" "../core/subr.l" "subr.l")
 
-(load "core/main3.l")
+(load "../core/main3.l")
 
 # (sys 'any ['any]) -> sym
 (de _Sys (Exe)
@@ -1158,4 +1158,4 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
       (longjmp SoRst 1) ) )
 
-(end "base.map" "lib.c" "core/lib.c")
+(end "base.map" "lib.c" "../core/lib.c")
