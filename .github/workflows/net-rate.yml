@@ -1,0 +1,31 @@
+name: net-rate
+
+on:
+  push:
+    branches:
+      - ep/net-rate
+
+jobs:
+  rate:
+    name: test/src/net.l 50 times on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build on macOS
+        run: |
+          brew install llvm readline libffi openssl pkgconf
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          touch src/*.ll
+          make -C src -f Makefile.macos CC=clang
+      - name: test/src/net.l, 50 times
+        run: |
+          ok=0
+          for i in $(seq 50); do
+             if ./pil test/src/net.l -bye + < /dev/null > "out.$i" 2>&1; then
+                ok=$((ok + 1))
+             else
+                echo "run $i failed:"
+                cat "out.$i"
+             fi
+          done
+          echo "passed $ok of 50"
