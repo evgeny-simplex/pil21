@@ -3,7 +3,7 @@
 (symbols '(llvm))
 
 (begin "base" NIL
-   "vers.l" "../../core/defs.l" "defs.l" "glob.l" "../../core/glob.l" "../../core/dec.l" "dec.l" )
+   "vers.l" "../../core/defs.l" "defs.l" "glob.l" "../../core/glob.l" "../../core/dec.l" "dec.l" "../../core/decl.l" "stubs.l" )
 
 (load "../../core/main.l")
 
