@@ -20,7 +20,7 @@ array table symTab inline tailcall define struct $Nil $T $Link drop)
 
 (import any inc dec ++ shift)
 
-(local) (*Shared *Exclude *Patch *JumpTab *Map *Map2 putMap *Strings
+(local) (*Shared *Exclude *Patch *NoInline *JumpTab *Map *Map2 putMap *Strings
 *Ssa *Lbl *Log *Curr *Exit *Bind *Phi *Call *Ret log asm ssa phi +phi br
 label +lbl type func ptr pointee store A B C I L M N P Q V X Y Exe Prg
 Typ Sym Ret Args Ext Table Body Var Val Lst Lbl Flg Skip True False Beg
@@ -31,6 +31,9 @@ End Safe *Safe)
 
 (de llvm~patch Lst
    (setq *Patch Lst) )
+
+(de llvm~noinline Lst
+   (setq *NoInline Lst) )
 
 (off *Map *Map2)
 
@@ -384,14 +387,14 @@ End Safe *Safe)
                "global [" Len " x " Typ "]" )
             (cond
                (*Shared (prinl))
-               ((atom Lst) (prinl " zeroinitializer"))
+               ((atom Lst) (prinl " zeroinitializer, align 16"))
                (T
                   (prinl *Shared " [")
                   (for (I . X) Lst
                      (prinl
                         "  " Typ " " (eval X)
                         (unless (== I Len) ",") ) )
-                  (prinl "]") ) ) ) ) ) )
+                  (prinl "], align 16") ) ) ) ) ) )
 
 (de table Args
    (let
@@ -597,7 +600,7 @@ End Safe *Safe)
                      (prin ", " A) ) ) )
             (cond
                (Ext (prinl ")"))
-               (Body (prinl ") align 8 {")) )
+               (Body (prinl ")" (and (memq Sym *NoInline) " noinline") " align 8 {")) )
             (def This
                (list 'pico~@
                   (make
