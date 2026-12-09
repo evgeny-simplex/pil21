@@ -157,16 +157,21 @@ _getStdin _putStdout)
    (exit 127) )
 
 # Memory
-(local) (alloc heapAlloc)
+(local) (alloc alloc16 heapAlloc)
 
 (de i8* alloc ((i8* . Ptr) (i64 . Siz))
-   (unless (realloc Ptr Siz)   # Reallocate pointer
+   (unless (gRealloc Ptr Siz)   # Reallocate pointer
+      (giveup ($ "No memory")) )
+   @ )
+
+(de i8* alloc16 ((i64 . Siz))
+   (unless (alignedAlloc Siz)
       (giveup ($ "No memory")) )
    @ )
 
 (de void heapAlloc ()
    (let
-      (H (any (alloc null (* 8 (inc HEAP))))
+      (H (any (alloc16 (* 8 (inc HEAP))))
          P (ofs H HEAP)
          A (val $Avail) )
       (set P (val $Heaps)  $Heaps H)
@@ -769,7 +774,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          (val 2 P)
          (let N (val $PilLen)
             (set P 0)
-            (let (Len (strlen S)  Q (b8 (+ N Len (+ 4 3 1))))
+            (let (Len (gStrlen S)  Q (b8 (+ N Len (+ 4 3 1))))
                (if (strchr S (char "/"))
                   (strcpy Q S)
                   (when N
@@ -1076,7 +1081,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 
 # (pwd) -> sym
 (de _Pwd (Exe)
-   (let P (getcwd null 0)
+   (let P (gGetcwd null 0)
       (if P
          (prog1 (mkStr P) (free P))
          $Nil ) ) )
@@ -1085,7 +1090,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de _Cd (Exe)
    (let
       (Nm (xName (evSym (cdr Exe)))
-         P (getcwd null 0) )
+         P (gGetcwd null 0) )
       (if P
          (prog1
             (if (lt0 (chdir (dirString Nm (b8 (pathSize Nm)))))
@@ -1117,11 +1122,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                            (if (lt0 (poll Poll 2 -1))
                               (? (<> (gErrno) EINTR))
                               (when (readyIn Poll)
-                                 (let N (read 0 Buf BUFSIZ)
+                                 (let N (i64 (i32 (read 0 Buf BUFSIZ)))
                                     (? (le0 N))
                                     (write Fd Buf N) ) )
                               (when (readyIn (ofs Poll 1))
-                                 (let N (read Fd Buf BUFSIZ)
+                                 (let N (i64 (i32 (read Fd Buf BUFSIZ)))
                                     (? (le0 N))
                                     (write 1 Buf N) ) ) ) )
                         (exit 0) ) ) )
@@ -1857,7 +1862,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                   (memcpy H P N)
                   (set (ofs H N) 0) ) ) ) ) )
    (when (getenv ($ "HOME"))
-      (set $UsrHome @  $UsrLen (strlen @)) )
+      (set $UsrHome @  $UsrLen (gStrlen @)) )
    (heapAlloc)
    (let P $Nil  # Init internal symbols
       (loop
