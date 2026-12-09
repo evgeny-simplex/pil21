@@ -70,7 +70,7 @@ jobs:
           for p in pil21:pil21 picolisp-lib:lib; do
              prod=${p%%:*} dir=${p##*:}
              LIBTESTS_FILES="$files" node ci/libtests.mjs --discover "64-$dir.json" y $prod "run64/$dir" || true
-             LIBTESTS_FILES="$files" node ci/libtests.mjs --discover --arch armv7 "32-$dir.json" x $prod "run32/$dir" qemu-arm -L /usr/arm-linux-gnueabihf || true
+             LIBTESTS_FILES="$files" node ci/libtests.mjs --discover "32-$dir.json" x $prod "run32/$dir" qemu-arm -L /usr/arm-linux-gnueabihf || true
              echo "== $prod"
              node ci/outcomes.mjs "64-$dir.json" "32-$dir.json" "x86-64" "armv7"
           done
