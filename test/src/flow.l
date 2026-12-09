@@ -491,3 +491,33 @@
 
 ### kill ###
 (test T (kill *Pid 0))
+
+
+### ! !! e ###
+(test 3 (! + 1 2))
+(test 3 (!! T + 1 2))
+(test "No Break" (catch '("No Break") (e)))
+
+
+### exec error ###
+(test '("/nonexistent/cmd: Can't exec")
+   (pipe
+      (call "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD "-exec \"/nonexistent/cmd\"")
+      (make (while (line T) (link @))) ) )
+
+
+### ipid opid ###
+(test T (and (num? (in '("echo" "a") (ipid))) T))
+(test T (and (num? (out '("cat") (opid))) T))
+
+
+### detach ###
+(test NIL (detach))
+(unless (fork) (detach) (bye))
+
+
+### fork error ###
+(test "Can't fork"
+   (pipe
+      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD "-prin (catch '(\"Can't fork\") (fork))" "-bye")
+      (line T) ) )

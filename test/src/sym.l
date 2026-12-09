@@ -426,3 +426,7 @@
 ### fold ###
 (test "1a2b3" (fold " 1A 2-b/3"))
 (test "1a2" (fold " 1A 2-B/3" 3))
+
+
+### symbols error ###
+(test "Bad symbol namespace" (catch '("Bad symbol namespace") (symbols '(car))))

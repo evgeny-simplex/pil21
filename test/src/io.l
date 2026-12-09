@@ -248,3 +248,46 @@
       (test N
          (pipe (apply wr (mapcar format L)) (rd I)) )
       (wait 10) ) )
+
+
+### plio overflow ###
+(test "Size overflow" (catch '("Size overflow") (buf P 4 (plio P 4 (range 1 99)))))
+
+
+### tell sync ###
+(off *Tld)
+(unless (fork)
+   (wait 4000 *Tld)
+   (sync)
+   (tell 0 'setq '*Tld (inc *Tld))
+   (bye) )
+(tell 'setq '*Tld 1)
+(test 2 (wait 4000 *Tld))
+(test "Tell PIPE_BUF" (catch '("Tell PIPE_BUF") (tell 'x (need 10000 1))))
+
+
+### hear ###
+(out (tmp "hear"))
+(let F (open (tmp "hear"))
+   (test F (hear F)) )
+
+
+### key ###
+(test "a"
+   (pipe
+      (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key 2000)" "-bye")
+      (line T) ) )
+
+
+### pipe error ###
+(test "Pipe error"
+   (pipe
+      (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
+         "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" )
+      (line T) ) )
+
+
+### write error ###
+(when (info "/dev/full")
+   (test "bytes write"
+      (catch '("bytes write") (out "/dev/full" (prin "a") (flush))) ) )
