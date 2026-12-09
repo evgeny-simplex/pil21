@@ -3,7 +3,7 @@
 (symbols '(llvm))
 
 (begin "ht" T
-   "vers.l" "defs.l" "glob.l" "dec.l" )
+   "vers.l" "core/defs.l" "defs.l" "glob.l" "core/glob.l" "core/dec.l" "dec.l" )
 
 (local) (Prin Fmt Pack Read In Out)
 
