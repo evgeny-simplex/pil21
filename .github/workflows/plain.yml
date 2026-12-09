@@ -1,0 +1,113 @@
+name: plain
+
+on:
+  push:
+    branches:
+      - ep/plain-check
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ARMV7_CI: 09f6b6de66d3454ebb730bb48a87fd380b8808d6
+  IMPORT: 7b3d5d4ec45d29833286bc58fd163c3a92f7a5c4
+  MOVED: 60135dc93b7bf907389752b67734425d5c48e60c
+  HEAD: 07fa484f9094eff941a35159e18fe8f6c3c32b2c
+  LLVM: 23
+
+jobs:
+  reproduce:
+    name: split.sh on the import gives the moved commit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "$IMPORT"
+
+      - name: Run split.sh
+        run: |
+          (cd x && sh ../ci/split.sh)
+          git -C x add -A
+          echo "script's tree: $(git -C x write-tree)"
+          echo "moved commit's tree: $(git rev-parse "$MOVED^{tree}")"
+          test "$(git -C x write-tree)" = "$(git rev-parse "$MOVED^{tree}")"
+          echo "the moved commit is split.sh's output, byte for byte"
+
+      - name: The lines written by hand after it
+        run: git diff --stat "$MOVED" "$HEAD"
+
+  equiv:
+    name: ci/equiv.sh and the node cross-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: The import against the result, with the hand lines
+        if: ${{ !cancelled() }}
+        run: |
+          ci/equiv.sh "$IMPORT" "$HEAD" || true
+
+      - name: The same in node
+        if: ${{ !cancelled() }}
+        run: |
+          ci/equiv-node.sh "$IMPORT" "$HEAD" || true
+
+      - name: The import against split.sh's output alone, without the hand lines
+        if: ${{ !cancelled() }}
+        run: |
+          ci/equiv.sh "$IMPORT" "$MOVED" || true
+
+  tests:
+    name: ${{ matrix.target }} build and tests of the result
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86-64, arm64]
+    runs-on: ${{ matrix.target == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "$HEAD"
+          git worktree add --detach p "$IMPORT"
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libffi-dev libssl-dev pkg-config
+          mkdir v8
+          git archive "$ARMV7_CI" armv7 | tar -x -C v8
+          v8/armv7/llvm.sh "$LLVM"
+
+      - name: Build the result, generate the import's code
+        run: ci/build.sh x p
+
+      - name: pil21's suite
+        if: ${{ !cancelled() }}
+        run: ci/suite.sh x
+
+      - name: Shared libraries in C hosts, pil21 and picolisp-lib
+        if: ${{ !cancelled() }}
+        run: |
+          ci/stage.sh "$PWD/run" "$PWD/run" x cc
+          ci/check.sh run
