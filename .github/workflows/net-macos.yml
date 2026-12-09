@@ -1,0 +1,60 @@
+name: net-macos
+
+on:
+  push:
+    branches:
+      - ep/net-macos
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  loop:
+    name: ${{ matrix.tree.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        tree:
+          - { name: "c9da338, unmodified", sha: c9da3383abb67328dcf824819be51a3927d56086 }
+          - { name: "3dd57f2, PR 2 of the stack", sha: 3dd57f29778a76a01e62938d892301c1a6f2a0b2 }
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Clone
+        run: |
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" .
+          git checkout --detach "$GITHUB_SHA"
+          git worktree add --detach x "${{ matrix.tree.sha }}"
+          git -C x log -1 --format='%H %s'
+
+      - name: Packages
+        run: |
+          sw_vers
+          brew install llvm readline libffi openssl pkgconf
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+
+      - name: Build with src/Makefile.macos, then again from regenerated code
+        run: |
+          touch x/src/*.ll
+          make -C x/src -f Makefile.macos CC=clang
+          rm x/src/*.ll
+          make -C x/src -f Makefile.macos CC=clang
+
+      - name: The form of test/src/net.l:4, 50 times; each line is N, what rd returned, the accepted socket and *Adr
+        if: ${{ !cancelled() }}
+        run: |
+          (cd x && ./pil "$GITHUB_WORKSPACE/.github/net-loop.l" + < /dev/null) | tee loop.txt
+          echo "returned (a b c): $(grep -c ' (a b c) ' loop.txt) of $(wc -l < loop.txt)"
+
+      - name: pil21's suite, 10 times
+        if: ${{ !cancelled() }}
+        run: |
+          for k in $(seq 10); do
+             (cd x && ./pil lib/test.l -bye + < /dev/null) > suite.txt 2>&1
+             echo "run $k: exit status $?, last line: $(tail -n 1 suite.txt)"
+             grep "'test' failed" suite.txt || true
+          done
