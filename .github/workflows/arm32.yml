@@ -23,8 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         at:
-          - { name: "32-bit step", sha: 881cbb1f4aee5aea53303be0618c3fdf5d4f93ba }
-          - { name: "heap step", sha: c2ca189865dac0334f922701a04752c9319b1d77 }
+          - { name: "32-bit step", sha: f7eaa1578164da43e150d2849fe405ddc3f62eea }
+          - { name: "heap step", sha: 3f3894cc8cf822b3cec91131ae8fc26a1d6af6ba }
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -81,8 +81,8 @@ jobs:
       fail-fast: false
       matrix:
         at:
-          - { name: "32-bit step", sha: 881cbb1f4aee5aea53303be0618c3fdf5d4f93ba }
-          - { name: "heap step", sha: c2ca189865dac0334f922701a04752c9319b1d77 }
+          - { name: "32-bit step", sha: f7eaa1578164da43e150d2849fe405ddc3f62eea }
+          - { name: "heap step", sha: 3f3894cc8cf822b3cec91131ae8fc26a1d6af6ba }
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

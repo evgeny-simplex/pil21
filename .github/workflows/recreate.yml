@@ -14,12 +14,12 @@ defaults:
 
 env:
   ARMV7_CI: 09f6b6de66d3454ebb730bb48a87fd380b8808d6
-  BASE: d015552bcf08462f77481d29e479e8e1a458aae6
-  S2A: 7d8b93159b4b9ec7713c76a743dfd90263303198
-  S2B: 623655d5a749d99f37eb123fdf4b55fdcfa2ccc4
-  S3: 2a4293234fa5b30f705cb6c148e82f36d9ddc9de
-  S4A: 4c5062bcd075a36180aec2d1fb193b992c940cf9
-  S4B: 0560471a598464c3df08fb45536d9c438c83ead3
+  BASE: f0ab5b8903abe7ada5d5370a992fc42a657d494b
+  S2A: 248e96413c56c44ed2aed4e6edcec8b3e0e39830
+  S2B: f61b839cd134ad4c88b2dc98f8fc2a8949077464
+  S3: 6f14ba47d77829a86cf75b2a47055797656bd9c8
+  S4A: 48d352af4f5ab4a84b08b197031e55be1d467aba
+  S4B: 0c390f1ed066c0f03c67f375ab0d8594dc21fc44
   LLVM: 23
 
 jobs:
@@ -131,9 +131,9 @@ jobs:
       matrix:
         target: [x86-64, arm64]
         at:
-          - { name: "step 2", sha: 623655d5a749d99f37eb123fdf4b55fdcfa2ccc4 }
-          - { name: "step 3", sha: 2a4293234fa5b30f705cb6c148e82f36d9ddc9de }
-          - { name: "step 4", sha: 0560471a598464c3df08fb45536d9c438c83ead3 }
+          - { name: "step 2", sha: f61b839cd134ad4c88b2dc98f8fc2a8949077464 }
+          - { name: "step 3", sha: 6f14ba47d77829a86cf75b2a47055797656bd9c8 }
+          - { name: "step 4", sha: 0c390f1ed066c0f03c67f375ab0d8594dc21fc44 }
     runs-on: ${{ matrix.target == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 60
     steps:
