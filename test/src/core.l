@@ -30,6 +30,8 @@
 (test "EOF Overrun" (catch '("EOF Overrun") (any "\"abc")))
 (test "Bad input" (catch '("Bad input") (any "{P1}")))
 (test "Bad FD" (catch '("Bad FD") (poll 999)))
+(test "Bad DB file" (catch '("Bad DB file") (new 9)))
+(unless *DB (test "Bad DB file" (catch '("Bad DB file") (new T))))
 
 
 ### input ###
