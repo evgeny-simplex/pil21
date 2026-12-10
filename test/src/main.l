@@ -255,7 +255,7 @@
 (when (= *OS "Linux")
    (test "Give up: No memory"
       (pipe
-         (call "bash" "-c" "ulimit -v 300000; exec \"$0\" \"$@\" 2>&1" *CMD
+         (call "bash" "-c" "ulimit -d 300000; exec \"$0\" \"$@\" 2>&1" *CMD
             "-let L NIL (loop (push 'L (need 100000)))" )
          (line T) ) ) )
 
