@@ -71,6 +71,17 @@
                (not (idChar (car (nth X (inc (length N)))))) ) )
          L ) ) )
 
+(de params? (L)
+   (seek
+      '((X)
+         (and
+            (= "%" (car X))
+            (member (cadr X) '("0" "1" "2" "3" "4"))
+            (not (>= "9" (caddr X) "0")) ) )
+      L ) )
+
+(setq *CbArgs (chop ", i64 %0, i64 %1, i64 %2, i64 %3, i64 %4)"))
+
 (setq *Libc
    (mapcar
       '((E) (cons (pack "@" (cadr (decl (car E)))) E))
@@ -142,7 +153,7 @@
 (off *Declared)
 
 (in NIL
-   (let (Tab NIL  Cnt 0  Heap NIL  Alloc 0  Giveup NIL)
+   (let (Tab NIL  Cnt 0  Ptr NIL  CbN NIL  Cb NIL  Cbs 0  Heap NIL  Alloc 0  Giveup NIL)
       (until (eof)
          (let (L (line)  S (pack L))
             (inc '*Line)
@@ -158,15 +169,40 @@
                         (inc 'Cnt)
                         (let C (and (= "," (last L)) ",")
                            (prinl
-                              (entry (if C (head -1 (nth L 7)) (nth L 7)) NIL S)
+                              (entry (if C (head -1 (nth L 7)) (nth L 7)) Ptr S)
                               C ) ) )
                      ((pre? "  ;" S) (prinl S))
                      (T (unexpected "table entry" S)) ) )
                ((and
                      (pre? "@" S)
                      (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") L) )
-                  (setq Tab (format (pack @N))  Cnt 0)
-                  (prinl @A "[" (* 2 Tab) " x i32] [") )
+                  (setq Tab (format (pack @N))  Cnt 0  Ptr (pre? "@cbFuns " S))
+                  (and Ptr (setq CbN Tab))
+                  (prinl @A "[" (* (if Ptr 1 2) Tab) " x i32] [") )
+               ((== 'label Cb)
+                  (unless (= ":" (last L))
+                     (unexpected "callback label" S) )
+                  (prinl S)
+                  (for I 5
+                     (prinl "  %p32.a" (dec I) " = zext i32 %" (dec I) " to i64") )
+                  (zero Cb) )
+               ((pre? "define i64 @_Cb" S)
+                  (let X (cutAt '("(") L)
+                     (unless (= "i64, i64, i64, i64, i64) align 8 {" (pack (cdr X)))
+                        (unexpected "callback definition" S) )
+                     (inc 'Cbs)
+                     (setq Cb 'label)
+                     (prinl (car X) "(i32, i32, i32, i32, i32) align 8 {") ) )
+               ((and (num? Cb) (params? L))
+                  (let X (cutAt (chop "call i64 @cbl(") L)
+                     (unless (and X (tail *CbArgs (cdr X)))
+                        (unexpected "callback argument use" S) )
+                     (inc 'Cb)
+                     (prinl
+                        (car X)
+                        "call i64 @cbl("
+                        (head (- (length (cdr X)) (length *CbArgs)) (cdr X))
+                        ", i64 %p32.a0, i64 %p32.a1, i64 %p32.a2, i64 %p32.a3, i64 %p32.a4)" ) ) )
                ((= S "define void @heapAlloc() align 8 {")
                   (on Heap)
                   (prinl S) )
@@ -174,7 +210,9 @@
                   (on Giveup)
                   (prinl S) )
                ((= "}" S)
-                  (off Heap)
+                  (and (num? Cb) (<> 1 Cb)
+                     (unexpected "callback without one cbl call" S) )
+                  (off Heap Cb)
                   (prinl S) )
                ((and Heap (sub? "@alloc(" S))
                   (let X (cutAt (chop "call i8* @alloc(i8* null, i64 ") L)
@@ -198,7 +236,9 @@
       (unless (= 1 Alloc)
          (unexpected "heapAlloc without one alloc call") )
       (unless Giveup
-         (unexpected "missing define void @giveup(i8*)") ) )
+         (unexpected "missing define void @giveup(i8*)") )
+      (unless (= Cbs CbN)
+         (unexpected "callback definitions differ from cbFuns") ) )
    (mapc prinl
       (quote
          "@p32.NoMem = private constant [10 x i8] c\"No memory\\00\""
