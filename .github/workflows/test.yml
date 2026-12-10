@@ -31,3 +31,31 @@ jobs:
           git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
       - name: Test
         run: ./pil lib/test.l -bye +
+
+  armv7:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build on x86-64 for armv7
+        run: |
+          sudo dpkg --add-architecture armhf
+          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+          printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
+             'Components: main universe' 'Architectures: armhf' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' |
+             sudo tee /etc/apt/sources.list.d/armhf.sources
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
+          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
+             sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
+             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf
+          export PATH=/usr/lib/llvm-23/bin:$PATH
+          git worktree add --detach host
+          make -C host/src ../lib/sysdefs ../bin/picolisp
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
+             TARGET=armv7a-linux-gnueabihf PTR32=1 CPU=armv7l PIL=$PWD/host/pil
+      - name: Test under qemu-arm
+        timeout-minutes: 5
+        env:
+          QEMU: 1
+        run: ./pil lib/test.l -bye +

@@ -20,6 +20,21 @@ endif
 OS = $(shell uname)
 CPU = $(shell uname -m)
 
+TARGET =
+ifneq ($(TARGET),)
+	CC += --target=$(TARGET) -fuse-ld=lld
+	ASM += -mtriple=$(TARGET)
+	LLC += -mtriple=$(TARGET)
+	STRIP = llvm-strip
+endif
+
+PTR32 =
+BASE = base.ll
+ifneq ($(PTR32),)
+	BASE = base32.ll
+	CC += -D_FILE_OFFSET_BITS=64
+endif
+
 BIN = ../bin
 LIB = ../lib
 
@@ -43,12 +58,15 @@ $(BIN)/picolisp: picolisp.bc
 picolisp.bc: base.bc lib.bc
 	$(LINK) -o picolisp.bc base.bc lib.bc
 
-base.bc: base.ll
-	$(ASM) -o base.bc base.ll
+base.bc: $(BASE)
+	$(ASM) -o base.bc $(BASE)
 
 base.ll: $(INC) $(SRC) lib/ex.l
 	$(PIL) lib/llvm.l lib/ex.l main.l -bye > base.ll
 	mv base.map $(LIB)/map
+
+base32.ll: base.ll lib/ptr32.l
+	$(PIL) lib/ptr32.l -bye < base.ll > base32.ll
 
 lib.bc: pico.h lib.c
 	$(CC) -O3 -w -c -o lib.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.c

@@ -280,11 +280,12 @@
 
 
 ### pipe error ###
-(test "Pipe error"
-   (pipe
-      (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
-         "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" )
-      (line T) ) )
+(unless (sys "QEMU")
+   (test "Pipe error"
+      (pipe
+         (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
+            "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" )
+         (line T) ) ) )
 
 
 ### write error ###
