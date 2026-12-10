@@ -32,7 +32,7 @@ PTR32 =
 BASE = base.ll
 ifneq ($(PTR32),)
 	BASE = base32.ll
-	CC += -D_FILE_OFFSET_BITS=64
+lib.bc: CC += -D_FILE_OFFSET_BITS=64
 endif
 
 BIN = ../bin

@@ -10,7 +10,7 @@
       "  i32 " (word32 (& N 4294967295))
       ", i32 " (word32 (>> 32 N)) ) )
 
-(de args (Lst)
+(de operands (Lst)
    (let (D 0  A NIL  R NIL)
       (for C Lst
          (if (and (= C ",") (=0 D))
@@ -21,11 +21,11 @@
             (push 'A C) ) )
       (reverse (cons (pack (clip (reverse A))) R)) ) )
 
-(de cut3 (Pat S)
-   (let P (seek '((X) (head Pat X)) S)
+(de cutAt (Pat Lst)
+   (let P (seek '((X) (head Pat X)) Lst)
       (and P
          (cons
-            (head (- (length S) (length P)) S)
+            (head (- (length Lst) (length P)) Lst)
             (nth P (inc (length Pat))) ) ) ) )
 
 (setq *Libc
@@ -47,87 +47,82 @@
 
 (de libc (L E)
    (let
-      (X (cut3 (chop (car E)) (chop L))
-         Dcl (pre? "declare " L)
+      (X (cutAt (chop (car E)) L)
+         Dcl (= "declare " (pack (head 8 L)))
          Ext (cadddr E)
-         Lst
-         (mapcar
-            '((A F)
-               (cond
-                  ((not F) A)
-                  (Dcl "i32")
-                  (T
-                     (prinl "  %p32." (inc '*Tmp) " = trunc " A " to i32")
-                     (pack "i32 %p32." *Tmp) ) ) )
-            (args (head -1 (cdr X)))
-            (cddddr E) )
-         Call (pack "@" (caddr E) "(" (glue ", " Lst) ")") )
+         Call
+         (pack "@" (caddr E) "("
+            (glue ", "
+               (mapcar
+                  '((A F)
+                     (cond
+                        ((not F) A)
+                        (Dcl "i32")
+                        (T
+                           (prinl "  %p32." (inc '*Tmp) " = trunc " A " to i32")
+                           (pack "i32 %p32." *Tmp) ) ) )
+                  (operands (head -1 (cdr X)))
+                  (cddddr E) ) )
+            ")" ) )
       (cond
-         ((not Ext) (prinl (pack (car X)) Call))
+         ((not Ext) (prinl (car X) Call))
          ((match '(@S "%" @R " " "=" @Z) (car X))
             (prinl "  %p32." (inc '*Tmp) " = call i32 " Call)
-            (prinl "  %" (pack @R) " = " Ext " i32 %p32." *Tmp " to i64") )
-         (T (prinl (pack (head -4 (car X))) "i32 " Call)) ) ) )
+            (prinl "  %" @R " = " Ext " i32 %p32." *Tmp " to i64") )
+         (T (prinl (head -4 (car X)) "i32 " Call)) ) ) )
 
 (zero *Tmp)
 
 (in NIL
    (let (Tab NIL  Ptr NIL  Cb NIL  Heap NIL)
       (until (eof)
-         (let L (line T)
+         (let (L (line)  S (pack L))
             (cond
                (Tab
                   (cond
-                     ((pre? "]" L)
+                     ((pre? "]" S)
                         (off Tab)
-                        (prinl L) )
-                     ((pre? "  i64 " L)
+                        (prinl S) )
+                     ((pre? "  i64 " S)
                         (let
-                           (S (chop L)
-                              C (and (= "," (last S)) ",")
-                              R (nth S 7) )
+                           (C (and (= "," (last L)) ",")
+                              R (nth L 7) )
                            (and C (setq R (head -1 R)))
                            (prinl
-                              (cond
-                                 ((not (pre? "ptrtoint (" (pack R)))
-                                    (words (format (pack R))) )
-                                 (Ptr
-                                    (pack
-                                       "  i32 ptrtoint ("
-                                       (head (- (length R) 18) (nth R 11))
-                                       " to i32)" ) )
-                                 (T
-                                    (pack
-                                       "  i32 ptrtoint ("
-                                       (head (- (length R) 18) (nth R 11))
-                                       " to i32), i32 0" ) ) )
+                              (if (pre? "ptrtoint (" (pack R))
+                                 (pack
+                                    "  i32 ptrtoint ("
+                                    (head (- (length R) 18) (nth R 11))
+                                    " to i32)"
+                                    (unless Ptr ", i32 0") )
+                                 (words (format (pack R))) )
                               C ) ) )
-                     (T (prinl L)) ) )
+                     (T (prinl S)) ) )
                ((and
-                     (pre? "@" L)
-                     (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") (chop L)) )
+                     (pre? "@" S)
+                     (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") L) )
                   (on Tab)
-                  (setq Ptr (pre? "@cbFuns " L))
-                  (prinl (pack @A) "[" (* (if Ptr 1 2) (format (pack @N))) " x i32] [") )
-               ((pre? "define i64 @_Cb" L)
-                  (prinl (pack (car (split (chop L) "("))) "(i32, i32, i32, i32, i32) align 8 {")
+                  (setq Ptr (pre? "@cbFuns " S))
+                  (prinl @A "[" (* (if Ptr 1 2) (format (pack @N))) " x i32] [") )
+               ((pre? "define i64 @_Cb" S)
+                  (prinl (car (split L "(")) "(i32, i32, i32, i32, i32) align 8 {")
                   (prinl (line T))
                   (for I 5
                      (prinl "  %p32.a" (dec I) " = zext i32 %" (dec I) " to i64") )
                   (on Cb) )
-               ((pre? "define void @heapAlloc(" L)
+               ((pre? "define void @heapAlloc(" S)
                   (on Heap)
-                  (prinl L) )
-               ((= "}" L)
+                  (prinl S) )
+               ((= "}" S)
                   (off Cb Heap)
-                  (prinl L) )
-               ((and Heap (cut3 (chop "@alloc(i8* null, ") (chop L)))
+                  (prinl S) )
+               ((and Heap (cutAt (chop "@alloc(i8* null, ") L))
                   (let X @
-                     (prinl (pack (car X)) "@p32.alloc16(" (pack (cdr X))) ) )
-               ((and Cb (cut3 (chop "@cbl(") (chop L)))
+                     (prinl (car X) "@p32.alloc16(" (cdr X)) ) )
+               ((and Cb (cutAt (chop "@cbl(") L))
                   (let X @
                      (prinl
-                        (pack (car X))
+                        (car X)
                         "@cbl("
                         (glue ", "
                            (mapcar
@@ -135,25 +130,27 @@
                                  (if (member A '("i64 %0" "i64 %1" "i64 %2" "i64 %3" "i64 %4"))
                                     (pack "i64 %p32.a" (last (chop A)))
                                     A ) )
-                              (args (head -1 (cdr X))) ) )
+                              (operands (head -1 (cdr X))) ) )
                         ")" ) ) )
                ((and
-                     (or (pre? "declare " L) (sub? " call " L))
-                     (find '((E) (sub? (car E) L)) *Libc) )
+                     (or (pre? "declare " S) (sub? " call " S))
+                     (find '((E) (sub? (car E) S)) *Libc) )
                   (libc L @) )
-               (T (prinl L)) ) ) )
-      (prinl "@p32.NoMem = private constant [10 x i8] c\"No memory\\00\"")
-      (prinl "declare i32 @posix_memalign(i8**, i32, i32)")
-      (prinl "define i8* @p32.alloc16(i64 %n) {")
-      (prinl "  %p = alloca i8*")
-      (prinl "  %s = trunc i64 %n to i32")
-      (prinl "  %r = call i32 @posix_memalign(i8** %p, i32 16, i32 %s)")
-      (prinl "  %z = icmp eq i32 %r, 0")
-      (prinl "  br i1 %z, label %ok, label %no")
-      (prinl "no:")
-      (prinl "  call void @giveup(i8* bitcast ([10 x i8]* @p32.NoMem to i8*))")
-      (prinl "  unreachable")
-      (prinl "ok:")
-      (prinl "  %h = load i8*, i8** %p")
-      (prinl "  ret i8* %h")
-      (prinl "}") ) )
+               (T (prinl S)) ) ) )
+      (mapc prinl
+         (quote
+            "@p32.NoMem = private constant [10 x i8] c\"No memory\\00\""
+            "declare i32 @posix_memalign(i8**, i32, i32)"
+            "define i8* @p32.alloc16(i64 %n) {"
+            "  %p = alloca i8*"
+            "  %s = trunc i64 %n to i32"
+            "  %r = call i32 @posix_memalign(i8** %p, i32 16, i32 %s)"
+            "  %z = icmp eq i32 %r, 0"
+            "  br i1 %z, label %ok, label %no"
+            "no:"
+            "  call void @giveup(i8* bitcast ([10 x i8]* @p32.NoMem to i8*))"
+            "  unreachable"
+            "ok:"
+            "  %h = load i8*, i8** %p"
+            "  ret i8* %h"
+            "}" ) ) ) )
