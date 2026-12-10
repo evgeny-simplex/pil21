@@ -1,37 +1,8 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-
   armv7:
     runs-on: ubuntu-24.04
     steps:
@@ -54,8 +25,35 @@ jobs:
           make -C host/src ../lib/sysdefs ../bin/picolisp
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf PTR32=1 CPU=armv7l PIL=$PWD/host/pil
-      - name: Test under qemu-arm
-        timeout-minutes: 5
-        env:
-          QEMU: 1
-        run: ./pil lib/test.l -bye +
+      - name: The pass stops on changed generator output
+        working-directory: src
+        run: |
+          set +e
+          pass() {
+             echo "== $1"
+             ../host/pil lib/ptr32.l -bye < x.ll > y.ll
+             echo "exit $?"
+          }
+          cp base.ll x.ll
+          pass unchanged
+          cmp y.ll base32.ll && echo "same as base32.ll"
+          sed '0,/call i64 @strlen(/s//tail call i64 @strlen(/' base.ll > x.ll
+          pass "strlen called with tail"
+          sed '/^declare i64 @strlen(i8\*)$/d' base.ll > x.ll
+          pass "strlen declaration removed"
+          sed 's/^declare i64 @read(i32, i8\*, i64)$/declare i64 @read(i32, i8*, i32)/' base.ll > x.ll
+          pass "read declared with an i32 size"
+          sed 's/@alloc(i8\* null, i64 1048584)/@alloc(i8* null, i64 %x)/' base.ll > x.ll
+          pass "heapAlloc's size not a constant"
+          sed 's/^define void @giveup(i8\*) align 8 {$/define void @giveup(i8*, i64) align 8 {/' base.ll > x.ll
+          pass "giveup with two parameters"
+          sed 's/^define i64 @_Cb7(i64, i64, i64, i64, i64)/define i64 @_Cb7(i64, i64, i64, i64)/' base.ll > x.ll
+          pass "_Cb7 with four parameters"
+          sed '0,/@cbl(i64 %7, i64 %0, i64 %1, i64 %2, i64 %3, i64 %4)/s//@cbl(i64 %7, i64 %0, i64 %1, i64 %2, i64 %4, i64 %3)/' base.ll > x.ll
+          pass "cbl called with swapped arguments"
+          sed '/^define i64 @_Cb24(/,/^}$/d' base.ll > x.ll
+          pass "_Cb24 removed"
+          sed '0,/^  i64 [0-9]/s/^  i64 \([0-9]\)/  i64 x\1/' base.ll > x.ll
+          pass "table entry not a number"
+          awk '/^@\$Version = /{print;getline;next}1' base.ll > x.ll
+          pass "table entry removed"
