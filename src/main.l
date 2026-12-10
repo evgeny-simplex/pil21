@@ -1562,113 +1562,113 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 # Lisp callbacks
 (local) cbl
 
-(de cbl (Fun A B C D E)
+(de cbl (Fun (i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (let Exe (push NIL NIL ZERO Fun)  # [car cdr name fun]
       (set Exe (ofs Exe 3))
-      (let P (set 2 Exe (push NIL NIL ZERO (box A)))
+      (let P (set 2 Exe (push NIL NIL ZERO (box (i64 A))))
          (set P (ofs P 3))
          (setq P
-            (set 2 P (push NIL NIL ZERO (box B))) )
+            (set 2 P (push NIL NIL ZERO (box (i64 B)))) )
          (set P (ofs P 3))
          (setq P
-            (set 2 P (push NIL NIL ZERO (box C))) )
+            (set 2 P (push NIL NIL ZERO (box (i64 C)))) )
          (set P (ofs P 3))
          (setq P
-            (set 2 P (push NIL NIL ZERO (box D))) )
+            (set 2 P (push NIL NIL ZERO (box (i64 D)))) )
          (set P (ofs P 3))
          (setq P
-            (set 2 P (push NIL $Nil ZERO (box E))) )
+            (set 2 P (push NIL $Nil ZERO (box (i64 E)))) )
          (set P (ofs P 3)) )
       (xCnt 0 (evList Exe)) ) )
 
-(de _Cb1 (A B C D E)
+(de _Cb1 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 2 $Lisp) A B C D E) )
 
-(de _Cb2 (A B C D E)
+(de _Cb2 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 4 $Lisp) A B C D E) )
 
-(de _Cb3 (A B C D E)
+(de _Cb3 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 6 $Lisp) A B C D E) )
 
-(de _Cb4 (A B C D E)
+(de _Cb4 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 8 $Lisp) A B C D E) )
 
-(de _Cb5 (A B C D E)
+(de _Cb5 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 10 $Lisp) A B C D E) )
 
-(de _Cb6 (A B C D E)
+(de _Cb6 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 12 $Lisp) A B C D E) )
 
-(de _Cb7 (A B C D E)
+(de _Cb7 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 14 $Lisp) A B C D E) )
 
-(de _Cb8 (A B C D E)
+(de _Cb8 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 16 $Lisp) A B C D E) )
 
-(de _Cb9 (A B C D E)
+(de _Cb9 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 18 $Lisp) A B C D E) )
 
-(de _Cb10 (A B C D E)
+(de _Cb10 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 20 $Lisp) A B C D E) )
 
-(de _Cb11 (A B C D E)
+(de _Cb11 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 22 $Lisp) A B C D E) )
 
-(de _Cb12 (A B C D E)
+(de _Cb12 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 24 $Lisp) A B C D E) )
 
-(de _Cb13 (A B C D E)
+(de _Cb13 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 26 $Lisp) A B C D E) )
 
-(de _Cb14 (A B C D E)
+(de _Cb14 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 28 $Lisp) A B C D E) )
 
-(de _Cb15 (A B C D E)
+(de _Cb15 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 30 $Lisp) A B C D E) )
 
-(de _Cb16 (A B C D E)
+(de _Cb16 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 32 $Lisp) A B C D E) )
 
-(de _Cb17 (A B C D E)
+(de _Cb17 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 34 $Lisp) A B C D E) )
 
-(de _Cb18 (A B C D E)
+(de _Cb18 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 36 $Lisp) A B C D E) )
 
-(de _Cb19 (A B C D E)
+(de _Cb19 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 38 $Lisp) A B C D E) )
 
-(de _Cb20 (A B C D E)
+(de _Cb20 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 40 $Lisp) A B C D E) )
 
-(de _Cb21 (A B C D E)
+(de _Cb21 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 42 $Lisp) A B C D E) )
 
-(de _Cb22 (A B C D E)
+(de _Cb22 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 44 $Lisp) A B C D E) )
 
-(de _Cb23 (A B C D E)
+(de _Cb23 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 46 $Lisp) A B C D E) )
 
-(de _Cb24 (A B C D E)
+(de _Cb24 ((i8* . A) (i8* . B) (i8* . C) (i8* . D) (i8* . E))
    (cbl (val 48 $Lisp) A B C D E) )
 
 # (lisp 'sym ['fun]) -> num
 (de _Lisp (Exe)
    (let (X (cdr Exe)  Y (evSym X))
-      (let (P $Lisp  Q (i8** (cbFuns)))
+      (let (P $Lisp  Q (i64* (cbFuns)))
          (loop  # Search for tag 'sym'
             (? (== Y (val P)))  # Found
             (setq P (ofs P 2)  Q (ofs Q 1))
             (? (> P $LispEnd)  # Not found
-               (setq P $Lisp  Q (i8** (cbFuns)))
+               (setq P $Lisp  Q (i64* (cbFuns)))
                (until (nil? (val 2 P))  # Search for empty slot
                   (setq P (ofs P 2)  Q (ofs Q 1))
                   (when (> P $LispEnd)
                      (err Exe 0 ($ "Too many callbacks") null) ) )
                (set P Y) ) )
          (set 2 P (eval (cadr X)))  # Eval 'fun'
-         (box64 (i64 (val Q))) ) ) )
+         (box64 (val Q)) ) ) )
 
 # (args) -> flg
 (de _Args (Exe)
