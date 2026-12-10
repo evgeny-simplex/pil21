@@ -280,14 +280,16 @@
 
 
 ### pipe error ###
-(when (= *OS "Linux")
-   (test "Pipe error"
-      (pipe
+(test "Pipe error"
+   (pipe
+      (if (= *OS "Linux")
          (call *CMD
             "-call \"prlimit\" \"--nofile=4\" \"--pid\" (pack *Pid)"
             "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))"
             "-bye" )
-         (line T) ) ) )
+         (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
+            "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" ) )
+      (line T) ) )
 
 
 ### write error ###
