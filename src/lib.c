@@ -643,9 +643,9 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
    else if (x == (uint64_t)(SymTab + T))
       rtype = &ffi_type_sint64;
    else if (x == (uint64_t)(SymTab + N))
-      rtype = &ffi_type_sint64;
+      rtype = &ffi_type_slong;
    else if (x == (uint64_t)(SymTab + P))
-      rtype = &ffi_type_uint64;
+      rtype = &ffi_type_ulong;
    else if (x == (uint64_t)(SymTab + I))
       rtype = &ffi_type_sint32;
    else if (x == (uint64_t)(SymTab + C))
@@ -661,9 +661,9 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
    for (i = 0; i < nargs; ++i, y = cdr(y)) {
       x  = car(y);
       if (num(x))
-         p->args[i] = &ffi_type_sint64;
+         p->args[i] = &ffi_type_slong;
       else if (sym(x) || car(x) == (uint64_t)(SymTab + T))
-         p->args[i] = &ffi_type_pointer;
+         p->args[i] = sym(x)? &ffi_type_pointer : &ffi_type_uint64;
       else if (cnt(cdr(x)))
          p->args[i] = (cdr(x) & 8)? &ffi_type_float : &ffi_type_double;
       else
@@ -681,7 +681,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
    int i, nargs = length(lst);
    uint64_t value[nargs];
    void *ptr[nargs];
-   uint64_t rc;
+   uint64_t rc = 0;
 
    for (i = 0, z = lst;  i < nargs;  ++i, z = cdr(z)) {
       x  = car(z);
@@ -734,7 +734,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
       if (!atom(x)  &&  !num(y = cdr(x))  &&  (z = car(x)) != (uint64_t)(SymTab + Nil)  &&  z != (uint64_t)(SymTab + T))
          set(z, natRetBuf(cdr(car(y)), (char**)&value[i]));
    }
-   return rc;
+   return p->cif.rtype == &ffi_type_slong? (long)rc : rc;
 }
 
 void *arg(void *p) {
