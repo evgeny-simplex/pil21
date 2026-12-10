@@ -142,7 +142,7 @@
 (off *Declared)
 
 (in NIL
-   (let (Tab NIL  Cnt 0)
+   (let (Tab NIL  Cnt 0  Heap NIL  Alloc 0  Giveup NIL)
       (until (eof)
          (let (L (line)  S (pack L))
             (inc '*Line)
@@ -167,6 +167,26 @@
                      (match '(@A "[" @N " " "x" " " "i" "6" "4" "]" " " "[") L) )
                   (setq Tab (format (pack @N))  Cnt 0)
                   (prinl @A "[" (* 2 Tab) " x i32] [") )
+               ((= S "define void @heapAlloc() align 8 {")
+                  (on Heap)
+                  (prinl S) )
+               ((= S "define void @giveup(i8*) align 8 {")
+                  (on Giveup)
+                  (prinl S) )
+               ((= "}" S)
+                  (off Heap)
+                  (prinl S) )
+               ((and Heap (sub? "@alloc(" S))
+                  (let X (cutAt (chop "call i8* @alloc(i8* null, i64 ") L)
+                     (unless
+                        (and
+                           X
+                           (pre? "  %" (pack (car X)))
+                           (num? (format (pack (head -1 (cdr X)))))
+                           (= ")" (last L)) )
+                        (unexpected "heap allocation" S) )
+                     (inc 'Alloc)
+                     (prinl (car X) "call i8* @p32.alloc16(i64 " (cdr X)) ) )
                ((and
                      (<> ";" (car (clip L)))
                      (find '((E) (and (sub? (car E) S) (refers (car E) L))) *Libc) )
@@ -174,4 +194,25 @@
                (T (prinl S)) ) ) )
       (for E *Libc
          (unless (member (car E) *Declared)
-            (unexpected (pack "missing " (cadr E))) ) ) ) )
+            (unexpected (pack "missing " (cadr E))) ) )
+      (unless (= 1 Alloc)
+         (unexpected "heapAlloc without one alloc call") )
+      (unless Giveup
+         (unexpected "missing define void @giveup(i8*)") ) )
+   (mapc prinl
+      (quote
+         "@p32.NoMem = private constant [10 x i8] c\"No memory\\00\""
+         "declare i32 @posix_memalign(i8**, i32, i32)"
+         "define i8* @p32.alloc16(i64 %n) {"
+         "  %p = alloca i8*"
+         "  %s = trunc i64 %n to i32"
+         "  %r = call i32 @posix_memalign(i8** %p, i32 16, i32 %s)"
+         "  %z = icmp eq i32 %r, 0"
+         "  br i1 %z, label %ok, label %no"
+         "no:"
+         "  call void @giveup(i8* bitcast ([10 x i8]* @p32.NoMem to i8*))"
+         "  unreachable"
+         "ok:"
+         "  %h = load i8*, i8** %p"
+         "  ret i8* %h"
+         "}" ) ) )
