@@ -28,9 +28,9 @@ jobs:
       - name: qsort with a Lisp callback
         run: |
           set +e
-          printf '%s\n' '(let P (native "@" "malloc" (quote P) 3)' \
+          printf '%s\n' '(let P (native "@" "malloc" (quote . P) 3)' \
              '   (byte P 3) (byte (inc P) 1) (byte (+ P 2) 2)' \
-             '   (native "@" "qsort" NIL P 3 1 (lisp (quote tstCb1) (quote ((A B) (- (byte A) (byte B))))))' \
+             '   (native "@" "qsort" NIL P 3 1 (lisp (quote . tstCb1) (quote (A B) (- (byte A) (byte B)))))' \
              '   (println (list (byte P) (byte (inc P)) (byte (+ P 2)))) )' > cb.l
           cat cb.l
           timeout -s KILL 60 ./pil cb.l -bye < /dev/null
