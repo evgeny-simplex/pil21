@@ -4,13 +4,21 @@ on: [push]
 
 jobs:
   probe:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - run: |
-          printf '%s\n' 'CC = clang' '' 'PTR32 =' 'ifneq ($(PTR32),)' 'lib.bc: CC += -D_FILE_OFFSET_BITS=64' 'endif' '' \
-             'all: one lib.bc' '' 'one:' '	echo one $(CC)' '' 'lib.bc:' '	echo lib $(CC)' > Makefile
-          cat -A Makefile
-          make --version | head -1
-          make -s PTR32=1
-          make -s PTR32=1 CC=cc
-          make -s
+          printf '%s\n' '#include <stdio.h>' '#include <stdlib.h>' '#include <errno.h>' \
+             'int main(void) {' \
+             '   void *p;' \
+             '   errno = 0; p = aligned_alloc(16, 1048584); printf("aligned_alloc(16, 1048584) = %p errno %d\n", p, errno);' \
+             '   errno = 0; p = aligned_alloc(16, 1048592); printf("aligned_alloc(16, 1048592) = %p errno %d\n", p, errno);' \
+             '   p = NULL; int r = posix_memalign(&p, 16, 1048584); printf("posix_memalign(16, 1048584) = %d %p\n", r, p);' \
+             '   return 0;' \
+             '}' > a.c
+          sw_vers
+          cc a.c -o a
+          ./a
