@@ -56,4 +56,6 @@ jobs:
              TARGET=armv7a-linux-gnueabihf PTR32=1 CPU=armv7l PIL=$PWD/host/pil
       - name: Test under qemu-arm
         timeout-minutes: 5
+        env:
+          QEMU: 1
         run: ./pil lib/test.l -bye +

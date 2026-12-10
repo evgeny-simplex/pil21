@@ -252,7 +252,7 @@
 
 
 ### No memory ###
-(when (= *OS "Linux")
+(when (and (= *OS "Linux") (not (sys "QEMU")))
    (test "Give up: No memory"
       (pipe
          (call "bash" "-c" "ulimit -v 300000; exec \"$0\" \"$@\" 2>&1" *CMD
