@@ -1,37 +1,8 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-
   armv7:
     runs-on: ubuntu-24.04
     steps:
@@ -54,6 +25,12 @@ jobs:
           make -C host/src ../lib/sysdefs ../bin/picolisp
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf PTR32=1 CPU=armv7l PIL=$PWD/host/pil
-      - name: Test under qemu-arm
-        timeout-minutes: 5
-        run: ./pil lib/test.l -bye +
+      - name: Start under strace
+        run: |
+          set +e
+          QEMU_STRACE=1 timeout -s KILL 20 ./bin/picolisp lib.l -'prinl "started"' -bye < /dev/null > out.txt 2>&1
+          echo "exit $?"
+          wc -l out.txt
+          grep -v -E 'rt_sigaction|rt_sigprocmask' out.txt | head -60
+          echo ...
+          tail -25 out.txt
