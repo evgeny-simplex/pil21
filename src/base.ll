@@ -1646,6 +1646,7 @@ declare void @clear_history()
 @Fsign = external global i1
 @Fdigit = external global i64
 declare i8* @gRealloc(i8*, i64)
+declare i8* @alignedAlloc(i64)
 declare i8* @gGetcwd(i8*, i64)
 declare i64 @gPread(i32, i8*, i64, i64)
 declare i64 @gPwrite(i32, i8*, i64, i64)
@@ -2763,14 +2764,31 @@ $3:
   ret i8* %2
 }
 
+define i8* @alloc16(i64) align 8 {
+$1:
+; # (unless (alignedAlloc Siz) (giveup ($ "No memory")))
+; # (alignedAlloc Siz)
+  %1 = call i8* @alignedAlloc(i64 %0)
+  %2 = icmp ne i8* %1, null
+  br i1 %2, label %$3, label %$2
+$2:
+  %3 = phi i64 [%0, %$1] ; # Siz
+; # (giveup ($ "No memory"))
+  call void @giveup(i8* bitcast ([10 x i8]* @$4 to i8*))
+  unreachable
+$3:
+  %4 = phi i64 [%0, %$1] ; # Siz
+  ret i8* %1
+}
+
 define void @heapAlloc() align 8 {
 $1:
-; # (let (H (any (alloc null (* 8 (inc HEAP)))) P (ofs H HEAP) A (val...
+; # (let (H (any (alloc16 (* 8 (inc HEAP)))) P (ofs H HEAP) A (val $A...
 ; # (inc HEAP)
 ; # (* 8 (inc HEAP))
-; # (alloc null (* 8 (inc HEAP)))
-  %0 = call i8* @alloc(i8* null, i64 1048584)
-; # (any (alloc null (* 8 (inc HEAP))))
+; # (alloc16 (* 8 (inc HEAP)))
+  %0 = call i8* @alloc16(i64 1048584)
+; # (any (alloc16 (* 8 (inc HEAP))))
   %1 = ptrtoint i8* %0 to i64
 ; # (ofs H HEAP)
   %2 = add i64 %1, 1048576

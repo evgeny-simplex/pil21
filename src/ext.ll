@@ -158,6 +158,7 @@ declare void @clear_history()
 @Fsign = external global i1
 @Fdigit = external global i64
 declare i8* @gRealloc(i8*, i64)
+declare i8* @alignedAlloc(i64)
 declare i8* @gGetcwd(i8*, i64)
 declare i64 @gPread(i32, i8*, i64, i64)
 declare i64 @gPwrite(i32, i8*, i64, i64)
