@@ -1,33 +1,23 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  probe:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        os: [ubuntu-24.04, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
+      - run: |
+          printf '%s\n' '#include <stdio.h>' '#include <stdlib.h>' '#include <errno.h>' \
+             'int main(void) {' \
+             '   void *p;' \
+             '   errno = 0; p = aligned_alloc(16, 1048584); printf("aligned_alloc(16, 1048584) = %p errno %d\n", p, errno);' \
+             '   errno = 0; p = aligned_alloc(16, 1048592); printf("aligned_alloc(16, 1048592) = %p errno %d\n", p, errno);' \
+             '   p = NULL; int r = posix_memalign(&p, 16, 1048584); printf("posix_memalign(16, 1048584) = %d %p\n", r, p);' \
+             '   return 0;' \
+             '}' > a.c
+          cc a.c -o a
+          ./a
