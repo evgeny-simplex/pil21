@@ -517,10 +517,14 @@
 
 
 ### fork error ###
-(test "Can't fork"
-   (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD "-prin (catch '(\"Can't fork\") (fork))" "-bye")
-      (line T) ) )
+(when (= *OS "Linux")
+   (test "Can't fork"
+      (pipe
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (fork))"
+            "-bye" )
+         (line T) ) ) )
 
 
 ### co errors ###
