@@ -23,18 +23,21 @@ jobs:
           git fetch --depth=1 origin "$BASE"
           git worktree add --detach base FETCH_HEAD
           .github/coverage.sh base
-          read entered functions < cov/functions
-          read base_entered base_functions < base/cov/functions
-          echo "Base branch: $base_entered / $base_functions functions entered" >> "$GITHUB_STEP_SUMMARY"
-          if [ $((entered * base_functions)) -lt $((base_entered * functions)) ]; then
-             echo "::error::$entered / $functions functions entered, a smaller share than the base branch's $base_entered / $base_functions"
-             exit 1
-          fi
+          for kind in functions blocks
+          do
+             read n total < cov/$kind
+             read base_n base_total < base/cov/$kind
+             echo "Base branch: $base_n / $base_total $kind" >> "$GITHUB_STEP_SUMMARY"
+             if [ $((n * base_total)) -lt $((base_n * total)) ]; then
+                echo "::error::$n / $total $kind, a smaller share than the base branch's $base_n / $base_total"
+                exit 1
+             fi
+          done
       - name: Badge
         if: github.event_name == 'push' && github.ref_name == 'simplex'
         run: |
           git fetch --depth=1 origin badges && git switch -c badges FETCH_HEAD || git switch --orphan badges
-          cp cov/badge.json coverage.json
-          git add coverage.json
+          cp cov/functions.json cov/blocks.json .
+          git add functions.json blocks.json
           git diff --cached --quiet || git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "coverage of $GITHUB_SHA"
           git push origin badges

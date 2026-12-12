@@ -20,6 +20,13 @@ awk '
       printf "| %s | %d / %d | %d / %d |\n", label, entered[f], functions[f], executed[f], blocks[f]
    }
 
+   function badge(label, n, total, file,   p, q, color) {
+      p = sprintf("%.1f", 100 * n / total)
+      q = p + 0
+      color = q <= 0 ? "red" : q < 80 ? "yellow" : q < 90 ? "yellowgreen" : q < 100 ? "green" : "brightgreen"
+      printf "{\"schemaVersion\": 1, \"label\": \"%s\", \"message\": \"%s%%\", \"color\": \"%s\"}\n", label, p, color > file
+   }
+
    FNR == 1 && FILENAME ~ /\.l$/ {
       sources[++count] = FILENAME
    }
@@ -99,9 +106,8 @@ awk '
          row("other", "")
       printf "| all | %d / %d (%s) | %d / %d (%s) |\n", allEntered, defs, pct(allEntered, defs), allExecuted, rows, pct(allExecuted, rows)
       print allEntered, defs > "cov/functions"
-      p = sprintf("%.1f", 100 * allEntered / defs)
-      q = p + 0
-      color = q <= 0 ? "red" : q < 80 ? "yellow" : q < 90 ? "yellowgreen" : q < 100 ? "green" : "brightgreen"
-      printf "{\"schemaVersion\": 1, \"label\": \"coverage\", \"message\": \"%s%%\", \"color\": \"%s\"}\n", p, color > "cov/badge.json"
+      print allExecuted, rows > "cov/blocks"
+      badge("functions entered", allEntered, defs, "cov/functions.json")
+      badge("blocks executed", allExecuted, rows, "cov/blocks.json")
    }
 ' src/*.l src/base.ll cov/symbols cov/[0-9]* > cov/summary.md
