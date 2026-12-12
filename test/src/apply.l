@@ -182,7 +182,15 @@
    (test 9 (sum '((X Y Z) Y) L M N))
    (test 2 (maxi '((X Y Z) Y) L M N))
    (test 3 (mini '((X Y Z) Y) L M N))
-   (test (3 1 2) (by '((X Y Z) Y) sort L M N)) )
+   (test (1 2 3) (by '((X Y Z) Y) '((L) L) L M N))
+   (test NIL (pick '((X Y Z) NIL) L M N)) )
+(let A 2
+   (test (1 2)
+      (fish '((X N M) (and (num? X) (>= M X N))) '(1 (2 3)) NIL (+ 0 1) A) ) )
+(test '((1 . a)) (make (maps link (prog1 (box) (put @ 'a 1)))))
+(let X (box)
+   (put X 'a 1)
+   (test '(((1 . a) 7)) (make (maps '((P N) (link (list P N))) X 7))) )
 (let (X (box)  L (1 2))
    (putl X (reverse '((1 . a) (2 . b) flg)))
    (test '(((1 . a) 1 7) ((2 . b) 2 NIL) (flg NIL NIL))
@@ -210,8 +218,6 @@
 
 
 ### tabComplete ###
-(msg 'PROBE-by2 (catch '(NIL) (by '((X Y) Y) sort (1 2) (3 4))))
-(msg 'PROBE-by3 (catch '(NIL) (by '((X Y Z) Y) sort (1 2 3) (4 5) (6))))
 (msg 'PROBE-complete complete)
 (let complete NIL
    (test 0 (native "@" "tabComplete" 'N "a")) )

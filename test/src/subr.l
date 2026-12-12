@@ -901,8 +901,42 @@
 (test 3 (size 'abc))
 (test 10 (size "abcdefghij"))
 (test 0 (size (box)))
+(test 0 (size NIL))
 (for X
-   (list 1000 -1000 100000000000000000000 (>> -600 1) (box) 'abc "abcdefghijk"
-      (1 . 2) (circ 1 2) )
+   (list NIL 1000 -1000 100000000000000000000 (>> -600 1) (box) 'abc "abcdefghijk"
+      "abcdefghijklmnopqrstu" (1 . 2) (circ 1 2) )
    (out (tmp "bytes") (pr X))
    (test (car (info (tmp "bytes"))) (bytes X)) )
+
+
+### sort group ###
+(test 7 (sort 7))
+(test (3 2 1) (sort (3 1 2) '((A B) (> A B))))
+(test (9 8 7 6 5 4 3 2 1) (sort (3 1 2 5 4 7 6 9 8) >))
+(test (5 4 3 2 1) (sort (1 2 3 4 5) >))
+(test (5 4 3 2 1) (sort (5 4 3 2 1) >))
+(test (1 2 3 4 5 6 7 8 9) (sort (3 1 2 5 4 7 6 9 8)))
+(test NIL (group 7))
+(test '((1 a b) (2 c)) (group '((1 . a) (1 . b) (2 . c)) 7))
+(test '((1 a) (2 b) (1 c)) (group '((1 . a) (2 . b) (1 . c)) (= 1 1)))
+
+
+### more arguments ###
+(test (NIL) (mix '(a b) 5))
+(test '(a NIL) (mix '(a b) 1 5))
+(test '(a 2) (mix '(a b) 1 (+ 1 1)))
+(let A 1
+   (test 1 (append 7 A)) )
+(test (1) (append 7 (list 1)))
+(let A 7
+   (test (1) (append A (list 1))) )
+(let L '((1 . a) (2 . b))
+   (test '(1 . a) (rank 1 L)) )
+(test 21 (length "abcdefghijklmnopqrstu"))
+(let (@A 1  @B 2)
+   (test (1 2) (fill '(@A @B)))
+   (test '(1 @B) (fill '(@A @B) '@A)) )
+(test '((1) b 1) (fill '((a) b a) 'a 1))
+(test NIL (prove 7))
+(test '((@A . 3) (@B . 3)) (prove (goal '(@A 3 (^ @B (-> @A 1))))))
+(test '((@A . 3) (@B)) (prove (goal '(@A 3 (^ @B (-> @A 2))))))
