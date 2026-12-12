@@ -938,4 +938,4 @@
 (test '((1) b 1) (fill '((a) b a) 'a 1))
 (test NIL (prove 7))
 (test '((@A . 3) (@B . 3)) (prove (goal '(@A 3 (^ @B (-> @A 1))))))
-(test '((@A . 3) (@B)) (prove (goal '(@A 3 (^ @B (-> @A 2))))))
+(test NIL (prove (goal '(@A 3 (^ @B (-> @A 2))))))
