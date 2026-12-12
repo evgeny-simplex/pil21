@@ -7,19 +7,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Coverage of the commit in .github/measure-sha
+      - name: Coverage of each commit in .github/measure-sha
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           cp .github/missed.sh "$RUNNER_TEMP/missed.sh"
-          sha=$(cat .github/measure-sha)
-          git fetch --depth=1 origin "$sha"
-          git checkout --detach FETCH_HEAD
-          bash "$RUNNER_TEMP/missed.sh"
-          echo "MEASURED $sha"
-          cat cov/summary.md
-          cat cov/summary.md >> "$GITHUB_STEP_SUMMARY"
+          for sha in $(cat .github/measure-sha)
+          do
+             git fetch --depth=1 origin "$sha"
+             git checkout -q --detach FETCH_HEAD
+             git clean -qfdx
+             bash "$RUNNER_TEMP/missed.sh"
+             echo "MEASURED $sha $(cat cov/functions) $(cat cov/blocks)"
+             cp cov/missed.txt "$RUNNER_TEMP/missed.txt"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: missed
-          path: cov/missed.txt
+          path: ${{ runner.temp }}/missed.txt
