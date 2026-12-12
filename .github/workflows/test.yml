@@ -18,5 +18,6 @@ jobs:
           make -C src
       - name: Test
         run: |
+          set -o pipefail
           time ./pil .github/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
           ! grep -a FAILED out.txt

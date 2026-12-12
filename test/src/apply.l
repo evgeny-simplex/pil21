@@ -154,6 +154,4 @@
 
 ### stack overflow ###
 (test "Stack overflow" (catch '("Stack overflow") (apply + (need 1000000 1))))
-(let L NIL
-   (do 1000000 (setq L (cons L)))
-   (test "Stack overflow" (catch '("Stack overflow") (fish num? L))) )
+(test "Stack overflow" (catch '("Stack overflow") (fish num? (need 1000000 'a))))
