@@ -675,3 +675,25 @@
 ### prove (traced) ###
 (test '((@X . 3))
    (out "/dev/null" (prove (goal '((equal 3 @X))) '(equal))) )
+
+
+### argument errors ###
+(for F
+   '(caar cadr cdar cddr caaar caadr cadar caddr cdaar cdadr cddar cdddr
+      caaaar caaadr caadar caaddr cadaar cadadr caddar cadddr
+      cdaaar cdaadr cdadar cdaddr cddaar cddadr cdddar cddddr )
+   (let Ops (reverse (cdr (head -1 (chop F))))
+      (for K (length Ops)
+         (test
+            (if (= "a" (get Ops K)) "Variable expected" "List expected")
+            (catch '("Variable expected" "List expected")
+               (F
+                  (let X 1
+                     (for O (reverse (head (dec K) Ops))
+                        (setq X (if (= "a" O) (list X) (cons NIL X))) )
+                     X ) ) ) ) ) ) )
+(for E '((range 'a 3) (range 1 'a) (range 1 3 'a))
+   (test "Number expected" (catch '("Number expected") (eval E))) )
+(test "Bad argument" (catch '("Bad argument") (range 1 3 0)))
+(for E '((made) (chain 1) (yoke 1))
+   (test "Not making" (catch '("Not making") (eval E))) )

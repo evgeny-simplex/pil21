@@ -320,3 +320,18 @@
          (pack "echo '(+ 1 2)' | " *CMD " -'de remark (X) (prin \" # \" X)'") )
       (from "-> ")
       (pack "-> " (line T)) ) )
+
+
+### argument errors ###
+(for E '((err 1) (ctl 1) (read 1) (read "a" 1))
+   (test "Symbol expected" (catch '("Symbol expected") (eval E))) )
+(for E '((echo (1)) (str 1))
+   (test "Bad argument" (catch '("Bad argument") (eval E))) )
+(test "Variable expected" (catch '("Variable expected") (key NIL 1)))
+(test "Protected" (catch '("Protected") (key NIL T)))
+(for E '((any "car~x") (symbols '(pico) (any "%~x")))
+   (test "Bad symbol namespace" (catch '("Bad symbol namespace") (eval E))) )
+(for E '((any "(a") (any "\"") (any "\"a"))
+   (test "EOF Overrun" (catch '("EOF Overrun") (eval E))) )
+(for E '((err "/nonexistent/x") (ctl "/nonexistent/x"))
+   (test "Open error" (catch '("Open error") (eval E))) )

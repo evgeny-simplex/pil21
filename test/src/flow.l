@@ -543,3 +543,35 @@
 
 ### $ (trace) ###
 (test 3 (let (A 1 B 2) ($ tstTrace (A B) (+ A B))))
+
+
+### argument errors ###
+(for E
+   '((de 1) (state 1) (with 1) (job '((1 . 2))) (bind '((1 . 2)))
+      (for 1 3) (for (A . 1) (1)) (for (1 . A) (1))
+      (for (1 0 NIL)) (for ((1 . A) 0 NIL)) (for ((A . 1) 0 NIL))
+      (let 1 2) (let (1 2)) (let ((1) 2)) (let ((A . 1) 2)) (let? 1 2) (buf 1 8)
+      (send 'tst> (box '((tst> (1) 1))) 2)
+      (send 'tst> (box '((tst> ((1)) 1))) (2))
+      (send 'tst> (box '((tst> ((A . 1)) A))) (2))
+      (send 'tst> (box '((tst> (A . 1) A))) 2) )
+   (test "Variable expected" (catch '("Variable expected") (eval E))) )
+(for E
+   '((de NIL) (def NIL 1) (dm (tst> . T)) (state NIL)
+      (bind T) (bind '(T)) (bind '((T . 2))) (job '((T . 2)))
+      (for NIL 3) (for (A . T) (1)) (for (NIL . A) (1))
+      (for (NIL 0 NIL)) (for ((NIL . A) 0 NIL)) (for ((A . T) 0 NIL))
+      (let NIL 2) (let (T 2)) (let ((T) 2)) (let ((A . T) 2)) (let? NIL 2) (buf NIL 8)
+      (send 'tst> (box '((tst> (NIL) 1))) 2)
+      (send 'tst> (box '((tst> ((NIL)) 1))) (2))
+      (send 'tst> (box '((tst> ((A . T)) A))) (2))
+      (send 'tst> (box '((tst> (A . T) A))) 2) )
+   (test "Protected" (catch '("Protected") (eval E))) )
+(for E
+   '((def 1 2) (dm (tst> 1)) (method 'a 1) (send 'a 1) (let tst> meth (tst> 1)) )
+   (test "Symbol expected" (catch '("Symbol expected") (eval E))) )
+(for E '((eval 1 'a) (run '(1) 'a) (buf B 'a))
+   (test "Small number expected" (catch '("Small number expected") (eval E))) )
+(for E '((new NIL NIL 0 1) (bind 1) (bind '(1)))
+   (test "Bad argument" (catch '("Bad argument") (eval E))) )
+(test "Cons pair expected" (catch '("Cons pair expected") (at 1)))

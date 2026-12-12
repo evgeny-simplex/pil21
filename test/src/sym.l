@@ -456,3 +456,34 @@
 (symbols (symbols 'tstNsp 'pico))
 (intern "car" 'tstNsp)
 (test "pico~car" (symbols '(tstNsp pico) (sym 'pico~car)))
+
+
+### argument errors ###
+(for E
+   '((val 1) (set 1 2) (setq 1 2) (swap 1 2) (xchg 1 'a) (xchg 'a 1)
+      (on 1) (off 1) (onOff 1) (zero 1) (one 1) (default 1 2)
+      (push 1 2) (push1 1 2) (push1q 1 2) (pop 1) (++ 1) (shift 1)
+      (cut 1 1) (del 1 1) (queue 1 2) (fifo 1) (rid 1 2) (enum 1) (idx 1) )
+   (test "Variable expected" (catch '("Variable expected") (eval E))) )
+(for E
+   '((set NIL 2) (swap NIL 2) (xchg NIL 'a) (xchg 'a NIL)
+      (on NIL) (off NIL) (onOff NIL) (zero NIL) (one NIL) (default NIL 2)
+      (push NIL 2) (push1 NIL 2) (push1q NIL 2) (pop NIL) (++ NIL) (shift NIL)
+      (cut 1 NIL) (del 1 NIL) (queue NIL 2) (fifo NIL) (rid NIL 2) (enum NIL) (idx NIL)
+      (put NIL 0 1) (symbols NIL) )
+   (test "Protected" (catch '("Protected") (eval E))) )
+(for E
+   '((nsp 1) (zap 1) (symbols '(1)) (symbols 1) (symbols 'pico 1)
+      (prop 1 'a) (putl 1 NIL) (getl 1) (wipe 1) )
+   (test "Symbol expected" (catch '("Symbol expected") (eval E))) )
+(for E '((symbols 'car) (symbols 'pico 'car))
+   (test "Bad symbol namespace" (catch '("Bad symbol namespace") (eval E))) )
+(for E '((put (list 1 2) 0 'x) (get 1 'a) (meta 1 'a))
+   (test "Bad argument" (catch '("Bad argument") (eval E))) )
+(test "List expected" (catch '("List expected") (let L 7 (shift 'L))))
+(test "Item not found" (catch '("Item not found") (put (list 1 2) 3 'x)))
+(let This 7
+   (test "Bad argument" (catch '("Bad argument") (=: a 1)))
+   (test "Symbol expected" (catch '("Symbol expected") (:: a))) )
+(let This NIL
+   (test "Protected" (catch '("Protected") (=: 0 1))) )

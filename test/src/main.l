@@ -303,3 +303,20 @@
 (test 4 (gc 4))
 (test 0 (gc 0))
 (test 300000 (length (need 300000)))
+
+
+### argument errors ###
+(for E
+   '(('((1) 1) 2) ('(((1)) 1) (2)) ('(((A . 1)) A) (2)) ('((A . 1) A) 2)
+      (argv . 1) (argv 1) )
+   (test "Variable expected" (catch '("Variable expected") (eval E))) )
+(for E
+   '(('((NIL) 1) 2) ('(((NIL)) 1) (2)) ('(((A . T)) A) (2)) ('((A . T) A) 2)
+      (argv . T) (argv T) )
+   (test "Protected" (catch '("Protected") (eval E))) )
+(for E '((native (1) "getpid") (native "@" (1)))
+   (test "Bad argument" (catch '("Bad argument") (eval E))) )
+(test "Bad result spec" (catch '("Bad result spec") (native "@" "getpid" 'X)))
+(test "Number expected" (catch '("Number expected") (struct 'a NIL)))
+(test "Small number expected" (catch '("Small number expected") (byte 0 'a)))
+(test "List expected" (catch '("List expected") (history 1)))

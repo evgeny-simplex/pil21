@@ -146,3 +146,7 @@
    (by name group '("x" "x" "y" "z" "x" "z")) )
 (test '((123 "xyz") ((1 2) "XY") ("abcd" (1 2 3 4)))
    (by length group '(123 (1 2) "abcd" "xyz" (1 2 3 4) "XY")) )
+
+
+### argument errors ###
+(test "Symbol expected" (catch '("Symbol expected") (maps 'a 1)))
