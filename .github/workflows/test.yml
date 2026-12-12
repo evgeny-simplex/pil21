@@ -74,3 +74,10 @@ jobs:
         run: |
           make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
           git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: Shared library for armv7
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
+             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
+          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
