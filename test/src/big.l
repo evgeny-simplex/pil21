@@ -278,6 +278,48 @@
          (test (> U V) (> (- V) (- U))) ) ) )
 
 
+### NIL and zero arguments ###
+(test NIL (+ 1 NIL))
+(test NIL (- 1 NIL))
+(test NIL (* 1 NIL))
+(test 0 (* 1 0))
+(test NIL (*/ NIL 1 2))
+(test 0 (*/ 1 0 3))
+(test -1 (*/ 1 2 -3))
+(test NIL (/ NIL 2))
+(test NIL (% 5 NIL))
+(test 1 (let A NIL (inc 'A)))
+(test NIL (let A 1 (inc 'A NIL)))
+(test 5 (let A NIL (inc 'A 5)))
+(test -1 (let A NIL (dec 'A)))
+(test NIL (let A 1 (dec 'A NIL)))
+(test -5 (let A NIL (dec 'A 5)))
+(test NIL (& NIL 1))
+(test NIL (| 1 NIL))
+(test NIL (x| 1 NIL))
+(test NIL (bit? 1 NIL))
+(test NIL (bit? (>> -70 1) 1))
+(test NIL (bit? (+ (>> -70 1) 1) (+ (>> -70 1) 2)))
+(test NIL (sq NIL))
+(test NIL (sq 2 NIL))
+(test -5 (sq 3 -2))
+(test 4 (sqrt 16 (+ 0 1)))
+(test (+ (>> -64 1) 1) (sqrt (+ (* (>> -64 1) (>> -64 1)) (>> -64 1) 1) T))
+(test 0 (le0 0))
+(let A -1
+   (test -1 (le0 A)) )
+(test -1 (le0 (- 1)))
+(test 128512 (char (char 128512)))
+(msg 'PROBE-rand (seed 1) (let L (make (do 1000 (link (rand 5 9)))) (list (apply min L) (apply max L))))
+(seed (list 1 2))
+(seed (- (>> -70 1)))
+(seed (>> -130 1))
+(let L (make (do 64 (link (rand T))))
+   (test T (and (memq T L) (memq NIL L) T)) )
+(let A 9
+   (test T (>= 9 (rand 5 A) 5)) )
+
+
 ### format ###
 (test NIL (format ""))
 (test NIL (format "  "))
