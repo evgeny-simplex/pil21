@@ -578,23 +578,19 @@
 
 
 ### stack overflow ###
-(msg 'PROBE-method)
+(test T (co T))
 (let S NIL
    (do 1000000 (setq S (box (list S))))
    (test "Stack overflow" (catch '("Stack overflow") (method 'x S)))
-   (msg 'PROBE-isa)
    (test "Stack overflow" (catch '("Stack overflow") (isa 'x S))) )
 (for F '(catch finally)
-   (msg 'PROBE- F)
    (let E NIL
       (do 100000 (setq E (list F NIL E)))
       (test "Stack overflow" (catch '("Stack overflow") (eval E))) ) )
-(msg 'PROBE-buf)
 (let E NIL
    (do 3000 (setq E (list 'buf 'B 4096 E)))
    (test "Stack overflow" (catch '("Stack overflow") (eval E))) )
 (for F '(call exec)
-   (msg 'PROBE- F)
    (test "Stack overflow"
       (catch '("Stack overflow")
-         (apply F (need 300 (pack (need 32768 "x"))) "/nonexistent") ) ) )
+         (apply F (need 600 (pack (need 16384 "x"))) "/nonexistent") ) ) )

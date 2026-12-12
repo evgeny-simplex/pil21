@@ -340,6 +340,7 @@
 
 
 ### stack overflow ###
+(test T (co T))
 (let L NIL
    (do 1000000 (setq L (cons L)))
    (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (print L))))

@@ -687,11 +687,10 @@
          (test
             (if (= "a" (get Ops K)) "Variable expected" "List expected")
             (catch '("Variable expected" "List expected")
-               (F
-                  (let X 1
-                     (for O (reverse (head (dec K) Ops))
-                        (setq X (if (= "a" O) (list X) (cons NIL X))) )
-                     X ) ) ) ) ) ) )
+               (let X 1
+                  (for O (reverse (head (dec K) Ops))
+                     (setq X (if (= "a" O) (list X) (cons NIL X))) )
+                  (eval (list F (lit X))) ) ) ) ) ) )
 (for E '((range 'a 3) (range 1 'a) (range 1 3 'a))
    (test "Number expected" (catch '("Number expected") (eval E))) )
 (test "Bad argument" (catch '("Bad argument") (range 1 3 0)))
@@ -700,6 +699,7 @@
 
 
 ### stack overflow ###
+(test T (co T))
 (test "Stack overflow" (catch '("Stack overflow") (trim (need 1000000 1))))
 (let (L1 NIL  L2 NIL)
    (do 1000000

@@ -490,6 +490,7 @@
 
 
 ### stack overflow ###
+(test T (co T))
 (let (L NIL  S NIL)
    (do 1000000
       (setq L (cons L)  S (box (list S))) )
