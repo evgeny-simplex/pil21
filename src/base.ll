@@ -1592,6 +1592,7 @@ declare void @llvm.donothing() nounwind readnone
 @$Delim = constant [16 x i8] c" \09\0A\0D\22'(),[]`{}~\00"
 declare i8* @malloc(i64)
 declare i8* @realloc(i8*, i64)
+declare i32 @posix_memalign(i8**, i64, i64)
 declare void @free(i8*)
 declare i32 @fork()
 declare i8* @getenv(i8*)
@@ -1639,7 +1640,7 @@ declare i32 @dup2(i32, i32)
 declare i32 @close(i32)
 declare i8* @signal(i32, i8*)
 declare i32 @waitpid(i32, i32*, i32)
-declare i32 @poll(i64*, i32, i64)
+declare i32 @poll(i64*, i32, i32)
 declare i32 @setjmp(i8*)
 declare void @longjmp(i8*, i32)
 declare i32 @kill(i32, i32)
@@ -2763,14 +2764,38 @@ $3:
   ret i8* %2
 }
 
+define i8* @alloc16(i64) align 8 {
+$1:
+; # (let P (b8* 1) (when (posix_memalign P 16 Siz) (giveup ($ "No mem...
+; # (b8* 1)
+  %1 = alloca i8*, i64 1
+; # (when (posix_memalign P 16 Siz) (giveup ($ "No memory")))
+; # (posix_memalign P 16 Siz)
+  %2 = call i32 @posix_memalign(i8** %1, i64 16, i64 %0)
+  %3 = icmp ne i32 %2, 0
+  br i1 %3, label %$2, label %$3
+$2:
+  %4 = phi i64 [%0, %$1] ; # Siz
+  %5 = phi i8** [%1, %$1] ; # P
+; # (giveup ($ "No memory"))
+  call void @giveup(i8* bitcast ([10 x i8]* @$4 to i8*))
+  unreachable
+$3:
+  %6 = phi i64 [%0, %$1] ; # Siz
+  %7 = phi i8** [%1, %$1] ; # P
+; # (val P)
+  %8 = load i8*, i8** %7
+  ret i8* %8
+}
+
 define void @heapAlloc() align 8 {
 $1:
-; # (let (H (any (alloc null (* 8 (inc HEAP)))) P (ofs H HEAP) A (val...
+; # (let (H (any (alloc16 (* 8 (inc HEAP)))) P (ofs H HEAP) A (val $A...
 ; # (inc HEAP)
 ; # (* 8 (inc HEAP))
-; # (alloc null (* 8 (inc HEAP)))
-  %0 = call i8* @alloc(i8* null, i64 1048584)
-; # (any (alloc null (* 8 (inc HEAP))))
+; # (alloc16 (* 8 (inc HEAP)))
+  %0 = call i8* @alloc16(i64 1048584)
+; # (any (alloc16 (* 8 (inc HEAP))))
   %1 = ptrtoint i8* %0 to i64
 ; # (ofs H HEAP)
   %2 = add i64 %1, 1048576
@@ -132560,7 +132585,7 @@ $19:
   call void @pollIn(i32 %62, i64* %65)
 ; # (if (lt0 (poll Poll 2 -1)) (? (<> (gErrno) EINTR)) (when (readyIn...
 ; # (poll Poll 2 -1)
-  %66 = call i32 @poll(i64* %63, i32 2, i64 -1)
+  %66 = call i32 @poll(i64* %63, i32 2, i32 -1)
 ; # (lt0 (poll Poll 2 -1))
   %67 = icmp slt i32 %66, 0
   br i1 %67, label %$20, label %$21
@@ -137192,18 +137217,18 @@ $1:
 
 define i64 @_Lisp(i64) align 8 {
 $1:
-; # (let (X (cdr Exe) Y (evSym X)) (let (P $Lisp Q (i8** (cbFuns))) (...
+; # (let (X (cdr Exe) Y (evSym X)) (let (P $Lisp Q (i64* (cbFuns))) (...
 ; # (cdr Exe)
   %1 = inttoptr i64 %0 to i64*
   %2 = getelementptr i64, i64* %1, i32 1
   %3 = load i64, i64* %2
 ; # (evSym X)
   %4 = call i64 @evSym(i64 %3)
-; # (let (P $Lisp Q (i8** (cbFuns))) (loop (? (== Y (val P))) (setq P...
+; # (let (P $Lisp Q (i64* (cbFuns))) (loop (? (== Y (val P))) (setq P...
 ; # (i8* $Cb)
   %5 = bitcast i64(i64,i64,i64,i64,i64)** bitcast (i8* getelementptr (i8, i8* bitcast ([24 x i64]* @cbFuns to i8*), i32 0) to i64(i64,i64,i64,i64,i64)**) to i8*
-; # (i8** (cbFuns))
-  %6 = bitcast i8* %5 to i8**
+; # (i64* (cbFuns))
+  %6 = bitcast i8* %5 to i64*
 ; # (loop (? (== Y (val P))) (setq P (ofs P 2) Q (ofs Q 1)) (? (> P $...
   br label %$2
 $2:
@@ -137211,7 +137236,7 @@ $2:
   %8 = phi i64 [%3, %$1], [%64, %$5] ; # X
   %9 = phi i64 [%4, %$1], [%65, %$5] ; # Y
   %10 = phi i64 [ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 40) to i64), %$1], [%66, %$5] ; # P
-  %11 = phi i8** [%6, %$1], [%67, %$5] ; # Q
+  %11 = phi i64* [%6, %$1], [%67, %$5] ; # Q
 ; # (? (== Y (val P)))
 ; # (val P)
   %12 = inttoptr i64 %10 to i64*
@@ -137224,12 +137249,12 @@ $3:
   %16 = phi i64 [%8, %$2] ; # X
   %17 = phi i64 [%9, %$2] ; # Y
   %18 = phi i64 [%10, %$2] ; # P
-  %19 = phi i8** [%11, %$2] ; # Q
+  %19 = phi i64* [%11, %$2] ; # Q
 ; # (ofs P 2)
   %20 = add i64 %18, 16
 ; # (ofs Q 1)
-  %21 = getelementptr i8*, i8** %19, i32 1
-; # (? (> P $LispEnd) (setq P $Lisp Q (i8** (cbFuns))) (until (nil? (...
+  %21 = getelementptr i64, i64* %19, i32 1
+; # (? (> P $LispEnd) (setq P $Lisp Q (i64* (cbFuns))) (until (nil? (...
 ; # (> P $LispEnd)
   %22 = icmp ugt i64 %20, ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 416) to i64)
   br i1 %22, label %$6, label %$5
@@ -137238,11 +137263,11 @@ $6:
   %24 = phi i64 [%16, %$3] ; # X
   %25 = phi i64 [%17, %$3] ; # Y
   %26 = phi i64 [%20, %$3] ; # P
-  %27 = phi i8** [%21, %$3] ; # Q
+  %27 = phi i64* [%21, %$3] ; # Q
 ; # (i8* $Cb)
   %28 = bitcast i64(i64,i64,i64,i64,i64)** bitcast (i8* getelementptr (i8, i8* bitcast ([24 x i64]* @cbFuns to i8*), i32 0) to i64(i64,i64,i64,i64,i64)**) to i8*
-; # (i8** (cbFuns))
-  %29 = bitcast i8* %28 to i8**
+; # (i64* (cbFuns))
+  %29 = bitcast i8* %28 to i64*
 ; # (until (nil? (val 2 P)) (setq P (ofs P 2) Q (ofs Q 1)) (when (> P...
   br label %$7
 $7:
@@ -137250,7 +137275,7 @@ $7:
   %31 = phi i64 [%24, %$6], [%53, %$11] ; # X
   %32 = phi i64 [%25, %$6], [%54, %$11] ; # Y
   %33 = phi i64 [ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 40) to i64), %$6], [%55, %$11] ; # P
-  %34 = phi i8** [%29, %$6], [%56, %$11] ; # Q
+  %34 = phi i64* [%29, %$6], [%56, %$11] ; # Q
 ; # (val 2 P)
   %35 = inttoptr i64 %33 to i64*
   %36 = getelementptr i64, i64* %35, i32 1
@@ -137263,11 +137288,11 @@ $8:
   %40 = phi i64 [%31, %$7] ; # X
   %41 = phi i64 [%32, %$7] ; # Y
   %42 = phi i64 [%33, %$7] ; # P
-  %43 = phi i8** [%34, %$7] ; # Q
+  %43 = phi i64* [%34, %$7] ; # Q
 ; # (ofs P 2)
   %44 = add i64 %42, 16
 ; # (ofs Q 1)
-  %45 = getelementptr i8*, i8** %43, i32 1
+  %45 = getelementptr i64, i64* %43, i32 1
 ; # (when (> P $LispEnd) (err Exe 0 ($ "Too many callbacks") null))
 ; # (> P $LispEnd)
   %46 = icmp ugt i64 %44, ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 416) to i64)
@@ -137277,7 +137302,7 @@ $10:
   %48 = phi i64 [%40, %$8] ; # X
   %49 = phi i64 [%41, %$8] ; # Y
   %50 = phi i64 [%44, %$8] ; # P
-  %51 = phi i8** [%45, %$8] ; # Q
+  %51 = phi i64* [%45, %$8] ; # Q
 ; # (err Exe 0 ($ "Too many callbacks") null)
   call void @err(i64 %47, i64 0, i8* bitcast ([19 x i8]* @$96 to i8*), i8* null)
   unreachable
@@ -137286,14 +137311,14 @@ $11:
   %53 = phi i64 [%40, %$8] ; # X
   %54 = phi i64 [%41, %$8] ; # Y
   %55 = phi i64 [%44, %$8] ; # P
-  %56 = phi i8** [%45, %$8] ; # Q
+  %56 = phi i64* [%45, %$8] ; # Q
   br label %$7
 $9:
   %57 = phi i64 [%30, %$7] ; # Exe
   %58 = phi i64 [%31, %$7] ; # X
   %59 = phi i64 [%32, %$7] ; # Y
   %60 = phi i64 [%33, %$7] ; # P
-  %61 = phi i8** [%34, %$7] ; # Q
+  %61 = phi i64* [%34, %$7] ; # Q
 ; # (set P Y)
   %62 = inttoptr i64 %60 to i64*
   store i64 %59, i64* %62
@@ -137303,14 +137328,14 @@ $5:
   %64 = phi i64 [%16, %$3] ; # X
   %65 = phi i64 [%17, %$3] ; # Y
   %66 = phi i64 [%20, %$3] ; # P
-  %67 = phi i8** [%21, %$3] ; # Q
+  %67 = phi i64* [%21, %$3] ; # Q
   br label %$2
 $4:
   %68 = phi i64 [%7, %$2], [%57, %$9] ; # Exe
   %69 = phi i64 [%8, %$2], [%58, %$9] ; # X
   %70 = phi i64 [%9, %$2], [%59, %$9] ; # Y
   %71 = phi i64 [%10, %$2], [%60, %$9] ; # P
-  %72 = phi i8** [%11, %$2], [%61, %$9] ; # Q
+  %72 = phi i64* [%11, %$2], [%61, %$9] ; # Q
   %73 = phi i64 [0, %$2], [%59, %$9] ; # ->
 ; # (set 2 P (eval (cadr X)))
 ; # (cadr X)
@@ -137347,26 +137372,24 @@ $12:
   %93 = getelementptr i64, i64* %92, i32 1
   store i64 %91, i64* %93
 ; # (val Q)
-  %94 = load i8*, i8** %72
-; # (i64 (val Q))
-  %95 = ptrtoint i8* %94 to i64
-; # (box64 (i64 (val Q)))
-  %96 = and i64 %95, 17293822569102704640
-  %97 = icmp ne i64 %96, 0
-  br i1 %97, label %$17, label %$18
+  %94 = load i64, i64* %72
+; # (box64 (val Q))
+  %95 = and i64 %94, 17293822569102704640
+  %96 = icmp ne i64 %95, 0
+  br i1 %96, label %$17, label %$18
 $17:
-  %98 = phi i64 [%95, %$12] ; # N
-  %99 = call i64 @boxNum(i64 %98)
+  %97 = phi i64 [%94, %$12] ; # N
+  %98 = call i64 @boxNum(i64 %97)
   br label %$19
 $18:
-  %100 = phi i64 [%95, %$12] ; # N
-  %101 = shl i64 %100, 4
-  %102 = or i64 %101, 2
+  %99 = phi i64 [%94, %$12] ; # N
+  %100 = shl i64 %99, 4
+  %101 = or i64 %100, 2
   br label %$19
 $19:
-  %103 = phi i64 [%98, %$17], [%100, %$18] ; # N
-  %104 = phi i64 [%99, %$17], [%102, %$18] ; # ->
-  ret i64 %104
+  %102 = phi i64 [%97, %$17], [%99, %$18] ; # N
+  %103 = phi i64 [%98, %$17], [%101, %$18] ; # ->
+  ret i64 %103
 }
 
 define i64 @_Args(i64) align 8 {
