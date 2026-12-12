@@ -343,7 +343,7 @@ End Safe *Safe)
                (prin C) ) )
          (prinl "\\00\"") ) ) )
 
-(de addr @
+(de addr pico~@
    (prin (if *Ptr32 "  i64 bitcast (<2 x i32> <i32 ptrtoint (" "  i64 ptrtoint ("))
    (pass prin)
    (prin (if *Ptr32 " to i32), i32 0> to i64)" " to i64)")) )
