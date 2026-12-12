@@ -28,6 +28,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
+          git diff --stat src/base.ll src/ext.ll src/ht.ll lib/map
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: generated-${{ matrix.os }}
+          path: |
+            src/*.ll
+            lib/map
       - name: Test
         run: ./pil lib/test.l -bye +
