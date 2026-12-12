@@ -1,13 +1,15 @@
 #!/bin/bash
-# Runs the coverage measurement 3 times and lists the blocks executed in some runs but not in all
+# Runs the coverage measurement N times and lists the blocks executed in some runs but not in all
 set -euo pipefail
-for i in 1 2 3
+n=${1:-8}
+for i in $(seq $n)
 do
    .github/coverage.sh .
    rm -rf cov$i
    mv cov cov$i
+   cat cov$i/functions cov$i/blocks
 done
-awk '
+awk -v n=$n '
    FILENAME ~ /symbols$/ {
       sub(/^0+/, "", $1)
       symbol[$1] = $3
@@ -15,13 +17,12 @@ awk '
    }
    {
       split(FILENAME, d, "/")
-      r = d[1]
+      r = substr(d[1], 4)
       hit[r, FNR] = hit[r, FNR] || $3
       pc[FNR] = $1
       entry[FNR] = $2 % 2
       if (FNR > rows)
          rows = FNR
-      runs[r] = 1
    }
    END {
       for (i = 1; i <= rows; ++i) {
@@ -30,13 +31,11 @@ awk '
             b = 0
          }
          ++b
-         s = hit["cov1", i] hit["cov2", i] hit["cov3", i]
-         if (s != "111" && s != "000")
+         s = ""
+         for (r = 1; r <= n; ++r)
+            s = s (hit[r, i] ? 1 : 0)
+         if (s ~ /1/ && s ~ /0/)
             print fn, "block " b, "pc " pc[i], "runs " s
       }
    }
-' cov1/symbols cov1/[0-9]* cov2/[0-9]* cov3/[0-9]*
-for i in 1 2 3
-do
-   cat cov$i/functions cov$i/blocks
-done
+' cov1/symbols cov[0-9]*/[0-9]*
