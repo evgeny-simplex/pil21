@@ -157,16 +157,22 @@ _getStdin _putStdout)
    (exit 127) )
 
 # Memory
-(local) (alloc heapAlloc)
+(local) (alloc alloc16 heapAlloc)
 
 (de i8* alloc ((i8* . Ptr) (i64 . Siz))
    (unless (realloc Ptr Siz)   # Reallocate pointer
       (giveup ($ "No memory")) )
    @ )
 
+(de i8* alloc16 ((i64 . Siz))
+   (let P (b8* 1)
+      (when (posix_memalign P 16 Siz)
+         (giveup ($ "No memory")) )
+      (val P) ) )
+
 (de void heapAlloc ()
    (let
-      (H (any (alloc null (* 8 (inc HEAP))))
+      (H (any (alloc16 (* 8 (inc HEAP))))
          P (ofs H HEAP)
          A (val $Avail) )
       (set P (val $Heaps)  $Heaps H)

@@ -114,6 +114,7 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 
 (de T i8* malloc (size_t))
 (de T i8* realloc (i8* size_t))
+(de T i32 posix_memalign (i8** size_t size_t))
 (de T void free (i8*))
 (de T i32 fork ())
 (de T i8* getenv (i8*))
