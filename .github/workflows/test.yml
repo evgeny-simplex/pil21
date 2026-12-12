@@ -70,6 +70,16 @@ jobs:
       - name: Declarations match the C prototypes
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
+      - name: Probe usec and wait
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          readelf --dyn-syms -W bin/picolisp | grep -E ' (__)?(ppoll|poll|gettimeofday|localtime|gmtime|clock_gettime)' || true
+          for i in 1 2 3
+          do
+             ./pil -'let U (usec) (wait 400) (println (- (usec) U))' -bye
+             ./pil -'let U (usec) (println (usec) U (- (usec) U))' -bye
+          done
+          ./pil -'println (date) (time) (stamp)' -bye
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 5
