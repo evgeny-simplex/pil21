@@ -1,7 +1,9 @@
 // 27sep25 Software Lab. Alexander Burger
 
+#define _GNU_SOURCE
 #if __SIZEOF_POINTER__ == 4
 #define _FILE_OFFSET_BITS 64
+#define _TIME_BITS 64
 #endif
 #include <stdint.h>
 #include <string.h>
