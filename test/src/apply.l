@@ -210,7 +210,11 @@
 
 
 ### tabComplete ###
-(test 0 (native "@" "tabComplete" 'N "a"))
+(msg 'PROBE-by2 (catch '(NIL) (by '((X Y) Y) sort (1 2) (3 4))))
+(msg 'PROBE-by3 (catch '(NIL) (by '((X Y Z) Y) sort (1 2 3) (4 5) (6))))
+(msg 'PROBE-complete complete)
+(let complete NIL
+   (test 0 (native "@" "tabComplete" 'N "a")) )
 (let complete '((S) (and (str? S) (pack S "bc")))
    (test "abc" (native "@" "tabComplete" 'S "a"))
    (test 0 (native "@" "tabComplete" 'N ""))
