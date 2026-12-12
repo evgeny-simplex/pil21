@@ -30,9 +30,10 @@ jobs:
           make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
           git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
       - name: Test
+        if: ${{ !cancelled() }}
         run: ./pil lib/test.l -bye +
       - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
 
   armv7:
@@ -57,7 +58,8 @@ jobs:
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
       - name: 64-bit shared-library IR before and after
         run: |
-          git show 319c472:src/lib/llvm.l > /tmp/llvm-old.l
+          git fetch --depth=1 origin 319c4729d63b7a8c77bfd96a3866f4a7351c93db
+          git show FETCH_HEAD:src/lib/llvm.l > /tmp/llvm-old.l
           cd src
           ../host/pil /tmp/llvm-old.l -quiche lib/so.l main.l -bye > /tmp/old.so.ll
           ../host/pil lib/llvm.l -quiche lib/so.l main.l -bye > /tmp/new.so.ll
