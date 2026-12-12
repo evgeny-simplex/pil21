@@ -1,0 +1,5 @@
+(de test ("Pat" . "Prg")
+   (bind (fish pat? "Pat")
+      (let "R" (run "Prg")
+         (unless (match "Pat" "R")
+            (msg (list "Pat" '<- "R" "Prg") " FAILED") ) ) ) )

@@ -9,7 +9,7 @@ make -C src ../bin/picolisp CC="clang $here/coverage.c" \
    ASM="opt -passes='sancov-module,default<O2>' -sanitizer-coverage-level=2 -sanitizer-coverage-prune-blocks=0 -sanitizer-coverage-inline-bool-flag -sanitizer-coverage-pc-table"
 rm -rf cov
 mkdir cov
-COVERAGE_DIR=$PWD/cov ./pil lib/test.l -bye +
+COVERAGE_DIR=$PWD/cov ./pil .github/keepgoing.l lib/test.l -bye + 2>&1 | grep -a FAILED || true
 nm -D --defined-only bin/picolisp > cov/symbols
 awk '
    function pct(n, total) {
