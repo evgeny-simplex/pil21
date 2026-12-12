@@ -37,6 +37,11 @@ End Safe *Safe)
 (de llvm~patch Lst
    (setq *Patch Lst) )
 
+(de llvm~lfs Lst
+   (when *Ptr32
+      (for X Lst
+         (put X 'lfs (pack X 64)) ) ) )
+
 (off *Map *Map2)
 
 (de *Err
@@ -606,7 +611,7 @@ End Safe *Safe)
                   (=: noreturn T)
                   void ) )
             (cond
-               (Ext (prin "declare " *Ret " @" Sym "("))
+               (Ext (prin "declare " *Ret " @" (or (: lfs) Sym) "("))
                (Body
                   (putMap Sym)
                   (prin "define " *Ret " @" Sym "(") ) )
@@ -641,7 +646,7 @@ End Safe *Safe)
                      (link '(log))
                      (let L
                         (list
-                           '*Call " " (lit *Ret) " @" (lit Sym)
+                           '*Call " " (lit *Ret) " @" (lit (or (: lfs) Sym))
                            "(" '(glue ", " A) ")" )
                         (link
                            (if (== void *Ret)

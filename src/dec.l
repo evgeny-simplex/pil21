@@ -112,6 +112,8 @@ pread pwrite fread fwrite putc_unlocked getc_unlocked fopen fflush feof fclose
 fileno fsync pipe memcmp strlen strcpy strdup strcmp strchr strrchr dlsym
 dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 
+(lfs fopen pread pwrite)
+
 (de T i8* malloc (size_t))
 (de T i8* realloc (i8* size_t))
 (de T i32 posix_memalign (i8** size_t size_t))
