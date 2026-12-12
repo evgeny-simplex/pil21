@@ -1657,19 +1657,19 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 # (lisp 'sym ['fun]) -> num
 (de _Lisp (Exe)
    (let (X (cdr Exe)  Y (evSym X))
-      (let (P $Lisp  Q (i8** (cbFuns)))
+      (let (P $Lisp  Q (i64* (cbFuns)))
          (loop  # Search for tag 'sym'
             (? (== Y (val P)))  # Found
             (setq P (ofs P 2)  Q (ofs Q 1))
             (? (> P $LispEnd)  # Not found
-               (setq P $Lisp  Q (i8** (cbFuns)))
+               (setq P $Lisp  Q (i64* (cbFuns)))
                (until (nil? (val 2 P))  # Search for empty slot
                   (setq P (ofs P 2)  Q (ofs Q 1))
                   (when (> P $LispEnd)
                      (err Exe 0 ($ "Too many callbacks") null) ) )
                (set P Y) ) )
          (set 2 P (eval (cadr X)))  # Eval 'fun'
-         (box64 (i64 (val Q))) ) ) )
+         (box64 (val Q)) ) ) )
 
 # (args) -> flg
 (de _Args (Exe)
