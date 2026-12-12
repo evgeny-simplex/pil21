@@ -1615,8 +1615,8 @@ declare i64 @read(i32, i8*, i64)
 declare i64 @write(i32, i8*, i64)
 declare i64 @pread(i32, i8*, i64, i64)
 declare i64 @pwrite(i32, i8*, i64, i64)
-declare i32 @fread(i8*, i64, i64, i8*)
-declare i32 @fwrite(i8*, i64, i64, i8*)
+declare i64 @fread(i8*, i64, i64, i8*)
+declare i64 @fwrite(i8*, i64, i64, i8*)
 declare i32 @putc_unlocked(i32, i8*)
 declare i32 @getc_unlocked(i8*)
 declare i8* @fopen(i8*, i8*)
@@ -1640,7 +1640,7 @@ declare i32 @dup2(i32, i32)
 declare i32 @close(i32)
 declare i8* @signal(i32, i8*)
 declare i32 @waitpid(i32, i32*, i32)
-declare i32 @poll(i64*, i32, i32)
+declare i32 @poll(i64*, i64, i32)
 declare i32 @setjmp(i8*)
 declare void @longjmp(i8*, i32)
 declare i32 @kill(i32, i32)
@@ -71298,9 +71298,9 @@ $8:
 ; # (and (== 1 (fwrite P (+ BLK 2) 1 Jnl)) (== 1 (fwrite Buf (i64 Siz...
 ; # (+ BLK 2)
 ; # (fwrite P (+ BLK 2) 1 Jnl)
-  %56 = call i32 @fwrite(i8* %39, i64 8, i64 1, i8* %36)
+  %56 = call i64 @fwrite(i8* %39, i64 8, i64 1, i8* %36)
 ; # (== 1 (fwrite P (+ BLK 2) 1 Jnl))
-  %57 = icmp eq i32 1, %56
+  %57 = icmp eq i64 1, %56
   br i1 %57, label %$10, label %$9
 $10:
   %58 = phi i64 [%33, %$8] ; # Pos
@@ -71311,9 +71311,9 @@ $10:
 ; # (i64 Siz)
   %63 = sext i32 %60 to i64
 ; # (fwrite Buf (i64 Siz) 1 Jnl)
-  %64 = call i32 @fwrite(i8* %59, i64 %63, i64 1, i8* %61)
+  %64 = call i64 @fwrite(i8* %59, i64 %63, i64 1, i8* %61)
 ; # (== 1 (fwrite Buf (i64 Siz) 1 Jnl))
-  %65 = icmp eq i32 1, %64
+  %65 = icmp eq i64 1, %64
   br label %$9
 $9:
   %66 = phi i64 [%33, %$8], [%58, %$10] ; # Pos
@@ -71413,9 +71413,9 @@ $1:
 ; # (and (== 1 (fwrite P (+ BLK 2) 1 Log)) (== 1 (fwrite (val $DbBloc...
 ; # (+ BLK 2)
 ; # (fwrite P (+ BLK 2) 1 Log)
-  %15 = call i32 @fwrite(i8* %2, i64 8, i64 1, i8* %1)
+  %15 = call i64 @fwrite(i8* %2, i64 8, i64 1, i8* %1)
 ; # (== 1 (fwrite P (+ BLK 2) 1 Log))
-  %16 = icmp eq i32 1, %15
+  %16 = icmp eq i64 1, %15
   br i1 %16, label %$3, label %$2
 $3:
   %17 = phi i8* [%1, %$1] ; # Log
@@ -71429,9 +71429,9 @@ $3:
 ; # (i64 (Db: siz))
   %23 = sext i32 %22 to i64
 ; # (fwrite (val $DbBlock) (i64 (Db: siz)) 1 Log)
-  %24 = call i32 @fwrite(i8* %19, i64 %23, i64 1, i8* %17)
+  %24 = call i64 @fwrite(i8* %19, i64 %23, i64 1, i8* %17)
 ; # (== 1 (fwrite (val $DbBlock) (i64 (Db: siz)) 1 Log))
-  %25 = icmp eq i32 1, %24
+  %25 = icmp eq i64 1, %24
   br label %$2
 $2:
   %26 = phi i8* [%1, %$1], [%17, %$3] ; # Log
@@ -72832,8 +72832,8 @@ $1:
   %2 = call i1 @fseek0(i8* %0)
 ; # (if (fread Blk 2 1 Log) (loop (? (== (val (i16* Blk)) (hex "FFFF"...
 ; # (fread Blk 2 1 Log)
-  %3 = call i32 @fread(i8* %1, i64 2, i64 1, i8* %0)
-  %4 = icmp ne i32 %3, 0
+  %3 = call i64 @fread(i8* %1, i64 2, i64 1, i8* %0)
+  %4 = icmp ne i64 %3, 0
   br i1 %4, label %$2, label %$3
 $2:
   %5 = phi i8* [%0, %$1] ; # Log
@@ -72869,9 +72869,9 @@ $10:
   %18 = phi i8* [%14, %$6] ; # Log
   %19 = phi i8* [%15, %$6] ; # Blk
 ; # (fread Blk BLK 1 Log)
-  %20 = call i32 @fread(i8* %19, i64 6, i64 1, i8* %18)
+  %20 = call i64 @fread(i8* %19, i64 6, i64 1, i8* %18)
 ; # (<> (fread Blk BLK 1 Log) 1)
-  %21 = icmp ne i32 %20, 1
+  %21 = icmp ne i64 %20, 1
   br i1 %21, label %$9, label %$11
 $11:
   %22 = phi i8* [%18, %$10] ; # Log
@@ -72891,9 +72891,9 @@ $12:
   %30 = phi i8* [%22, %$11] ; # Log
   %31 = phi i8* [%23, %$11] ; # Blk
 ; # (fread Blk 2 1 Log)
-  %32 = call i32 @fread(i8* %31, i64 2, i64 1, i8* %30)
+  %32 = call i64 @fread(i8* %31, i64 2, i64 1, i8* %30)
 ; # (<> (fread Blk 2 1 Log) 1)
-  %33 = icmp ne i32 %32, 1
+  %33 = icmp ne i64 %32, 1
   br label %$9
 $9:
   %34 = phi i8* [%14, %$6], [%18, %$10], [%22, %$11], [%30, %$12] ; # Log
@@ -73072,9 +73072,9 @@ $5:
   %30 = phi i8* [%26, %$4], [%114, %$12] ; # Buf
 ; # (unless (== (fread Blk 2 1 Log) 1) (jnlErr Exe))
 ; # (fread Blk 2 1 Log)
-  %31 = call i32 @fread(i8* %29, i64 2, i64 1, i8* %28)
+  %31 = call i64 @fread(i8* %29, i64 2, i64 1, i8* %28)
 ; # (== (fread Blk 2 1 Log) 1)
-  %32 = icmp eq i32 %31, 1
+  %32 = icmp eq i64 %31, 1
   br i1 %32, label %$7, label %$6
 $6:
   %33 = phi i64 [%27, %$5] ; # Exe
@@ -73116,9 +73116,9 @@ $10:
 ; # (unless (and (== (fread Blk BLK 1 Log) 1) (== (fread Buf (i64 (Db...
 ; # (and (== (fread Blk BLK 1 Log) 1) (== (fread Buf (i64 (Db: siz)) ...
 ; # (fread Blk BLK 1 Log)
-  %54 = call i32 @fread(i8* %52, i64 6, i64 1, i8* %51)
+  %54 = call i64 @fread(i8* %52, i64 6, i64 1, i8* %51)
 ; # (== (fread Blk BLK 1 Log) 1)
-  %55 = icmp eq i32 %54, 1
+  %55 = icmp eq i64 %54, 1
   br i1 %55, label %$14, label %$13
 $14:
   %56 = phi i64 [%50, %$10] ; # Exe
@@ -73132,9 +73132,9 @@ $14:
 ; # (i64 (Db: siz))
   %63 = sext i32 %62 to i64
 ; # (fread Buf (i64 (Db: siz)) 1 Log)
-  %64 = call i32 @fread(i8* %59, i64 %63, i64 1, i8* %57)
+  %64 = call i64 @fread(i8* %59, i64 %63, i64 1, i8* %57)
 ; # (== (fread Buf (i64 (Db: siz)) 1 Log) 1)
-  %65 = icmp eq i32 %64, 1
+  %65 = icmp eq i64 %64, 1
   br label %$13
 $13:
   %66 = phi i64 [%50, %$10], [%56, %$14] ; # Exe
@@ -74694,9 +74694,9 @@ $10:
 ; # (let Siz @ (unless (== (fread Blk 2 1 Fp) 1) (jnlErr Exe)) (if (d...
 ; # (unless (== (fread Blk 2 1 Fp) 1) (jnlErr Exe))
 ; # (fread Blk 2 1 Fp)
-  %85 = call i32 @fread(i8* %82, i64 2, i64 1, i8* %84)
+  %85 = call i64 @fread(i8* %82, i64 2, i64 1, i8* %84)
 ; # (== (fread Blk 2 1 Fp) 1)
-  %86 = icmp eq i32 %85, 1
+  %86 = icmp eq i64 %85, 1
   br i1 %86, label %$13, label %$12
 $12:
   %87 = phi i64 [%76, %$10] ; # Exe
@@ -74804,9 +74804,9 @@ $20:
 ; # (unless (and (== (fread Blk BLK 1 Fp) 1) (== (fread Buf (i64 Siz)...
 ; # (and (== (fread Blk BLK 1 Fp) 1) (== (fread Buf (i64 Siz) 1 Fp) 1...
 ; # (fread Blk BLK 1 Fp)
-  %167 = call i32 @fread(i8* %163, i64 6, i64 1, i8* %165)
+  %167 = call i64 @fread(i8* %163, i64 6, i64 1, i8* %165)
 ; # (== (fread Blk BLK 1 Fp) 1)
-  %168 = icmp eq i32 %167, 1
+  %168 = icmp eq i64 %167, 1
   br i1 %168, label %$22, label %$21
 $22:
   %169 = phi i64 [%157, %$20] ; # Exe
@@ -74822,9 +74822,9 @@ $22:
 ; # (i64 Siz)
   %179 = sext i32 %178 to i64
 ; # (fread Buf (i64 Siz) 1 Fp)
-  %180 = call i32 @fread(i8* %174, i64 %179, i64 1, i8* %177)
+  %180 = call i64 @fread(i8* %174, i64 %179, i64 1, i8* %177)
 ; # (== (fread Buf (i64 Siz) 1 Fp) 1)
-  %181 = icmp eq i32 %180, 1
+  %181 = icmp eq i64 %180, 1
   br label %$21
 $21:
   %182 = phi i64 [%157, %$20], [%169, %$22] ; # Exe
@@ -132585,7 +132585,7 @@ $19:
   call void @pollIn(i32 %62, i64* %65)
 ; # (if (lt0 (poll Poll 2 -1)) (? (<> (gErrno) EINTR)) (when (readyIn...
 ; # (poll Poll 2 -1)
-  %66 = call i32 @poll(i64* %63, i32 2, i32 -1)
+  %66 = call i32 @poll(i64* %63, i64 2, i32 -1)
 ; # (lt0 (poll Poll 2 -1))
   %67 = icmp slt i32 %66, 0
   br i1 %67, label %$20, label %$21
