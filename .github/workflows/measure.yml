@@ -1,0 +1,25 @@
+name: measure
+
+on: [push]
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Coverage of the commit in .github/measure-sha
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          cp .github/missed.sh "$RUNNER_TEMP/missed.sh"
+          sha=$(cat .github/measure-sha)
+          git fetch --depth=1 origin "$sha"
+          git checkout --detach FETCH_HEAD
+          bash "$RUNNER_TEMP/missed.sh"
+          echo "MEASURED $sha"
+          cat cov/summary.md
+          cat cov/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: missed
+          path: cov/missed.txt
