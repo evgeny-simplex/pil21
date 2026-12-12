@@ -65,7 +65,7 @@ extern uint64_t SymTab[];
 #define B (25*2+1)
 
 uint64_t boxNum(uint64_t);
-int32_t bufSize(uint64_t);
+int64_t bufSize(uint64_t);
 char *bufString(uint64_t, char*);
 uint64_t natBuf(uint64_t, char*);
 uint64_t natRetBuf(uint64_t, char**);
