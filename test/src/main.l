@@ -148,6 +148,9 @@
 
 (test '("a" "b" "c") (sort (dir (tmp "dir"))))
 (test '("." ".." ".abc" "a" "b" "c") (sort (dir (tmp "dir") T)))
+(call "mkdir" "-p" (tmp "dots"))
+(out (tmp "dots/.abc"))
+(test NIL (dir (tmp "dots")))
 
 
 ### cmd ###
