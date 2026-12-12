@@ -23,15 +23,19 @@ jobs:
              sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           sudo apt-get install -y clang-${{ matrix.llvm }} llvm-${{ matrix.llvm }} lld-${{ matrix.llvm }} gcc-arm-linux-gnueabihf libc6-dev:armhf qemu-user-binfmt
-      - name: x86-64, as built today
+      - name: armv7, address words as a 32-bit address and a zero word, through opt -O2 and llc as src/Makefile
         run: |
           export PATH=/usr/lib/llvm-${{ matrix.llvm }}/bin:$PATH
-          clang -O2 -o check64 test/ll64/check.c test/ll64/tables.ll
-          ./check64
-      - name: armv7, the same tables.ll
+          ASM="opt -O2"
+          if [ ${{ matrix.llvm }} -lt 17 ]; then ASM="$ASM -opaque-pointers"; fi
+          $ASM -mtriple=armv7a-linux-gnueabihf -o tables.bc test/ll64/tables.ll
+          llvm-dis tables.bc -o - | grep -A8 '^@'
+          llc tables.bc -mtriple=armv7a-linux-gnueabihf -relocation-model=pic -o tables.s
+          sed -n '/^Tab:/,/^\s*\.size/p;/^Cell:/,/^\s*\.size/p' tables.s
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -O2 -o check32 test/ll64/check.c tables.s
+          QEMU_LD_PREFIX=/usr/arm-linux-gnueabihf ./check32
+      - name: armv7, the same at -O0
         run: |
           export PATH=/usr/lib/llvm-${{ matrix.llvm }}/bin:$PATH
-          llc -mtriple=armv7a-linux-gnueabihf -O2 test/ll64/tables.ll -o tables.s
-          cat tables.s
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -O2 -o check32 test/ll64/check.c test/ll64/tables.ll
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -O0 -o check32 test/ll64/check.c test/ll64/tables.ll
           QEMU_LD_PREFIX=/usr/arm-linux-gnueabihf ./check32
