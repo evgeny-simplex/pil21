@@ -148,6 +148,9 @@
 
 (test '("a" "b" "c") (sort (dir (tmp "dir"))))
 (test '("." ".." ".abc" "a" "b" "c") (sort (dir (tmp "dir") T)))
+(call "mkdir" "-p" (tmp "dots"))
+(out (tmp "dots/.abc"))
+(test NIL (dir (tmp "dots")))
 
 
 ### cmd ###
@@ -237,6 +240,12 @@
    (pipe
       (call *CMD "-de f () (f)" "-prin (catch '(\"Stack overflow\") (f))" "-bye")
       (line T) ) )
+(let (L1 NIL  L2 NIL)
+   (do 1000000
+      (setq L1 (cons L1)  L2 (cons L2)) )
+   (test "Stack overflow" (catch '("Stack overflow") (= L1 L2)))
+   (test "Stack overflow" (catch '("Stack overflow") (< L1 L2)))
+   (test "Stack overflow" (catch '("Stack overflow") (eval L1))) )
 
 
 ### SIGINT ###

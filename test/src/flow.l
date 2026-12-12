@@ -575,3 +575,21 @@
 (for E '((new NIL NIL 0 1) (bind 1) (bind '(1)))
    (test "Bad argument" (catch '("Bad argument") (eval E))) )
 (test "Cons pair expected" (catch '("Cons pair expected") (at 1)))
+
+
+### stack overflow ###
+(let S NIL
+   (do 1000000 (setq S (box (list S))))
+   (test "Stack overflow" (catch '("Stack overflow") (method 'x S)))
+   (test "Stack overflow" (catch '("Stack overflow") (isa 'x S))) )
+(for F '(catch finally)
+   (let E NIL
+      (do 100000 (setq E (list F NIL E)))
+      (test "Stack overflow" (catch '("Stack overflow") (eval E))) ) )
+(let E NIL
+   (do 3000 (setq E (list 'buf 'B 4096 E)))
+   (test "Stack overflow" (catch '("Stack overflow") (eval E))) )
+(for F '(call exec)
+   (test "Stack overflow"
+      (catch '("Stack overflow")
+         (apply F (need 300 (pack (need 32768 "x"))) "/nonexistent") ) ) )

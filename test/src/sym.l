@@ -487,3 +487,11 @@
    (test "Symbol expected" (catch '("Symbol expected") (:: a))) )
 (let This NIL
    (test "Protected" (catch '("Protected") (=: 0 1))) )
+
+
+### stack overflow ###
+(let (L NIL  S NIL)
+   (do 1000000
+      (setq L (cons L)  S (box (list S))) )
+   (test "Stack overflow" (catch '("Stack overflow") (pack L)))
+   (test "Stack overflow" (catch '("Stack overflow") (meta S 'x))) )

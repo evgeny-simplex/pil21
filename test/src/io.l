@@ -331,7 +331,17 @@
 (test "Protected" (catch '("Protected") (key NIL T)))
 (for E '((any "car~x") (symbols '(pico) (any "%~x")))
    (test "Bad symbol namespace" (catch '("Bad symbol namespace") (eval E))) )
-(for E '((any "(a") (any "\"") (any "\"a"))
+(for E '((any "(a") (any "\"a"))
    (test "EOF Overrun" (catch '("EOF Overrun") (eval E))) )
+(out (tmp "eof") (prin "\""))
+(test "EOF Overrun" (catch '("EOF Overrun") (in (tmp "eof") (read))))
 (for E '((err "/nonexistent/x") (ctl "/nonexistent/x"))
    (test "Open error" (catch '("Open error") (eval E))) )
+
+
+### stack overflow ###
+(let L NIL
+   (do 1000000 (setq L (cons L)))
+   (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (print L))))
+   (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (prin L)))) )
+(test "Stack overflow" (catch '("Stack overflow") (any (pack (need 1000000 "(")))))

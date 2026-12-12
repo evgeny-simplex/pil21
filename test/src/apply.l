@@ -150,3 +150,10 @@
 
 ### argument errors ###
 (test "Symbol expected" (catch '("Symbol expected") (maps 'a 1)))
+
+
+### stack overflow ###
+(test "Stack overflow" (catch '("Stack overflow") (apply + (need 1000000 1))))
+(let L NIL
+   (do 1000000 (setq L (cons L)))
+   (test "Stack overflow" (catch '("Stack overflow") (fish num? L))) )
