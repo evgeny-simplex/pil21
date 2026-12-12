@@ -18,11 +18,12 @@ jobs:
           cat cov/functions cov/blocks cov/functions.json cov/blocks.json
       - name: Compare with the base branch
         env:
-          BASE: bcf9ff5cb095bf68767597432f73349380e6878a
+          BASE: 2c5a8885e153c6be257f2b3b6e69285829aee96d
         run: |
           git fetch --depth=1 origin "$BASE"
           git worktree add --detach base FETCH_HEAD
           .github/coverage.sh base
+          cat base/cov/functions base/cov/blocks base/cov/functions.json base/cov/blocks.json
           for kind in functions blocks
           do
              read n total < cov/$kind
