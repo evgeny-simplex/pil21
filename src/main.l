@@ -1582,76 +1582,76 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          (set P (ofs P 3)) )
       (xCnt 0 (evList Exe)) ) )
 
-(de _Cb1 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb1 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 2 $Lisp) A B C D E) )
 
-(de _Cb2 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb2 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 4 $Lisp) A B C D E) )
 
-(de _Cb3 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb3 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 6 $Lisp) A B C D E) )
 
-(de _Cb4 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb4 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 8 $Lisp) A B C D E) )
 
-(de _Cb5 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb5 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 10 $Lisp) A B C D E) )
 
-(de _Cb6 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb6 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 12 $Lisp) A B C D E) )
 
-(de _Cb7 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb7 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 14 $Lisp) A B C D E) )
 
-(de _Cb8 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb8 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 16 $Lisp) A B C D E) )
 
-(de _Cb9 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb9 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 18 $Lisp) A B C D E) )
 
-(de _Cb10 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb10 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 20 $Lisp) A B C D E) )
 
-(de _Cb11 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb11 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 22 $Lisp) A B C D E) )
 
-(de _Cb12 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb12 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 24 $Lisp) A B C D E) )
 
-(de _Cb13 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb13 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 26 $Lisp) A B C D E) )
 
-(de _Cb14 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb14 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 28 $Lisp) A B C D E) )
 
-(de _Cb15 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb15 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 30 $Lisp) A B C D E) )
 
-(de _Cb16 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb16 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 32 $Lisp) A B C D E) )
 
-(de _Cb17 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb17 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 34 $Lisp) A B C D E) )
 
-(de _Cb18 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb18 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 36 $Lisp) A B C D E) )
 
-(de _Cb19 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb19 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 38 $Lisp) A B C D E) )
 
-(de _Cb20 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb20 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 40 $Lisp) A B C D E) )
 
-(de _Cb21 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb21 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 42 $Lisp) A B C D E) )
 
-(de _Cb22 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb22 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 44 $Lisp) A B C D E) )
 
-(de _Cb23 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb23 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 46 $Lisp) A B C D E) )
 
-(de _Cb24 ((long . A) (long . B) (long . C) (long . D) (long . E))
+(de _Cb24 ((ulong . A) (ulong . B) (ulong . C) (ulong . D) (ulong . E))
    (cbl (val 48 $Lisp) A B C D E) )
 
 # (lisp 'sym ['fun]) -> num
