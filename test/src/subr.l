@@ -700,10 +700,9 @@
 
 ### stack overflow ###
 (test T (co T))
-(test "Stack overflow" (catch '("Stack overflow") (trim (need 1000000 1))))
-(let (L1 NIL  L2 NIL)
-   (do 1000000
-      (setq L1 (cons L1)  L2 (cons L2)) )
+(test "Stack overflow" (catch '("Stack overflow") (trim (circ 1))))
+(let (L1 (list NIL)  L2 (list NIL))
+   (set L1 L1  L2 L2)
    (test "Stack overflow" (catch '("Stack overflow") (match L1 L2)))
    (test "Stack overflow" (catch '("Stack overflow") (fill L1)))
    (test "Stack overflow" (catch '("Stack overflow") (fill L1 'a 1)))

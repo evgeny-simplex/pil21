@@ -154,5 +154,5 @@
 
 ### stack overflow ###
 (test T (co T))
-(test "Stack overflow" (catch '("Stack overflow") (apply + (need 1000000 1))))
-(test "Stack overflow" (catch '("Stack overflow") (fish num? (need 1000000 'a))))
+(test "Stack overflow" (catch '("Stack overflow") (apply + (circ 1))))
+(test "Stack overflow" (catch '("Stack overflow") (fish num? (circ 'a))))

@@ -341,8 +341,8 @@
 
 ### stack overflow ###
 (test T (co T))
-(let L NIL
-   (do 1000000 (setq L (cons L)))
+(let L (list NIL)
+   (set L L)
    (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (print L))))
    (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (prin L)))) )
 (test "Stack overflow" (catch '("Stack overflow") (any (pack (need 1000000 "(")))))

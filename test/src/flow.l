@@ -579,15 +579,11 @@
 
 ### stack overflow ###
 (test T (co T))
-(let S NIL
-   (do 1000000 (setq S (box (list S))))
+(let S (box)
+   (set S (list S))
    (test "Stack overflow" (catch '("Stack overflow") (method 'x S)))
    (test "Stack overflow" (catch '("Stack overflow") (isa 'x S))) )
-(for F '(catch finally)
-   (let E NIL
-      (do 100000 (setq E (list F NIL E)))
+(for E '((catch NIL) (finally NIL) (buf B 4096))
+   (let E (copy E)
+      (conc E (cons E))
       (test "Stack overflow" (catch '("Stack overflow") (eval E))) ) )
-(msg 'PROBE-buf (buf B 4096 (buf C 4096 (- B C))))
-(let E NIL
-   (do 3000 (setq E (list 'buf 'B 4096 E)))
-   (test "Stack overflow" (catch '("Stack overflow") (eval E))) )
