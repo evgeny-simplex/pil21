@@ -74,8 +74,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           readelf --dyn-syms -W bin/picolisp | grep -E ' _Cb[12]$|cbFuns' || true
-          ./pil -'println (lisp (quote tstCb1) (quote ((A B) (println (quote args) A B) (- (byte A) (byte B))))) (lisp (quote tstCb2) (quote ((A B) 0)))' -bye || true
-          ./pil -'let P (native "@" "malloc" (quote P) 3) (byte P 3) (byte (inc P) 1) (byte (+ P 2) 2) (println (quote P) P) (native "@" "qsort" NIL P 3 1 (lisp (quote tstCb1) (quote ((A B) (println (quote args) A B) (- (byte A) (byte B)))))) (println (byte P) (byte (inc P)) (byte (+ P 2)))' -bye || true
+          ./pil -'println (lisp (quote . tstCb1) (quote (A B) 0)) (lisp (quote . tstCb2) (quote (A B) 0))' -bye || true
+          ./pil -'let P (native "@" "malloc" (quote . P) 3) (byte P 3) (byte (inc P) 1) (byte (+ P 2) 2) (println (quote . P) P) (native "@" "qsort" NIL P 3 1 (lisp (quote . tstCb1) (quote (A B) (println (quote . args) A B) (- (byte A) (byte B))))) (println (byte P) (byte (inc P)) (byte (+ P 2)))' -bye || true
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 5
