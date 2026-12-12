@@ -63,7 +63,6 @@ base.ll: $(INC) $(SRC) lib/ex.l
 
 base32.ll: $(INC) $(SRC) lib/ex.l
 	$(PIL) lib/llvm.l -ptr32 lib/ex.l main.l -bye > base32.ll
-	mv base.map $(LIB)/map
 
 lib.bc: pico.h lib.c
 	$(CC) -O3 -w -c -o lib.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.c

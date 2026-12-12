@@ -118,7 +118,7 @@ End Safe *Safe)
    (prinl)
    (for L *Strings
       (prinl (caddr L) " = " (cdddr L)) )
-   (when Map
+   (when (and Map (not *Ptr32))
       (out Map
          (for Sym (idx '*Map)
             (let X (val Sym)
