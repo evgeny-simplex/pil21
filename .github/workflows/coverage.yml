@@ -15,10 +15,10 @@ jobs:
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           .github/coverage.sh .
           cat cov/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat cov/functions cov/blocks cov/functions.json cov/blocks.json
       - name: Compare with the base branch
-        if: github.event_name == 'pull_request'
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: bcf9ff5cb095bf68767597432f73349380e6878a
         run: |
           git fetch --depth=1 origin "$BASE"
           git worktree add --detach base FETCH_HEAD
