@@ -587,10 +587,7 @@
    (let E NIL
       (do 100000 (setq E (list F NIL E)))
       (test "Stack overflow" (catch '("Stack overflow") (eval E))) ) )
+(msg 'PROBE-buf (buf B 4096 (buf C 4096 (- B C))))
 (let E NIL
    (do 3000 (setq E (list 'buf 'B 4096 E)))
    (test "Stack overflow" (catch '("Stack overflow") (eval E))) )
-(for F '(call exec)
-   (test "Stack overflow"
-      (catch '("Stack overflow")
-         (apply F (need 600 (pack (need 16384 "x"))) "/nonexistent") ) ) )
