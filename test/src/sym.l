@@ -584,6 +584,95 @@
    (test NIL (val A)) )
 
 
+### variables ###
+(let V 1
+   (test 1 (let A NIL (default A V) A)) )
+(test (2 1) (let L NIL (push1 'L 1 2 1) L))
+(test (1) (let L NIL (push1q 'L 1) L))
+(test 7 (let L 7 (pop 'L)))
+(test NIL (let L (1) (cut 0 'L)))
+(test 7 (let L 7 (cut 1 'L)))
+(let A 1
+   (test (2 1) (let L (list 1 2 1) (del A 'L))) )
+(test (2) (let L (list 1 2 1) (del 1 'L 7)))
+(test (2) (let L (list 1 2 1) (del 1 'L (= 1 1))))
+(test 7 (let L 7 (del 1 'L)))
+(let (Q NIL  A 2)
+   (test 1 (fifo 'Q 1))
+   (test 2 (fifo 'Q A))
+   (test 3 (fifo 'Q (+ 1 2)))
+   (test 6 (fifo 'Q 4 A (+ 1 5)))
+   (test (1 2 3 4 2 6) (make (do 6 (link (fifo 'Q)))))
+   (test NIL (fifo 'Q)) )
+(let Q 7
+   (test NIL (rid 'Q 7))
+   (test NIL Q) )
+(let Q 7
+   (test 7 (rid 'Q 8)) )
+(let L (list 1 2 1)
+   (test (2) (rid 'L 1)) )
+(let (Q NIL  A 1)
+   (fifo 'Q 1 2 1 3)
+   (rid 'Q A)
+   (test (2 3) (make (while (fifo 'Q) (link @)))) )
+(let Q NIL
+   (fifo 'Q 1)
+   (rid 'Q (+ 0 1))
+   (test NIL Q) )
+(let Q NIL
+   (fifo 'Q 1 2)
+   (rid 'Q 2)
+   (test 1 (fifo 'Q))
+   (test NIL (fifo 'Q)) )
+(test NIL (meta (list (box)) 7))
+(test NIL (get '((a . 1)) 'b))
+(test "Item not found"
+   (catch '("Item not found")
+      (put (list (list 'a 1) (list 'b 2)) 'c 3) ) )
+
+
+### external symbols ###
+(pool (tmp "sym") (2))
+(let (A (new T)  B (new T))
+   (set A (list 1 2)  B 9)
+   (test 9 (swap B 1))
+   (xchg A B)
+   (test 1 (val A))
+   (test (1 2) (val B))
+   (set A (list 1 2))
+   (push A 0)
+   (push1 A 0 3)
+   (push1q A 4)
+   (test (4 3 0 1 2) (val A))
+   (test 4 (pop A))
+   (test (0 1 2) (shift A))
+   (test (0) (cut 1 A))
+   (test (2) (del 1 A))
+   (queue A 5)
+   (test (2 5) (val A))
+   (set B NIL)
+   (fifo B 1)
+   (rid B 1)
+   (test NIL (val B))
+   (put A 'a 1)
+   (put A 'b T)
+   (put A 'c 3)
+   (put A 'a 2)
+   (put A 'b NIL)
+   (test 3 (get A 'c))
+   (test '(3 . c) (prop A 'c))
+   (test '((3 . c) (2 . a)) (getl A))
+   (putl A '((1 . x) y))
+   (test '(y (1 . x)) (getl A))
+   (with A
+      (=: z 5)
+      (test 5 (: z))
+      (test '(5 . z) (:: z)) )
+   (wipe A)
+   (rollback) )
+(pool)
+
+
 ### idx lup enum ###
 (seed 7)
 (let I NIL
@@ -603,7 +692,24 @@
    (test '(2 . b) (lup I 2))
    (test NIL (lup I 9))
    (test '((2 . b) (3 . c) (4 . d)) (lup I 2 4))
-   (test 7 (lup 7 1)) )
+   (test 7 (lup 7 1))
+   (let (K 2  K2 4)
+      (test '(2 . b) (lup (val 'I) K))
+      (test '(2 . b) (lup I (+ 1 1)))
+      (test '((2 . b) (3 . c) (4 . d)) (lup I K K2))
+      (test '((2 . b) (3 . c) (4 . d)) (lup I K (+ 2 2))) ) )
+(let I NIL
+   (test NIL (idx 'I))
+   (for N (50 30 70 20 40 60 80 65 75 85 62 67 90 55 57)
+      (idx 'I N T) )
+   (test T (idx 'I 95 (= 1 1)))
+   (for N (20 30 60 80 70 50 999)
+      (idx 'I N NIL) )
+   (test (40 55 57 62 65 67 75 85 90 95) (idx 'I)) )
+(let I NIL
+   (do 10000
+      (idx 'I (rand 1 100000) 0) )
+   (test T (apply < (idx 'I))) )
 (let E NIL
    (for N (3 2 1 6 7 4 5 8)
       (set (enum 'E N) N) )
@@ -625,22 +731,30 @@
 (for S
    '("m" "c" "x" "a" "e" "v" "z" "b" "d" "w" "y"
       "mmmmmmmmmmmmmmmmm" "cccccccccccccccc" "xxxxxxxxxxxxxxxxxx" "aaaaaaaaaaaaaaaaa"
-      "eeeeeeeeeeeeeeeeee" "vvvvvvvvvvvvvvvvv" "bbbbbbbbbbbbbbbbbbb" )
+      "eeeeeeeeeeeeeeeeee" "vvvvvvvvvvvvvvvvv" "bbbbbbbbbbbbbbbbbbb"
+      "zzzzzzzzzzzzzzzzzz" "dddddddddddddddddd" "wwwwwwwwwwwwwwwwww" "yyyyyyyyyyyyyyyyyy" )
    (intern S 'tstNsT) )
+(test NIL (intern '{1}))
+(test NIL (intern (box)))
+(test "tstIntT" (name (intern "tstIntT" T)))
+(test T
+   (n==
+      (symbols '(priv) (any "tstPrivTwice"))
+      (symbols '(priv) (any "tstPrivTwice")) ) )
 (symbols '(tstNsT)
    (for S
-      '("m" "a" "x" "c" "e" "mmmmmmmmmmmmmmmmm" "aaaaaaaaaaaaaaaaa" "xxxxxxxxxxxxxxxxxx" )
+      '("m" "a" "x" "c" "e"
+         "mmmmmmmmmmmmmmmmm" "aaaaaaaaaaaaaaaaa" "xxxxxxxxxxxxxxxxxx" "cccccccccccccccc" "eeeeeeeeeeeeeeeeee" )
       (zap (intern S)) ) )
-(test '("b" "d" "v" "w" "y" "z" "bbbbbbbbbbbbbbbbbbb" "cccccccccccccccc" "eeeeeeeeeeeeeeeeee" "vvvvvvvvvvvvvvvvv")
+(test
+   '("b" "d" "v" "w" "y" "z"
+      "bbbbbbbbbbbbbbbbbbb" "dddddddddddddddddd" "vvvvvvvvvvvvvvvvv" "wwwwwwwwwwwwwwwwww"
+      "yyyyyyyyyyyyyyyyyy" "zzzzzzzzzzzzzzzzzz" )
    (mapcar name (all 'tstNsT)) )
 (test NIL (all 'tstNoNsp))
 (test T (lst? (all T)))
 (test T (lst? (all 0)))
-(msg 'PROBE-all (all '(NIL)) " " (all '(NIL . T)) " " (val (car (symbols))))
-(msg 'PROBE-symT
-   (in (list "sh" "-c" (pack "exec " *CMD " -\"symbols T 'tstNsU 'pico\" -\"prinl (car (symbols))\" -bye 2>&1"))
-      (till NIL T) ) )
-(test T (lst? (all '(NIL . T))))
+(msg 'PROBE-symT (call *CMD "-symbols T 'tstNsU 'pico" "-bye") " " @@)
 (test T (lst? (all '(T))))
 (test T (lst? (all '(T . T))))
 (test T (lst? (all '(0))))
@@ -650,9 +764,12 @@
 (test 3 (symbols '(pico) (+ 1 2)))
 (let N 'pico
    (test '(tstNsT pico) (symbols (symbols 'tstNsT N))) )
-(test "tstNsU"
-   (pipe (call *CMD "-symbols T 'tstNsU 'pico" "-prinl (car (symbols))" "-bye")
-      (line T) ) )
+(out (tmp "nsT.l")
+   (prinl "(symbols T 'tstNsU 'pico)") )
+(let L (symbols)
+   (load (tmp "nsT.l"))
+   (test 'tstNsU (car (symbols)))
+   (symbols L) )
 (let S 'car
    (test 'pico (nsp S)) )
 (test NIL (nsp '{1}))
