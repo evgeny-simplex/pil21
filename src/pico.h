@@ -1,6 +1,8 @@
 // 27sep25 Software Lab. Alexander Burger
 
+#if __SIZEOF_POINTER__ == 4
 #define _FILE_OFFSET_BITS 64
+#endif
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
