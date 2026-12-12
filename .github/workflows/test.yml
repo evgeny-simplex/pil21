@@ -52,14 +52,6 @@ jobs:
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Generated files
-        run: make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll PIL=$PWD/host/pil
-      - uses: actions/upload-artifact@v4
-        with:
-          name: generated
-          path: |
-            src/*.ll
-            lib/map
       - name: Build for armv7
         id: build
         run: |
