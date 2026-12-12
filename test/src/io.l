@@ -282,8 +282,13 @@
 ### pipe error ###
 (test "Pipe error"
    (pipe
-      (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
-         "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nofile=4\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
+            "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" ) )
       (line T) ) )
 
 
