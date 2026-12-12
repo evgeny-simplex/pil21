@@ -131,6 +131,9 @@
 (test (5 . @)
    (out (tmp "info") (prinl "info"))
    (info (tmp "info")) )
+(test 2040
+   (call "touch" "-t" "204001011200" (tmp "info"))
+   (car (date (cadr (info (tmp "info"))))) )
 
 
 ### file ###
