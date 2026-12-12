@@ -76,12 +76,15 @@ $(LIB)/picolisp.so: picolisp.so.bc
 picolisp.so.bc: base.so.bc lib.so.bc
 	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc
 
-base.so.bc: base.so.ll
-	$(ASM) -o base.so.bc base.so.ll
+base.so.bc: base$(PTR32).so.ll
+	$(ASM) -o base.so.bc base$(PTR32).so.ll
 
 base.so.ll: $(INC) $(SRC) lib/so.l
 	$(PIL) lib/llvm.l -quiche lib/so.l main.l -bye > base.so.ll
 	rm base.map
+
+base32.so.ll: $(INC) $(SRC) lib/so.l
+	$(PIL) lib/llvm.l -ptr32 -quiche lib/so.l main.l -bye > base32.so.ll
 
 lib.so.bc: pico.h lib.so.c
 	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
