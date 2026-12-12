@@ -177,7 +177,7 @@
    (test (3) (seek '((X Y Z) (not Y)) L M N))
    (test 3 (find '((X Y Z) (not Y)) L M N))
    (test 5 (pick '((X Y Z) (and (not Z) Y)) L M N))
-   (test T (fully '((X Y Z) (or Y (=3 X))) L M N))
+   (test T (fully '((X Y Z) (or Y (= 3 X))) L M N))
    (test 2 (cnt '((X Y Z) Y) L M N))
    (test 9 (sum '((X Y Z) Y) L M N))
    (test 2 (maxi '((X Y Z) Y) L M N))
