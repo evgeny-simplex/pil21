@@ -696,3 +696,14 @@
 (test "Bad argument" (catch '("Bad argument") (range 1 3 0)))
 (for E '((made) (chain 1) (yoke 1))
    (test "Not making" (catch '("Not making") (eval E))) )
+
+
+### stack overflow ###
+(test T (co T))
+(test "Stack overflow" (catch '("Stack overflow") (trim (circ 1))))
+(let (L1 (list NIL)  L2 (list NIL))
+   (set L1 L1  L2 L2)
+   (test "Stack overflow" (catch '("Stack overflow") (match L1 L2)))
+   (test "Stack overflow" (catch '("Stack overflow") (fill L1)))
+   (test "Stack overflow" (catch '("Stack overflow") (fill L1 'a 1)))
+   (test "Stack overflow" (catch '("Stack overflow") (size L1))) )

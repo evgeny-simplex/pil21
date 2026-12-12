@@ -575,3 +575,15 @@
 (for E '((new NIL NIL 0 1) (bind 1) (bind '(1)))
    (test "Bad argument" (catch '("Bad argument") (eval E))) )
 (test "Cons pair expected" (catch '("Cons pair expected") (at 1)))
+
+
+### stack overflow ###
+(test T (co T))
+(let S (box)
+   (set S (list S))
+   (test "Stack overflow" (catch '("Stack overflow") (method 'x S)))
+   (test "Stack overflow" (catch '("Stack overflow") (isa 'x S))) )
+(for E '((catch NIL) (finally NIL) (buf B 4096))
+   (let E (copy E)
+      (conc E (cons E))
+      (test "Stack overflow" (catch '("Stack overflow") (eval E))) ) )

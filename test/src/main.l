@@ -237,6 +237,11 @@
    (pipe
       (call *CMD "-de f () (f)" "-prin (catch '(\"Stack overflow\") (f))" "-bye")
       (line T) ) )
+(let (L1 (list NIL)  L2 (list NIL))
+   (set L1 L1  L2 L2)
+   (test "Stack overflow" (catch '("Stack overflow") (= L1 L2)))
+   (test "Stack overflow" (catch '("Stack overflow") (< L1 L2)))
+   (test "Stack overflow" (catch '("Stack overflow") (eval L1))) )
 
 
 ### SIGINT ###

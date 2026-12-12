@@ -150,3 +150,9 @@
 
 ### argument errors ###
 (test "Symbol expected" (catch '("Symbol expected") (maps 'a 1)))
+
+
+### stack overflow ###
+(test T (co T))
+(test "Stack overflow" (catch '("Stack overflow") (apply + (circ 1))))
+(test "Stack overflow" (catch '("Stack overflow") (fish num? (circ 'a))))

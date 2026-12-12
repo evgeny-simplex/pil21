@@ -337,3 +337,12 @@
 (test "EOF Overrun" (catch '("EOF Overrun") (in (tmp "eof") (read))))
 (for E '((err "/nonexistent/x") (ctl "/nonexistent/x"))
    (test "Open error" (catch '("Open error") (eval E))) )
+
+
+### stack overflow ###
+(test T (co T))
+(let L (list NIL)
+   (set L L)
+   (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (print L))))
+   (test "Stack overflow" (catch '("Stack overflow") (out "/dev/null" (prin L)))) )
+(test "Stack overflow" (catch '("Stack overflow") (any (pack (need 1000000 "(")))))
