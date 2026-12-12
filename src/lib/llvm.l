@@ -389,7 +389,7 @@ End Safe *Safe)
             (prin "  i64 " (short (length (val Var))))
             (push Var
                (text
-                  "  i64 ptrtoint (i8* bitcast @1 @@@2 to i8*) to i64)"
+                  "i8* bitcast @1 @@@2 to i8*)"
                   (if (pre? "__" Val) "(i64(i64,i64)*" "(i64(i64)*")
                   Val ) ) ) )
       ((pre? "$" Val)
@@ -563,11 +563,11 @@ End Safe *Safe)
             (prinl "@$JumpIx = global i64 0")  # 0 .. 63
             (prinl "@$JumpTab = " "global [" (+ (length *JumpTab) DLMAX) " x i64] [")
             (for S (reverse *JumpTab)
-               (prinl S ",") )
+               (addr S)
+               (prinl ",") )
             (for I DLMAX  # Empty slots for 'dlfun'
-               (prinl
-                  "  i64 ptrtoint (i8* bitcast (i64(i64)* @_Nil to i8*) to i64)"
-                  (unless (== I DLMAX) ",")) )
+               (addr "i8* bitcast (i64(i64)* @_Nil to i8*)")
+               (prinl (unless (== I DLMAX) ",")) )
             (prinl "]") ) ) ) )
 
 (de inline Lst
