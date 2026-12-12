@@ -920,7 +920,7 @@
 (test '((1 a) (2 b) (1 c)) (group '((1 . a) (2 . b) (1 . c)) (= 1 1)))
 
 
-### more arguments ###
+### mix append rank length fill prove ###
 (test '(NIL) (mix '(a b) 5))
 (test '(a NIL) (mix '(a b) 1 5))
 (test '(a 2) (mix '(a b) 1 (+ 1 1)))

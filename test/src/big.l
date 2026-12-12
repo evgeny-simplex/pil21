@@ -278,7 +278,7 @@
          (test (> U V) (> (- V) (- U))) ) ) )
 
 
-### NIL and zero arguments ###
+### NIL, zero and other arguments ###
 (test NIL (+ 1 NIL))
 (test NIL (- 1 NIL))
 (test NIL (* 1 NIL))
