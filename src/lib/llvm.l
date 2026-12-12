@@ -8,7 +8,7 @@ i8*** i16 i16* i16** i32 i32* i32** i64 i64* i64** any YES NO ZERO -ZERO
 ONE -ONE SymTab begin end $ ? short equ global var str const globals
 array table symTab inline tailcall define struct $Nil $T $Link drop)
 
-(local) (*Ptr32 ptr32)
+(local) (*Ptr32 ptr32 size_t ssize_t long)
 
 (import pico llvm symbols local T NIL load use setq prog */ ** >> char hex)
 
@@ -43,6 +43,8 @@ End Safe *Safe)
    (and *Dbg (symbols '(cross llvm pico))) )
 
 (de *Call . "call")
+
+(de *Words size_t ssize_t long)
 
 (de putMap (Sym N)
    (let F (file)
@@ -220,6 +222,7 @@ End Safe *Safe)
       ((== 'any Typ) 'i64)
       ((== null Typ) 'i8*)
       ((pair Typ) (func pico~@))
+      ((memq Typ *Words) (if *Ptr32 'i32 'i64))
       (T Typ) ) )
 
 (de func (Lst)
@@ -228,6 +231,26 @@ End Safe *Safe)
       "("
       (glue "," (mapcar type (cdr Lst)))
       ")*" ) )
+
+(de toC (Typ X)
+   (cond
+      ((not (and *Ptr32 (memq Typ *Words))) X)
+      ((num? X) (min X 4294967295))
+      (T
+         (when (== 'size_t Typ)
+            (ssa (inc '*Ssa) "icmp ult i64 " X ", 4294967295")
+            (ssa (inc '*Ssa) "select i1 %" (dec *Ssa) ", i64 " X ", i64 4294967295")
+            (setq X (pack "%" *Ssa)) )
+         (ssa (inc '*Ssa) "trunc i64 " X " to i32")
+         (pack "%" *Ssa) ) ) )
+
+(de fromC (Typ X)
+   (cond
+      ((not (memq Typ *Words)) (def X Typ))
+      ((not *Ptr32) (def (name X) 'i64))
+      (T
+         (ssa (inc '*Ssa) (if (== 'size_t Typ) "zext" "sext") " i32 " X " to i64")
+         (def (pack "%" *Ssa) 'i64) ) ) )
 
 (de ptr (Typ)
    (or
@@ -602,9 +625,9 @@ End Safe *Safe)
                      'any 'i64 ) )
                (=: sign (cons *Ret (: args)))
                (when (or Ext Body)
-                  (prin (car (: args)))
+                  (prin (type (car (: args))))
                   (for A (cdr (: args))
-                     (prin ", " A) ) ) )
+                     (prin ", " (type A)) ) ) )
             (cond
                (Ext (prinl ")"))
                (Body (prinl ") align 8 {")) )
@@ -613,7 +636,7 @@ End Safe *Safe)
                   (make
                      (link 'let 'A
                         (list 'mapcar
-                           ''((Typ) (pack Typ " " (next)))
+                           ''((Typ) (pack (type Typ) " " (toC Typ (next))))
                            (lit (: args)) ) )
                      (link '(log))
                      (let L
@@ -629,12 +652,14 @@ End Safe *Safe)
                         (link
                            (or
                               (== void *Ret)
-                              (list 'def '(pack "%" *Ssa) (lit Ret)) ) ) ) ) ) ) )
+                              (list 'fromC (lit Ret) '(pack "%" *Ssa)) ) ) ) ) ) ) )
          (when Body
             (let (*Lbl 1  *Log T)
                (for X
                   (make
                      (label *Lbl)
+                     (for A Args
+                        (and (pair A) (set (cdr A) (fromC (car A) (val (cdr A))))) )
                      (let? R (run Body)
                         (and *Safe (drop *Safe))
                         (if (== void *Ret)
