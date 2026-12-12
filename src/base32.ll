@@ -1502,30 +1502,30 @@ declare void @llvm.donothing() nounwind readnone
   i64 bitcast (<2 x i32> <i32 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i32), i32 0> to i64)
 ], align 8
 @cbFuns = global [24 x i64] [
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb1 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb2 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb3 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb4 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb5 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb6 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb7 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb8 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb9 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb10 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb11 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb12 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb13 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb14 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb15 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb16 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb17 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb18 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb19 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb20 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb21 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb22 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb23 to i32), i32 0> to i64),
-  i64 bitcast (<2 x i32> <i32 ptrtoint (i64(i32,i32,i32,i32,i32)* @_Cb24 to i32), i32 0> to i64)
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb1 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb2 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb3 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb4 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb5 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb6 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb7 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb8 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb9 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb10 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb11 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb12 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb13 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb14 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb15 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb16 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb17 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb18 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb19 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb20 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb21 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb22 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb23 to i32), i32 0> to i64),
+  i64 bitcast (<2 x i32> <i32 ptrtoint (i32(i32,i32,i32,i32,i32)* @_Cb24 to i32), i32 0> to i64)
 ], align 8
 @env = global [25 x i64] [
   i64 0,
@@ -137040,7 +137040,7 @@ $1:
   ret i64 %72
 }
 
-define i64 @_Cb1(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb1(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137053,10 +137053,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 2 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb2(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb2(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137069,10 +137070,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 4 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb3(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb3(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137085,10 +137087,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 6 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb4(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb4(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137101,10 +137104,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 8 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb5(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb5(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137117,10 +137121,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 10 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb6(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb6(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137133,10 +137138,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 12 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb7(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb7(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137149,10 +137155,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 14 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb8(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb8(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137165,10 +137172,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 16 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb9(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb9(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137181,10 +137189,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 18 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb10(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb10(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137197,10 +137206,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 20 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb11(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb11(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137213,10 +137223,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 22 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb12(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb12(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137229,10 +137240,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 24 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb13(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb13(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137245,10 +137257,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 26 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb14(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb14(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137261,10 +137274,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 28 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb15(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb15(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137277,10 +137291,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 30 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb16(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb16(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137293,10 +137308,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 32 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb17(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb17(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137309,10 +137325,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 34 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb18(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb18(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137325,10 +137342,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 36 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb19(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb19(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137341,10 +137359,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 38 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb20(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb20(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137357,10 +137376,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 40 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb21(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb21(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137373,10 +137393,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 42 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb22(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb22(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137389,10 +137410,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 44 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb23(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb23(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137405,10 +137427,11 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 46 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
-define i64 @_Cb24(i32, i32, i32, i32, i32) align 8 {
+define i32 @_Cb24(i32, i32, i32, i32, i32) align 8 {
 $1:
   %5 = zext i32 %0 to i64
   %6 = zext i32 %1 to i64
@@ -137421,7 +137444,8 @@ $1:
   %12 = load i64, i64* %11
 ; # (cbl (val 48 $Lisp) A B C D E)
   %13 = call i64 @cbl(i64 %12, i64 %5, i64 %6, i64 %7, i64 %8, i64 %9)
-  ret i64 %13
+  %14 = trunc i64 %13 to i32
+  ret i32 %14
 }
 
 define i64 @_Lisp(i64) align 8 {
@@ -137435,7 +137459,7 @@ $1:
   %4 = call i64 @evSym(i64 %3)
 ; # (let (P $Lisp Q (i64* (cbFuns))) (loop (? (== Y (val P))) (setq P...
 ; # (i8* $Cb)
-  %5 = bitcast i64(i32,i32,i32,i32,i32)** bitcast (i8* getelementptr (i8, i8* bitcast ([24 x i64]* @cbFuns to i8*), i32 0) to i64(i32,i32,i32,i32,i32)**) to i8*
+  %5 = bitcast i32(i32,i32,i32,i32,i32)** bitcast (i8* getelementptr (i8, i8* bitcast ([24 x i64]* @cbFuns to i8*), i32 0) to i32(i32,i32,i32,i32,i32)**) to i8*
 ; # (i64* (cbFuns))
   %6 = bitcast i8* %5 to i64*
 ; # (loop (? (== Y (val P))) (setq P (ofs P 2) Q (ofs Q 1)) (? (> P $...
@@ -137474,7 +137498,7 @@ $6:
   %26 = phi i64 [%20, %$3] ; # P
   %27 = phi i64* [%21, %$3] ; # Q
 ; # (i8* $Cb)
-  %28 = bitcast i64(i32,i32,i32,i32,i32)** bitcast (i8* getelementptr (i8, i8* bitcast ([24 x i64]* @cbFuns to i8*), i32 0) to i64(i32,i32,i32,i32,i32)**) to i8*
+  %28 = bitcast i32(i32,i32,i32,i32,i32)** bitcast (i8* getelementptr (i8, i8* bitcast ([24 x i64]* @cbFuns to i8*), i32 0) to i32(i32,i32,i32,i32,i32)**) to i8*
 ; # (i64* (cbFuns))
   %29 = bitcast i8* %28 to i64*
 ; # (until (nil? (val 2 P)) (setq P (ofs P 2) Q (ofs Q 1)) (when (> P...
