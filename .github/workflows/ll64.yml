@@ -1,0 +1,37 @@
+name: ll64
+
+on: [push]
+
+jobs:
+  tables:
+    strategy:
+      fail-fast: false
+      matrix:
+        llvm: [18, 23]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sudo dpkg --add-architecture armhf
+          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+          printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
+             'Components: main universe' 'Architectures: armhf' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' |
+             sudo tee /etc/apt/sources.list.d/armhf.sources
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
+          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
+             sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y clang-${{ matrix.llvm }} llvm-${{ matrix.llvm }} lld-${{ matrix.llvm }} gcc-arm-linux-gnueabihf libc6-dev:armhf qemu-user-binfmt
+      - name: x86-64, as built today
+        run: |
+          export PATH=/usr/lib/llvm-${{ matrix.llvm }}/bin:$PATH
+          clang -O2 -o check64 test/ll64/check.c test/ll64/tables.ll
+          ./check64
+      - name: armv7, the same tables.ll
+        run: |
+          export PATH=/usr/lib/llvm-${{ matrix.llvm }}/bin:$PATH
+          llc -mtriple=armv7a-linux-gnueabihf -O2 test/ll64/tables.ll -o tables.s
+          cat tables.s
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -O2 -o check32 test/ll64/check.c test/ll64/tables.ll
+          QEMU_LD_PREFIX=/usr/arm-linux-gnueabihf ./check32
