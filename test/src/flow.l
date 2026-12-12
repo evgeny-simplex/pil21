@@ -649,7 +649,7 @@
 (dm T () (=: init T))
 (class "+TstB" "+TstA")
 (dm "t1>" "+TstA")
-(put "+TstA" 'cls "+TstB")
+(put '"+TstA" 'cls '"+TstB")
 (dm ("t2>" cls . "+TstA") () 2)
 (let (X (new '("+TstB"))  M '"t1>"  K 'b)
    (test T (get X 'init))
