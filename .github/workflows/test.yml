@@ -62,12 +62,10 @@ jobs:
       - name: Declarations match the C prototypes
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
-      - name: Probe usec and wait
+      - name: Probe callback arguments at 0xA0000000
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          readelf --dyn-syms -W bin/picolisp | grep -E ' _Cb[12]$|cbFuns' || true
-          ./pil -'println (lisp (quote . tstCb1) (quote (A B) 0)) (lisp (quote . tstCb2) (quote (A B) 0))' -bye || true
-          ./pil -'let P (native "@" "malloc" (quote . P) 3) (byte P 3) (byte (inc P) 1) (byte (+ P 2) 2) (println (quote . P) P) (native "@" "qsort" NIL P 3 1 (lisp (quote . tstCb1) (quote (A B) (println (quote . args) A B) (- (byte A) (byte B))))) (println (byte P) (byte (inc P)) (byte (+ P 2)))' -bye || true
+          ./pil -'let P (native "@" "mmap" (quote . P) (hex "A0000000") 4096 3 (hex "100022") -1 0) (out 2 (println (quote . P) P)) (native "@" "qsort" NIL P 3 1 (lisp (quote . tstCbHigh) (quote (A B) (out 2 (println (quote . args) A B)) 0)))' -bye || true
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 5
