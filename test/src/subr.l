@@ -846,7 +846,6 @@
    (test '(b) (mmeq A B)) )
 (test NIL (mmeq '(x) (circ 'a 'b)))
 (test NIL (mmeq '(c) '(a b . c)))
-(msg 'PROBE-mmeq (mmeq '(c a) '(a . c)))
 (test NIL (sect 7 7))
 (test NIL (diff 7 7))
 (let (A (1 2)  B (2 3))
@@ -922,7 +921,7 @@
 
 
 ### more arguments ###
-(test (NIL) (mix '(a b) 5))
+(test '(NIL) (mix '(a b) 5))
 (test '(a NIL) (mix '(a b) 1 5))
 (test '(a 2) (mix '(a b) 1 (+ 1 1)))
 (let A 1

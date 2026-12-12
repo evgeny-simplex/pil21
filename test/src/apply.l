@@ -218,7 +218,6 @@
 
 
 ### tabComplete ###
-(msg 'PROBE-complete complete)
 (let complete NIL
    (test 0 (native "@" "tabComplete" 'N "a")) )
 (let complete '((S) (and (str? S) (pack S "bc")))
