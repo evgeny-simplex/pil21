@@ -297,6 +297,17 @@
    (native "@" "free" NIL P) )
 (for N 24
    (lisp (intern (pack "tstCb" N))) )
+(when (= *OS "Linux")
+   (let P (native "@" "mmap" 'P (hex "A0000000") 4096 3 (hex "100022") -1 0)
+      (test (hex "A0000000") P)
+      (byte P 3)
+      (byte (inc P) 1)
+      (byte (+ P 2) 2)
+      (native "@" "qsort" NIL P 3 1
+         (lisp 'tstCbHigh '((A B) (- (byte A) (byte B)))) )
+      (test (1 2 3) (list (byte P) (byte (inc P)) (byte (+ P 2))))
+      (native "@" "munmap" 'I P 4096) )
+   (lisp 'tstCbHigh) )
 
 
 ### gc ###
