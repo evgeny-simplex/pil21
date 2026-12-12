@@ -8,12 +8,17 @@ i8*** i16 i16* i16** i32 i32* i32** i64 i64* i64** any YES NO ZERO -ZERO
 ONE -ONE SymTab begin end $ ? short equ global var str const globals
 array table symTab inline tailcall define struct $Nil $T $Link drop)
 
+(local) (*Ptr32 ptr32)
+
 (import pico llvm symbols local T NIL load use setq prog */ ** >> char hex)
 
 (de quiche ()
    (on *Quiche) )
 
-(export quiche)
+(de ptr32 ()
+   (on *Ptr32) )
+
+(export quiche ptr32)
 
 ### Cross-compiler private ###
 (symbols 'cross 'llvm 'pico)
@@ -338,16 +343,21 @@ End Safe *Safe)
                (prin C) ) )
          (prinl "\\00\"") ) ) )
 
+(de addr @
+   (prin (if *Ptr32 "  i64 bitcast (<2 x i32> <i32 ptrtoint (" "  i64 ptrtoint ("))
+   (pass prin)
+   (prin (if *Ptr32 " to i32), i32 0> to i64)" " to i64)")) )
+
 (de const (Val Var)
    (cond
       ((pre? "_" Val)
          (ifn Var
-            (prin
-               "  i64 ptrtoint (i8* getelementptr (i8, i8* bitcast "
+            (addr
+               "i8* getelementptr (i8, i8* bitcast "
                (if (pre? "__" Val) "(i64(i64,i64)*" "(i64(i64)*")
                " @"
                Val
-               " to i8*), i32 2) to i64)" )
+               " to i8*), i32 2)" )
             (prin "  i64 " (short (length (val Var))))
             (push Var
                (text
@@ -356,14 +366,14 @@ End Safe *Safe)
                   Val ) ) ) )
       ((pre? "$" Val)
          (if (; Val offset)
-            (prin
-               "  i64 ptrtoint (i8* getelementptr (i8, i8* bitcast (["
+            (addr
+               "i8* getelementptr (i8, i8* bitcast (["
                (; Val table length)
                " x i64]* @"
                (; Val table)
                " to i8*), i32 "
                pico~@
-               ") to i64)" )
+               ")" )
             (prin Val) ) )
       (T
          (prin "  i64 " (eval Val)) ) ) )
@@ -388,9 +398,10 @@ End Safe *Safe)
                (T
                   (prinl *Shared " [")
                   (for (I . X) Lst
-                     (prinl
-                        "  " Typ " " (eval X)
-                        (unless (== I Len) ",") ) )
+                     (if (== 'i64 Typ)
+                        (const X)
+                        (prin "  " Typ " " (eval X)) )
+                     (prinl (unless (== I Len) ",")) )
                   (prinl "]") ) ) ) ) ) )
 
 (de table Args
@@ -438,15 +449,13 @@ End Safe *Safe)
                   ((caddr Lst) (const (cadr Lst)))
                   ((pair Typ)
                      (if (sub? "*" Typ)
-                        (prin "  i64 ptrtoint" " (" (cadr Lst) " " (caddr Lst) " to i64)")
+                        (addr (cadr Lst) " " (caddr Lst))
                         (prin "  i64 " (caddr Lst)) ) )
                   (NIL
-                     (prin
-                        "  i64 ptrtoint ("
+                     (addr
                         (func pico~@)
                         (if (== null (caddr Lst)) " " " @")
-                        (caddr Lst)
-                        " to i64)" ) ) )
+                        (caddr Lst) ) ) )
                (prinl (unless (== Lst (last Args)) ",")) ) ) ) )
    (unless *Shared
       (prinl "], align 8") ) )
@@ -499,12 +508,13 @@ End Safe *Safe)
                   ((cdr Name)
                      (prinl "  i64 " (car Name) ",") )
                   (NIL
-                     (prinl
-                        "  i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([" (; Table length) " x i64]* @"
+                     (addr
+                        "i8* getelementptr (i8, i8* bitcast ([" (; Table length) " x i64]* @"
                         Table
                         " to i8*), i32 "
                         (+ I 16 4)
-                        ") to i64)," ) ) )
+                        ")" )
+                     (prinl ",") ) )
                (if *Quiche
                   (const (caddr Lst) '*JumpTab)  # Value
                   (const (caddr Lst)) )
