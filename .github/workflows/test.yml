@@ -27,8 +27,8 @@ jobs:
       - name: Generated files match the sources
         if: runner.os == 'Linux'
         run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
       - name: Test
         run: ./pil lib/test.l -bye +
 
@@ -55,7 +55,7 @@ jobs:
       - name: Build for armv7
         id: build
         run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           file bin/picolisp lib/ext.so lib/ht.so
           test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
