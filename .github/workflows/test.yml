@@ -66,3 +66,8 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 5
         run: ./pil lib/test.l -bye +
+      - name: The armv7 interpreter generates the committed files
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
