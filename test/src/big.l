@@ -215,3 +215,24 @@
 (test "Div/0" (catch '("Div/0") (/ 1 0)))
 (test 8 (rev 4 1))
 (test 2147483648 (rev 32 1))
+
+
+### argument errors ###
+(for E
+   '((+ 'a) (- 'a) (- 1 'a) (* 'a 2) (* 2 'a) (*/ 'a 2 3) (*/ 2 'a 3)
+      (/ 'a 2) (/ 2 'a) (% 'a 2) (% 2 'a) (>> 1 'a) (abs 'a)
+      (bit? 'a 1) (bit? 1 'a) (& 'a 1) (& 1 'a) (| 'a 1) (| 1 'a) (x| 'a 1) (x| 1 'a)
+      (sq 'a) (sq 2 'a) (sqrt 'a)
+      (let A 'x (inc 'A)) (let A 1 (inc 'A 'x)) (let A 'x (inc 'A 1))
+      (let A 'x (dec 'A)) (let A 1 (dec 'A 'x)) (let A 'x (dec 'A 1)) )
+   (test "Number expected" (catch '("Number expected") (eval E))) )
+(for E '((inc T) (dec T))
+   (test "Protected" (catch '("Protected") (eval E))) )
+(for E '((*/ 2 3 0) (% 2 0) (sq 2 0))
+   (test "Div/0" (catch '("Div/0") (eval E))) )
+(for E '((sqrt -1) (rand -1 9) (rand 1 -9) (rand 9 3))
+   (test "Bad argument" (catch '("Bad argument") (eval E))) )
+(for E '((rand 'a 9) (rand 1 'a))
+   (test "Small number expected" (catch '("Small number expected") (eval E))) )
+(for E '((format 1 0 1) (format 1 0 "." 1))
+   (test "Symbol expected" (catch '("Symbol expected") (eval E))) )

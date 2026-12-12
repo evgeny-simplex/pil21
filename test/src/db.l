@@ -111,3 +111,13 @@
 (out (tmp "tdb2") (wr 0))
 (test "DB read" (catch '("DB read") (pool (tmp "tdb2"))))
 (pool)
+
+
+### argument errors ###
+(for E '((extern 1) (id (1)) (seq (1)) (lock 1) (mark 1))
+   (test "Symbol expected" (catch '("Symbol expected") (eval E))) )
+(for E '((seq 'a) (lock 'a) (mark 'a))
+   (test "External symbol expected" (catch '("External symbol expected") (eval E))) )
+(for E '((seq 999) (lock '{O1}) (val '{O1}) (free 999) (dbck 999))
+   (test "Bad DB file" (catch '("Bad DB file") (eval E))) )
+(test "List expected" (catch '("List expected") (pool NIL 1)))
