@@ -13,8 +13,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          .github/coverage.sh .
-          cat cov/summary.md >> "$GITHUB_STEP_SUMMARY"
+          .github/noise.sh
       - name: Compare with the base branch
         if: github.event_name == 'pull_request'
         env:
