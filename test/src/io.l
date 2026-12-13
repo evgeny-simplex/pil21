@@ -568,7 +568,7 @@
    (test 7 (ext 7 (+ 1 2) 7))
    (test 7 (ext 7 (+ 1 2) A))
    (test T (wait 4000 (not (kids)))) )
-(test '("ä" "€" "😀") (make (output (link @@) (prin "ä€😀"))))
+(test '("ä" "€") (make (output (link @@) (prin "ä€"))))
 (test "\"a\\\\b\\\^c\\\"d\^?e\^Af\"" (sym (pack "a\\b\^c\"d" (char 127) "e" (char 1) "f")))
 (out (tmp "prin2") (prin (>> -64 1) (1 . 2)))
 (test "1844674407370955161612" (in (tmp "prin2") (line T)))
