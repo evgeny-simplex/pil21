@@ -10,6 +10,10 @@ make -C src ../bin/picolisp CC="clang $here/coverage.c" \
 rm -rf cov
 mkdir cov
 COVERAGE_DIR=$PWD/cov ./pil lib/test.l -bye +
+for f in ${2:+"$2"/[0-9]*}; do
+   cmp <(cut -d' ' -f2 "$f") <(cut -d' ' -f2 "$(ls cov/[1-9]* | head -1)")
+   cp "$f" "cov/0${f##*/}"
+done
 nm -D --defined-only bin/picolisp > cov/symbols
 awk '
    function pct(n, total) {
