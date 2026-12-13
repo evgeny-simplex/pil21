@@ -636,9 +636,7 @@
                   (mulAddHiLo (int X) (val (dig B)) Q)
                   (set (dig Q) Lo)
                   (when Hi
-                     (if (cnt? (val (big Q)))
-                        (set (big Q) (boxNum Hi))
-                        (set (big @) Hi) ) ) )
+                     (set (big Q) (boxNum Hi)) ) )
                (setq P (val (big P)))
                (? (cnt? (setq B (val (big B))))) )
             (setq B (int B))
@@ -659,9 +657,7 @@
                (mulAddHiLo (int A) B P)
                (set (dig P) Lo)
                (when Hi
-                  (if (cnt? (val (big P)))
-                     (set (big P) (boxNum Hi))
-                     (set (big @) Hi) ) ) )
+                  (set (big P) (boxNum Hi)) ) )
             (zapZero R) ) ) ) )
 
 # Divide big number (Knuth Vol.2, p.257)
