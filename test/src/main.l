@@ -491,6 +491,7 @@
 (co 'tstGc)
 (test 1 (val (do 2000000 (box 1))))
 (test "ab" (do 2000000 (pack "a" "b")))
+(test 1 (catch 'tstX (val (do 2000000 (box 1)))))
 
 
 ### date time ###

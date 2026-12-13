@@ -190,6 +190,10 @@
    (test 1 (pool2 (tmp "db3") 1))
    (gc)
    (test 2000 (length (val A)))
+   (for N 100
+      (id 2 N) )
+   (test 1 (val (do 2000000 (box 1))))
+   (test 500 (length (get A 'p)))
    (test 7 (pool2 (tmp "db3") (+ 1 2) 7))
    (let N 7
       (test 7 (pool2 (tmp "db3") (+ 1 2) N)) ) )
