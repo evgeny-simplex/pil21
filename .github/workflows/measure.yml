@@ -16,7 +16,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           cp .github/missed.sh "$RUNNER_TEMP/missed.sh"
-          for sha in $(cat .github/measure-sha)
+          for sha in $(awk -v n=${{ matrix.n }} 'NR % 6 == n % 6' .github/measure-sha)
           do
              git fetch --depth=1 origin "$sha"
              git checkout -q --detach FETCH_HEAD
