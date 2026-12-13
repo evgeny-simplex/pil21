@@ -487,6 +487,8 @@
    (tstFsz "DB write" NIL NIL (6)) )
 (test '("Journal write" T)
    (tstFsz "Journal write" (tmp "fszJnl") NIL (3)) )
+(test '("Journal write" T)
+   (tstFsz "Journal write" (tmp "fszJnl") NIL (6 3)) )
 
 
 ### truncated block chain ###
