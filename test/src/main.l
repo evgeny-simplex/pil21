@@ -291,6 +291,41 @@
 (test 64 (stack 64))
 (test 64 (stack 64 256))
 (test 64 (stack))
+(out (tmp "stk.l")
+   (mapc println
+      '((de tstOver Prg
+            (catch '("Stack overflow") (co 'tstStk (run Prg))) )
+         (de tstWait (N)
+            (if (=0 N) (wait 0) (tstWait (dec N))) )
+         (de tstTell (N)
+            (if (=0 N) (tell 'list 1) (tstTell (dec N))) )
+         (de tstLim (Tag)
+            (struct (+ (* 16 (caar (getl Tag))) 40) 'N) )
+         (println (tstOver (call "true" (pack (need 100000 "a")))))
+         (println (tstOver (exec "true" (pack (need 100000 "a")))))
+         (pool `(tmp "stk") (10))
+         (println (tstOver (journal `(tmp "stk.jnl"))))
+         (pool)
+         (println (for N 4000 (T (tstOver (tstWait N)) N)))
+         (let P (fork)
+            (unless P
+               (wait 20000)
+               (bye) )
+            (println (for N 4000 (T (tstOver (tstTell N)) N)))
+            (kill P) )
+         (println
+            (catch '("Stack overwritten")
+               (co 'tstOw (byte (tstLim 'tstOw) 0) (yield 1)) ) )
+         (println
+            (catch '("Stack overwritten")
+               (co 'tstOw2 (byte (tstLim 'tstOw2) 0) 2) ) )
+         (bye) ) ) )
+(let L (in (list *CMD (tmp "stk.l")) (make (until (eof) (link (read)))))
+   (test NIL L)
+   (test
+      '("Stack overflow" "Stack overflow" "Stack overflow" "Stack overwritten" "Stack overwritten")
+      (filter str? L) )
+   (test 2 (cnt num? L)) )
 
 
 ### version ###
