@@ -137,3 +137,22 @@
    (tstFsz "DB write" NIL NIL (6)) )
 (test '("Journal write" T)
    (tstFsz "Journal write" (tmp "fszJnl") NIL (3)) )
+(test '("Journal write" T)
+   (tstFsz "Journal write" (tmp "fszJnl") NIL (6 3)) )
+
+
+### truncated block chain ###
+(pool (tmp "trunc") (0))
+(set (new T) (need 100 'x))
+(commit)
+(pool)
+(let F (open (tmp "trunc@"))
+   (%@ "pwrite" 'N F "^A" 1 128)
+   (close F) )
+(test "Bad DB file"
+   (in
+      (list "sh" "-c" "ulimit -t 3; exec \"$0\" \"$@\"" *CMD
+         (pack "-pool \"" (tmp "trunc") "\" (0)")
+         "-println (catch '(\"Bad DB file\") (val '{2}))"
+         "-bye" )
+      (read) ) )

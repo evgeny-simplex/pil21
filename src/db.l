@@ -272,7 +272,7 @@
    (let P (val $BlkPtr)
       (when (== P (val $BlkEnd))
          (unless (val $BlkLink)
-            (ret -1) )
+            (dbfErr 0) )
          (setq P (ofs (rdBlock @) BLK)) )
       (set $BlkPtr (inc P))
       (i32 (val P)) ) )
