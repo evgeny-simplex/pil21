@@ -32,7 +32,12 @@ static int failing(const char *fun, int fd) {
       return 0;
    }
    --Cnt;
-   errno = Err;
+   if (Err < 0) {
+      raise(-Err);
+      errno = EINTR;
+   }
+   else
+      errno = Err;
    return 1;
 }
 
