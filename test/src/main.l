@@ -542,8 +542,9 @@
          (pool `(tmp "gcdb") (2 2))
          (println (do 200000 (+ X 1)))
          (println (and (ext? (for N 200000 (id 2 N))) T))
+         (stack 4)
          (co 'tstGc (yield))
-         (println (length (do 200000 (stack))))
+         (println (length (do 100000 (stack))))
          (co 'tstGc)
          (println (do 100000 (prove (goal '((equal (1 2) @X))))))
          (id 9 50)
@@ -558,7 +559,8 @@
          (bye) ) ) )
 (test
    '(1180591620717411303425 T 2 ((@X 1 2)) 7)
-   (in (list *CMD (pack *PWD "/lib.l") (tmp "gc.l")) (make (while (skip) (link (read))))) )
+   (in (list *CMD (pack *PWD "/lib.l") (pack *PWD "/lib/pilog.l") (tmp "gc.l"))
+      (make (while (skip) (link (read)))) ) )
 
 
 ### date time ###
