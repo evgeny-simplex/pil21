@@ -103948,9 +103948,6 @@ $16:
   %185 = load i64, i64* %184
   %186 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 504) to i64) to i64*
   store i64 %185, i64* %186
-; # (Dst:)
-; # (stop (Dst:))
-  call void @stop(i8* %3)
 ; # (let Org: (coroutine (Dst: org)) (unless (and (Org:) (== (Org: ta...
 ; # (Dst: org)
   %187 = getelementptr i8, i8* %3, i32 16
@@ -104007,6 +104004,9 @@ $20:
   %221 = phi i8* [%206, %$17] ; # Src
   %222 = phi i8* [%207, %$17] ; # Dst
   %223 = phi i64 [%208, %$17] ; # X
+; # (Dst:)
+; # (stop (Dst:))
+  call void @stop(i8* %3)
 ; # (Org: (rst))
   %224 = getelementptr i8, i8* %189, i32 352
 ; # (longjmp (Org: (rst)) 1)
