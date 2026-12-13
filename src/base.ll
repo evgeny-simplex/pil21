@@ -30840,57 +30840,77 @@ $60:
   %303 = phi i64 [%248, %$58] ; # Y
   %304 = phi i1 [%249, %$58] ; # F
   %305 = phi i64 [%250, %$58] ; # R
-; # (prog1 (val $Intern) (set $Intern R) (when F (set (val $NsLink) R...
+; # (prog1 (val $Intern) (set $Intern R) (when (and F (val $NsLink)) ...
 ; # (val $Intern)
   %306 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 0) to i64) to i64*
   %307 = load i64, i64* %306
 ; # (set $Intern R)
   %308 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 0) to i64) to i64*
   store i64 %305, i64* %308
-; # (when F (set (val $NsLink) R))
-  br i1 %304, label %$72, label %$73
-$72:
+; # (when (and F (val $NsLink)) (set (val $NsLink) R))
+; # (and F (val $NsLink))
+  br i1 %304, label %$73, label %$72
+$73:
   %309 = phi i64 [%301, %$60] ; # Exe
   %310 = phi i64 [%302, %$60] ; # X
   %311 = phi i64 [%303, %$60] ; # Y
   %312 = phi i1 [%304, %$60] ; # F
   %313 = phi i64 [%305, %$60] ; # R
-; # (set (val $NsLink) R)
 ; # (val $NsLink)
   %314 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 24) to i64) to i64*
   %315 = load i64, i64* %314
-  %316 = inttoptr i64 %315 to i64*
-  store i64 %313, i64* %316
-  br label %$73
-$73:
-  %317 = phi i64 [%301, %$60], [%309, %$72] ; # Exe
-  %318 = phi i64 [%302, %$60], [%310, %$72] ; # X
-  %319 = phi i64 [%303, %$60], [%311, %$72] ; # Y
-  %320 = phi i1 [%304, %$60], [%312, %$72] ; # F
-  %321 = phi i64 [%305, %$60], [%313, %$72] ; # R
+  %316 = icmp ne i64 %315, 0
+  br label %$72
+$72:
+  %317 = phi i64 [%301, %$60], [%309, %$73] ; # Exe
+  %318 = phi i64 [%302, %$60], [%310, %$73] ; # X
+  %319 = phi i64 [%303, %$60], [%311, %$73] ; # Y
+  %320 = phi i1 [%304, %$60], [%312, %$73] ; # F
+  %321 = phi i64 [%305, %$60], [%313, %$73] ; # R
+  %322 = phi i1 [0, %$60], [%316, %$73] ; # ->
+  br i1 %322, label %$74, label %$75
+$74:
+  %323 = phi i64 [%317, %$72] ; # Exe
+  %324 = phi i64 [%318, %$72] ; # X
+  %325 = phi i64 [%319, %$72] ; # Y
+  %326 = phi i1 [%320, %$72] ; # F
+  %327 = phi i64 [%321, %$72] ; # R
+; # (set (val $NsLink) R)
+; # (val $NsLink)
+  %328 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 24) to i64) to i64*
+  %329 = load i64, i64* %328
+  %330 = inttoptr i64 %329 to i64*
+  store i64 %327, i64* %330
+  br label %$75
+$75:
+  %331 = phi i64 [%317, %$72], [%323, %$74] ; # Exe
+  %332 = phi i64 [%318, %$72], [%324, %$74] ; # X
+  %333 = phi i64 [%319, %$72], [%325, %$74] ; # Y
+  %334 = phi i1 [%320, %$72], [%326, %$74] ; # F
+  %335 = phi i64 [%321, %$72], [%327, %$74] ; # R
 ; # (car R)
-  %322 = inttoptr i64 %321 to i64*
-  %323 = load i64, i64* %322
+  %336 = inttoptr i64 %335 to i64*
+  %337 = load i64, i64* %336
 ; # (putSrc (car R) 0)
-  call void @putSrc(i64 %323, i64 0)
+  call void @putSrc(i64 %337, i64 0)
 ; # (drop *Safe)
-  %324 = inttoptr i64 %241 to i64*
-  %325 = getelementptr i64, i64* %324, i32 1
-  %326 = load i64, i64* %325
-  %327 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %326, i64* %327
+  %338 = inttoptr i64 %241 to i64*
+  %339 = getelementptr i64, i64* %338, i32 1
+  %340 = load i64, i64* %339
+  %341 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %340, i64* %341
   br label %$12
 $12:
-  %328 = phi i64 [%140, %$24], [%317, %$73] ; # Exe
-  %329 = phi i64 [%141, %$24], [%318, %$73] ; # X
-  %330 = phi i64 [%142, %$24], [%319, %$73] ; # Y
-  %331 = phi i64 [%144, %$24], [%307, %$73] ; # ->
+  %342 = phi i64 [%140, %$24], [%331, %$75] ; # Exe
+  %343 = phi i64 [%141, %$24], [%332, %$75] ; # X
+  %344 = phi i64 [%142, %$24], [%333, %$75] ; # Y
+  %345 = phi i64 [%144, %$24], [%307, %$75] ; # ->
   br label %$4
 $4:
-  %332 = phi i64 [%6, %$2], [%328, %$12] ; # Exe
-  %333 = phi i64 [%7, %$2], [%329, %$12] ; # X
-  %334 = phi i64 [%9, %$2], [%331, %$12] ; # ->
-  ret i64 %334
+  %346 = phi i64 [%6, %$2], [%342, %$12] ; # Exe
+  %347 = phi i64 [%7, %$2], [%343, %$12] ; # X
+  %348 = phi i64 [%9, %$2], [%345, %$12] ; # ->
+  ret i64 %348
 }
 
 define i64 @_Intern(i64) align 8 {
