@@ -471,6 +471,25 @@
    (test 6 (wait 4000 *TstTel2)) )
 
 
+### echo wait poll ###
+(out (tmp "echo3") (prin "abcdef"))
+(in (tmp "echo3")
+   (test T (out (tmp "echo4") (echo 1 3))) )
+(test "bcd" (in (tmp "echo4") (line T)))
+(in (tmp "echo3")
+   (test NIL (out (tmp "echo4") (echo 10))) )
+(in (tmp "echo3")
+   (test NIL (out (tmp "echo4") (echo 10 1))) )
+(let F (open (tmp "echo3"))
+   (test F (wait 1000 T F))
+   (test F (poll F))
+   (close F) )
+(test NIL (wait 10 NIL))
+(test NIL (wait (+ 5 5) (= 1 2)))
+(test T (and (catch '(NIL) (poll -1)) T))
+(test T (and (catch '(NIL) (hear 99999)) T))
+
+
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
 (test '("foo -- Undefined" "-> 7" "-> 3")
