@@ -726,7 +726,7 @@
          "Pipe error: Too many open files" "Can't open PTY: Input/output error"
          "a" 7 7 7 T T NIL )
       (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fail.l"))
-         (make (until (eof) (link (read)))) ) )
+         (make (while (skip) (link (read)))) ) )
    (for X
       '(("fwrite" 0 NIL "Log write: Input/output error")
          ("fsync" 0 NIL "Transaction fsync error: Input/output error")
