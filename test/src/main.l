@@ -622,3 +622,15 @@
    (test -7 (struct P 'I))
    (struct P NIL (cons (native "@" "strdup" 'N "ab") 8))
    (test '("ab") (struct P '(S))) )
+(test '("7" "-> (\"pp\")" "-> 3")
+   (in (list "sh" "-c" (pack "printf '(+ 1 2) 7 T (prinl 7) # c\\n(setq *Prompt (list \"pp\"))\\n(+ 1 2)\\n(bye)\\n' | " *CMD))
+      (make (while (line T) (link @))) ) )
+(test '("alive" "t")
+   (sort
+      (in (list *CMD "-setq *Term '((prinl \"t\") T)" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
+         (make (while (line T) (link @))) ) ) )
+(test '("alive" "t")
+   (sort
+      (in (list *CMD "-setq *Term '((prinl \"t\") 7)" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
+         (make (while (line T) (link @))) ) ) )
+(test T (call *CMD "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait 4000" "-bye 1"))
