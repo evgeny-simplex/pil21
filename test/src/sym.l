@@ -820,3 +820,36 @@
 (test "abc" (pre? (box) "abc"))
 (test "abc" (sub? (box) "abc"))
 (test NIL (sub? "b" "abc" 9))
+(test "ab" (text "a@0b" 1))
+
+
+### symbols with properties and tree shapes ###
+(let (S (intern "tstPropsSym")  B (box))
+   (put S 'a 1)
+   (put B 'a 1)
+   (test "tstPropsSym" (name S))
+   (test "tstPropsSym" (pack S))
+   (test '("t" "s" "t") (head 3 (chop S)))
+   (test NIL (sp? S))
+   (test NIL (box? S))
+   (test B (box? B))
+   (test S (intern S))
+   (test NIL (chop B)) )
+(test T (and (num? (getd 'ext:Zval)) T))
+(let Y (box)
+   (set Y (7))
+   (test (7) (meta (list Y) 0)) )
+(symbols (symbols 'tstNsL 'pico))
+(let L
+   (symbols '(tstNsL)
+      (make
+         (for N 200
+            (link (intern (pack "tstLongName" (% (* N 7919) 1009)))) )
+         (for N 200
+            (link (intern (pack "s" (% (* N 7919) 1009)))) ) ) )
+   (for S L
+      (put S 'a 1) )
+   (symbols '(tstNsL)
+      (for N 400
+         (zap (get L (inc (% (* N 7) 400)))) ) )
+   (test NIL (all 'tstNsL)) )
