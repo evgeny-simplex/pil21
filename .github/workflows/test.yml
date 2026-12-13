@@ -56,7 +56,7 @@ jobs:
           (msg 'end)
           (bye)
           EOF
-          gdb -batch -ex run -ex bt --args bin/picolisp "$RUNNER_TEMP/y1.l" 2>&1 | tail -30
+          gdb -batch -ex run -ex bt --args bin/picolisp lib.l "$RUNNER_TEMP/y1.l" 2>&1 | tail -30
           cat > "$RUNNER_TEMP/y2.l" <<'EOF'
           (msg 'start)
           (setq R (co 'tstF (msg 'F1 (co 'tstE (msg 'E1 (yield 1)) (msg 'E2 (yield 3 T)))) 5))
@@ -65,7 +65,7 @@ jobs:
           (msg 'end)
           (bye)
           EOF
-          gdb -batch -ex run -ex bt --args bin/picolisp "$RUNNER_TEMP/y2.l" 2>&1 | tail -30
+          gdb -batch -ex run -ex bt --args bin/picolisp lib.l "$RUNNER_TEMP/y2.l" 2>&1 | tail -30
       - name: Coroutine overflow diagnostics
         if: matrix.n == 22
         run: |
