@@ -424,6 +424,14 @@
 (test NIL (< (circ 1) (circ 1)))
 (test T (< (circ 1) (circ 1 1)))
 (test T (> (circ 1 1) (circ 1)))
+(test NIL (= -100000000000000000000 100000000000000000000))
+(test NIL (= (>> -64 1) (>> -128 1)))
+(test NIL (= "abcdefghijklmnopq" "abcdefghijklmnopr"))
+(test T (= (circ 1 2) (circ 1 2)))
+(test NIL (= (circ 1) (circ 1 1)))
+(test NIL (= (circ 1 1) (circ 1)))
+(test T (= (cons 0 (circ 1 2)) (cons 0 (circ 1 2))))
+(test NIL (= (cons 0 (circ 1 2)) (cons 0 (circ 1 3))))
 
 
 ### uncaught errors and dbg ###
