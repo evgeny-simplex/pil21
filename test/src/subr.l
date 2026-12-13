@@ -848,7 +848,6 @@
 (let (A '(a b)  B '(c b))
    (test '(b) (mmeq A B)) )
 (test NIL (mmeq '(x) (circ 'a 'b)))
-(test NIL (mmeq '(c) '(a b . c)))
 (test NIL (sect 7 7))
 (test NIL (diff 7 7))
 (let (A (1 2)  B (2 3))

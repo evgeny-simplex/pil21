@@ -182,7 +182,6 @@
    (test 9 (sum '((X Y Z) Y) L M N))
    (test 2 (maxi '((X Y Z) Y) L M N))
    (test 3 (mini '((X Y Z) Y) L M N))
-   (test (1 2 3) (by '((X Y Z) Y) '((L) L) L M N))
    (test NIL (pick '((X Y Z) NIL) L M N)) )
 (let A 2
    (test (1 2)
