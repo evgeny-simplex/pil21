@@ -515,6 +515,32 @@
 (test "a" (in (tmp "echo6") (line T)))
 
 
+### descriptors and ctl ###
+(out (tmp "o1")
+   (out (tmp "o2")
+      (out -1 (prin "x")) ) )
+(test "x" (in (tmp "o1") (line T)))
+(in (tmp "o1")
+   (in (tmp "o2")
+      (test "x" (in -1 (line T))) ) )
+(for N (-99 99999)
+   (test "Bad FD" (catch '("Bad FD") (in N (char))))
+   (test "Bad FD" (catch '("Bad FD") (out N (prin)))) )
+(test "Bad FD" (catch '("Bad FD") (in 1 (char))))
+(test "Bad FD" (catch '("Bad FD") (out 0 (prin))))
+(test NIL (open "/nonexistent/x"))
+(test NIL (close 99999))
+(let F (open (tmp "o1") T)
+   (test "x" (in F (line T)))
+   (test F (close F)) )
+(test 7 (out NIL 7))
+(test 7 (out (tmp "ctl") (ctl T 7)))
+(test 7 (in (tmp "ctl") (ctl NIL 7)))
+(test 7 (ctl (pack "+" (tmp "ctl2")) 7))
+(err "/dev/null"
+   (test T (out '("/nonexistent/cmd") T)) )
+
+
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
 (test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3")
