@@ -39,6 +39,8 @@
 ### all ###
 (test '(test)
    (filter '((S) (= S "test")) (all)) )
+(test T (== (cadr (val (car (symbols)))) (all '(NIL))))
+(test T (== (cddr (val (car (symbols)))) (all '(NIL . T))))
 
 
 ### symbols nsp ###
@@ -55,6 +57,11 @@
 (when symbols
    (test 1 myLib~Foo)
    (test NIL (nsp 'myLib~Foo)) )
+
+(test '(tstNsT pico)
+   (pipe
+      (call *CMD "-symbols T 'tstNsT 'pico" "-println (symbols)" "-bye")
+      (read) ) )
 
 ### intern ###
 (test car (val (intern (pack "c" "a" "r"))))
