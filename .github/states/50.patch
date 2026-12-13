@@ -1,0 +1,489 @@
+diff --git a/src/apply.l b/src/apply.l
+index 3518dae..183d2a0 100644
+--- a/src/apply.l
++++ b/src/apply.l
+@@ -714,4 +714,4 @@
+          null )
+       (T
+          (let Nm (name (val (tail (xSym @))))
+-            (strdup (bufString Nm (b8 (bufSize Nm)))) ) ) ) )
++            (strdup (bufString Nm (b8 (bufChk 0 (bufSize Nm))))) ) ) ) )
+diff --git a/src/big.l b/src/big.l
+index b88eb1d..75aa40a 100644
+--- a/src/big.l
++++ b/src/big.l
+@@ -994,6 +994,7 @@
+             (inc 'Len 20)
+             (setq N (val (big N))) ) )  # Add length of 'digit'
+       (setq Len (/ Len 18))  # Divide by 18 (rounded), word count
++      (bufChk 0 (* 16 Len))
+       (let (Acc (b64 Len)  TopA Acc)
+          # Build BCD
+          (let (Inc (b64 Len)  TopI Inc)
+diff --git a/src/db.l b/src/db.l
+index 0cbc464..365e458 100644
+--- a/src/db.l
++++ b/src/db.l
+@@ -180,7 +180,7 @@
+    (let
+       (Db: (dbFile (val $DbFile))
+          Siz (Db: siz)
+-         P (b8 Siz) )
++         P (b8 (bufChk 0 (i64 Siz))) )
+       (blkPeek 0 P (* 2 BLK))  # Read 'free' and 'next' from block zero
+       (let N (getAdr P)
+          (cond
+@@ -421,7 +421,7 @@
+             ((dbFile Db) drt NO)
+             (? (=0 (dec 'C)))
+             (setq Db (ofs Db (dbFile T))) ) )
+-      (let (Blk (b8 BLK)  Buf (b8 (val $MaxBlkSize)))
++      (let (Blk (b8 BLK)  Buf (b8 (bufChk Exe (i64 (val $MaxBlkSize)))))
+          (loop
+             (unless (== (fread Blk 2 1 Log) 1)  # Get file number
+                (jnlErr Exe) )
+@@ -480,7 +480,7 @@
+          (let
+             (Nm (xName Sym1)  # DB name
+                Len (pathSize Nm)
+-               Buf (pathString Nm (b8 (+ Len 4)))  # 4 bytes for AO file number
++               Buf (pathString Nm (b8 (bufChk Exe (+ Len 4))))  # 4 bytes for AO file number
+                End (ofs Buf (dec Len))
+                Siz (dbFile T) )  # Default to single dbFile
+             (when (pair Dbs)
+@@ -512,7 +512,7 @@
+                            (let
+                               (N (shl (i32 BLKSIZE) (Db: sh))
+                                  Stk (stack)
+-                                 Blk (b8 (Db: siz N)) )
++                                 Blk (b8 (bufChk Exe (i64 (Db: siz N)))) )
+                               (memset Blk 0 (i64 N) T)  # 'free' is null
+                               (setAdr
+                                  (if (== (Db:) (val $DbFiles))  # First file
+@@ -546,13 +546,13 @@
+                   $DbBlock (alloc (val $DbBlock) (i64 Max)) ) ) )
+          (unless (nil? Sym2)  # Replication journal
+             (let Nm (xName Sym2)  # Journal name
+-               (unless (fopen (pathString Nm (b8 (pathSize Nm))) ($ "a"))
++               (unless (fopen (pathString Nm (b8 (bufChk Exe (pathSize Nm)))) ($ "a"))
+                   (openErr Exe Sym2) )
+                (set $DbJnl @)
+                (closeOnExec Exe (fileno @)) ) )
+          (unless (nil? Sym3)  # Transaction log
+             (let Nm (xName Sym3)  # Transaction log name
+-               (unless (fopen (pathString Nm (b8 (pathSize Nm))) ($ "a+"))
++               (unless (fopen (pathString Nm (b8 (bufChk Exe (pathSize Nm)))) ($ "a+"))
+                   (openErr Exe Sym3) )
+                (set $DbLog @)
+                (closeOnExec Exe (fileno @))
+@@ -563,6 +563,7 @@
+ 
+ # (pool2 'sym . prg) -> any
+ (de _Pool2 (Exe)
++   (bufChk Exe (* 4 (i64 (val $DBs))))
+    (let
+       (X (cdr Exe)
+          Sym (evSym X)
+@@ -580,7 +581,7 @@
+             (setq Db (ofs Db (dbFile T))) ) )
+       (let
+          (Len (pathSize Nm)
+-            Buf (pathString Nm (b8 (+ Len 4)))  # 4 bytes for AO file number
++            Buf (pathString Nm (b8 (bufChk Exe (+ Len 4))))  # 4 bytes for AO file number
+             End (ofs Buf (dec Len)) )
+          (let (Db (val $DbFiles)  I (i32 0))  # Iterate DB files
+             (loop
+@@ -609,7 +610,7 @@
+          Sym (evSym X)
+          Jnl (val $DbJnl)
+          Log (val $DbLog)
+-         Buf (b8 (val $MaxBlkSize))
++         Buf (b8 (bufChk Exe (i64 (val $MaxBlkSize))))
+          Blk (b8 BLK) )
+       (stkChk Exe)
+       (when (t? Sym)
+@@ -618,7 +619,7 @@
+       (loop
+          (let
+             (Nm (xName Sym)  # Journal name
+-               Fp (fopen (pathString Nm (b8 (pathSize Nm))) ($ "r")) )
++               Fp (fopen (pathString Nm (b8 (bufChk Exe (pathSize Nm)))) ($ "r")) )
+             (unless Fp
+                (openErr Exe Sym) )
+             (while (ge0 (getc_unlocked Fp))
+@@ -1109,7 +1110,7 @@
+             (Z @
+                Out (val $OutFile)
+                Nm (xName (cdr Z))
+-               S (pathString Nm (b8 (pathSize Nm)))
++               S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
+                Out: (outFile (b8+ (outFile T))) )
+             (when (lt0 (openWrAppend S))
+                (openErr Exe (cdr Z)) )
+diff --git a/src/dec.l b/src/dec.l
+index 6ce5a72..c06ce0e 100644
+--- a/src/dec.l
++++ b/src/dec.l
+@@ -469,9 +469,7 @@ box64 eval run)
+    (when (> (val $StkLimit) (stack))
+       (stkErr Exe) ) )
+ 
+-(inline bufChk (Exe N)
+-   (when (> (ofs (val $StkLimit) N) (stack))
+-      (stkErr Exe) ) )
++(de i64 bufChk (any i64))
+ 
+ (inline sigChk (Exe)
+    (when (volatile $Signal)
+diff --git a/src/ext.l b/src/ext.l
+index a806966..bd88381 100644
+--- a/src/ext.l
++++ b/src/ext.l
+@@ -193,8 +193,8 @@
+          (while (pair L)
+             (needCnt Exe (++ L))
+             (inc 'Len) ) )
++      (bufChk Exe (* 8 Len))
+       (let Arr (b64 Len)
+-         (stkChk Exe)
+          (let I 0
+             (loop
+                (set (ofs Arr I) (int (++ Lst)))
+diff --git a/src/io.l b/src/io.l
+index e24a9aa..66fb478 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -758,7 +758,7 @@ selectErr)
+ # (path 'any) -> sym
+ (de _Path (Exe)
+    (let Nm (xName (evSym (cdr Exe)))
+-      (mkStr (pathString Nm (b8 (pathSize Nm)))) ) )
++      (mkStr (pathString Nm (b8 (bufChk Exe (pathSize Nm))))) ) )
+ 
+ (local) (pollfd hasData inReady getBlk waitFd)
+ 
+@@ -1102,7 +1102,7 @@ selectErr)
+       ((sym? X)
+          (let
+             (Nm (xName X)
+-               S (pathString Nm (b8 (pathSize Nm)))
++               S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
+                Fd T )
+             (while (lt0 (setq Fd (openRd S)))
+                (unless (== (gErrno) EINTR)
+@@ -1111,18 +1111,19 @@ selectErr)
+             (closeOnExec Exe Fd)
+             (pushInFile Io (initInFile Fd (strdup S)) 1) ) )
+       (T  # Pipe
++         (bufChk Exe (* 8 (inc (length X))))
+          (let
+             (Pfd (b32 2)
+                Av (b8* (inc (length X)))
+                Cmd (xName (xSym (car X))) )
+             (when (lt0 (pipe Pfd))
+                (pipeErr Exe) )
+-            (set Av (pathString Cmd (b8 (pathSize Cmd))))
++            (set Av (pathString Cmd (b8 (bufChk Exe (pathSize Cmd)))))
+             (let A Av
+                (while (pair (shift X))
+                   (let Nm (xName (xSym (car X)))
+                      (set (inc 'A)
+-                        (bufString Nm (b8 (bufSize Nm))) ) ) )
++                        (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) ) ) )
+                (set (inc 'A) null) )
+             (cond
+                ((lt0 (fork)) (forkErr Exe))
+@@ -1166,7 +1167,7 @@ selectErr)
+       ((sym? X)
+          (let
+             (Nm (xName X)
+-               S (pathString Nm (b8 (pathSize Nm)))
++               S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
+                Flg (== (val S) (char "+"))
+                Fd T )
+             (when Flg
+@@ -1178,18 +1179,19 @@ selectErr)
+             (closeOnExec Exe Fd)
+             (pushOutFile Io (initOutFile Fd) 1) ) )
+       (T  # Pipe
++         (bufChk Exe (* 8 (inc (length X))))
+          (let
+             (Pfd (b32 2)
+                Av (b8* (inc (length X)))
+                Cmd (xName (xSym (car X))) )
+             (when (lt0 (pipe Pfd))
+                (pipeErr Exe) )
+-            (set Av (pathString Cmd (b8 (pathSize Cmd))))
++            (set Av (pathString Cmd (b8 (bufChk Exe (pathSize Cmd)))))
+             (let A Av
+                (while (pair (shift X))
+                   (let Nm (xName (xSym (car X)))
+                      (set (inc 'A)
+-                        (bufString Nm (b8 (bufSize Nm))) ) ) )
++                        (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) ) ) )
+                (set (inc 'A) null) )
+             (cond
+                ((lt0 (fork)) (forkErr Exe))
+@@ -1216,7 +1218,7 @@ selectErr)
+             (dup ((outFile (val $OutFile)) fd))
+             (let
+                (Nm (xName X)
+-                  S (pathString Nm (b8 (pathSize Nm)))
++                  S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
+                   Flg (== (val S) (char "+")) )
+                (when Flg
+                   (setq S (ofs S 1)) )
+@@ -1242,7 +1244,7 @@ selectErr)
+          (T
+             (let
+                (Nm (xName X)
+-                  S (pathString Nm (b8 (pathSize Nm)))
++                  S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
+                   Flg (== (val S) (char "+")) )
+                (when Flg
+                   (setq S (ofs S 1)) )
+@@ -1684,7 +1686,7 @@ selectErr)
+          (T
+             (let
+                (Nm (xName Set)
+-                  S (bufString Nm (b8 (bufSize Nm))) )
++                  S (bufString Nm (b8 (bufChk 0 (bufSize Nm)))) )
+                (if
+                   (or
+                      (== C (char "+"))
+@@ -1826,7 +1828,7 @@ selectErr)
+          L
+          (link
+             (push Y NIL 0  # [sym link ix str]
+-               (any (bufString Nm (b8 (bufSize Nm)))) ) )
++               (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) )
+          P L )
+       (while (pair (shift X))
+          (setq
+@@ -1835,7 +1837,7 @@ selectErr)
+             L
+             (link
+                (push Y NIL 0  # [sym link ix str]
+-                  (any (bufString Nm (b8 (bufSize Nm)))) ) ) )
++                  (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) ) )
+          (inc 'N) )
+       (unless (val $Chr)
+          (call $Get) )
+@@ -1866,7 +1868,7 @@ selectErr)
+    (let
+       (X (cdr Exe)
+          Nm (xName (evSym X))
+-         S (bufString Nm (b8 (bufSize Nm))) )
++         S (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
+       (let C (if (val $Chr) @ (call $Get))
+          (cond
+             ((or (lt0 C) (strchr S C))
+@@ -2219,7 +2221,7 @@ selectErr)
+    (let
+       (X (cdr Exe)
+          Nm (xName (evSym X))
+-         S (pathString Nm (b8 (pathSize Nm)))
++         S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
+          Flg (nil? (eval (cadr X))) )
+       (loop
+          (? (ge0 (if Flg (openRdWrCreate S) (openRd S)))
+@@ -2276,7 +2278,7 @@ selectErr)
+                   L
+                   (link
+                      (push Y NIL 0  # [sym link ix str]
+-                        (any (bufString Nm (b8 (bufSize Nm)))) ) )
++                        (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) )
+                   P L )
+                (while (pair X)
+                   (setq
+@@ -2285,7 +2287,7 @@ selectErr)
+                      L
+                      (link
+                         (push Y NIL 0  # [sym link ix str]
+-                           (any (bufString Nm (b8 (bufSize Nm)))) ) ) )
++                           (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) ) )
+                   (inc 'N) )
+                (unless (val $Chr)
+                   (call $Get) )
+diff --git a/src/lib.c b/src/lib.c
+index cf899c7..a05a677 100644
+--- a/src/lib.c
++++ b/src/lib.c
+@@ -679,6 +679,7 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
+ uint64_t ffiCall(ffi *p, uint64_t lst) {
+    uint64_t x, y, z;
+    int i, nargs = length(lst);
++   bufChk(0, 16 * nargs);
+    uint64_t value[nargs];
+    void *ptr[nargs];
+    uint64_t rc;
+@@ -693,7 +694,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
+             value[i] = (uint64_t)"";
+          else {
+             uint64_t nm = name(val(tail(x)));
+-            bufString(nm, (char*)(value[i] = (uint64_t)alloca(bufSize(nm))));
++            bufString(nm, (char*)(value[i] = (uint64_t)alloca(bufChk(0, bufSize(nm)))));
+          }
+       }
+       else if (car(x) == (uint64_t)(SymTab + T))  // Direct Lisp value
+@@ -706,7 +707,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
+       }
+       else if (!atom(y)) {  // Structure
+          int64_t d, n = car(car(y)) >> 4;
+-         char *q = alloca(n);
++         char *q = alloca(bufChk(0, n));
+ 
+          value[i] = (uint64_t)q;
+          for (;;) {
+diff --git a/src/main.l b/src/main.l
+index 28e7d92..a3b7894 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -355,6 +355,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+       ($ "Stack overflow")
+       null ) )
+ 
++(de i64 bufChk (Exe (i64 . N))
++   (when (> (ofs (val $StkLimit) N) (stack))
++      (stkErr Exe) )
++   N )
++
+ (de NIL argErr (Exe X)
+    (err Exe X ($ "Bad argument") null) )
+ 
+@@ -525,7 +530,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+ (de _Prompt (Exe)
+    (let (X (cdr Exe)  Nm (xName (evSym X)))
+       (prog2
+-         (set $LinePrmt (set $ContPrmt (bufString Nm (b8 (bufSize Nm)))))
++         (set $LinePrmt (set $ContPrmt (bufString Nm (b8 (bufChk Exe (bufSize Nm))))))
+          (run (cdr X))
+          (set $LinePrmt (set $ContPrmt null)) ) ) )
+ 
+@@ -765,7 +770,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+ (de i1 sharedLib (Sym)
+    (let
+       (Nm (xName Sym)
+-         S (bufString Nm (b8 (bufSize Nm)))
++         S (bufString Nm (b8 (bufChk 0 (bufSize Nm))))
+          P (strchr S (char ":")) )
+       (and
+          P
+@@ -773,7 +778,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+          (val 2 P)
+          (let N (val $PilLen)
+             (set P 0)
+-            (let (Len (strlen S)  Q (b8 (+ N Len (+ 4 3 1))))
++            (let (Len (strlen S)  Q (b8 (bufChk 0 (+ N Len (+ 4 3 1)))))
+                (if (strchr S (char "/"))
+                   (strcpy Q S)
+                   (when N
+@@ -1054,7 +1059,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+    (let
+       (X (cdr Exe)
+          Nm (xName (evSym X))
+-         Msg (bufString Nm (b8 (bufSize Nm))) )
++         Msg (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
+       (err 0
+          (if (atom (shift X))
+             0
+@@ -1067,13 +1072,13 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+    (let
+       (X (cdr Exe)
+          Nm (xName (evSym X))
+-         S (bufString Nm (b8 (bufSize Nm))) )
++         S (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
+       (if (atom (shift X))
+          (mkStr (getenv S))
+          (let (Y (evSym X)  Nm2 (xName Y))
+             (if
+                (setenv S
+-                  (bufString Nm2 (b8 (bufSize Nm2)))
++                  (bufString Nm2 (b8 (bufChk Exe (bufSize Nm2))))
+                   1 )
+                $Nil
+                Y ) ) ) ) )
+@@ -1092,7 +1097,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+          P (getcwd null 0) )
+       (if P
+          (prog1
+-            (if (lt0 (chdir (dirString Nm (b8 (pathSize Nm)))))
++            (if (lt0 (chdir (dirString Nm (b8 (bufChk Exe (pathSize Nm))))))
+                $Nil
+                (mkStr P) )
+             (free P) )
+@@ -1140,7 +1145,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+             $T )
+          (T
+             (let Nm (xName (xSym X))
+-               (if (reopenTty (bufString Nm (b8 (bufSize Nm))))
++               (if (reopenTty (bufString Nm (b8 (bufChk Exe (bufSize Nm)))))
+                   (let
+                      (In: (inFile (val (val $InFiles)))  # Stdin
+                         Out: (outFile (val 2 (val $OutFiles))) )  # Stdout
+@@ -1167,7 +1172,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+       (if
+          (getDir
+             (let Nm (xName (evSym X))
+-               (dirString Nm (b8 (pathSize Nm))) ) )
++               (dirString Nm (b8 (bufChk Exe (pathSize Nm)))) ) )
+          (let (P @  F (eval (car (shift X))))
+             (when (nil? F)
+                (while (== (val P) (char "."))
+@@ -1191,7 +1196,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+             (fileInfo
+                (nil? (eval (car (shift X))))
+                (== ZERO @)
+-               (dirString Nm (b8 (pathSize Nm)))
++               (dirString Nm (b8 (bufChk Exe (pathSize Nm))))
+                Size ) )
+          $Nil
+          (let N @
+@@ -1450,7 +1455,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                ((pair Fun) (argErr Exe Fun))
+                (T
+                   (let Nm (xName Fun)
+-                     (unless (ffiPrep Lib (bufString Nm (b8 (bufSize Nm))) Args)
++                     (unless (ffiPrep Lib (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) Args)
+                         (err Exe 0 ($ "Bad ffi") null) )
+                      (set Fun (box64 (i64 @)))
+                      @ ) ) )
+@@ -1526,7 +1531,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                (set Y ZERO)
+                null )  # RTLD_DEFAULT
+             (T
+-               (unless (dlOpen (pathString @ (b8 (pathSize @))))
++               (unless (dlOpen (pathString @ (b8 (bufChk Exe (pathSize @)))))
+                   (err Exe Y ($ "[DLL] %s") (dlerror)) )
+                (set Y (box64 (i64 @)))
+                @ ) )
+@@ -1826,7 +1831,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+             (clear_history)
+             (while (pair Z)
+                (let (Nm (xName (xSym (++ Z)))  Stk (stack))
+-                  (add_history (bufString Nm (b8 (bufSize Nm))) )
++                  (add_history (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
+                   (stack Stk) ) )
+             Y ) ) ) )
+ 
+@@ -2012,7 +2017,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                   (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
+                   (print E)
+                   (let Nm (name (val (tail (endString))))
+-                     (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
++                     (any (strdup (bufString Nm (b8 (bufChk 0 (bufSize Nm)))))) ) ) )
+             (T  # 3: reflect
+                (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
+       (longjmp SoRst 1) ) )
+diff --git a/src/pico.h b/src/pico.h
+index ea9d9e5..69ced63 100644
+--- a/src/pico.h
++++ b/src/pico.h
+@@ -64,6 +64,7 @@ int32_t bufSize(uint64_t);
+ char *bufString(uint64_t, char*);
+ uint64_t natBuf(uint64_t, char*);
+ uint64_t natRetBuf(uint64_t, char**);
++int64_t bufChk(uint64_t, int64_t);
+ 
+ void argErr(uint64_t, uint64_t) __attribute__ ((noreturn));
+ void err(uint64_t, uint64_t, char*, char*) __attribute__ ((noreturn));

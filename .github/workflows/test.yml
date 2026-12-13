@@ -3,8 +3,16 @@ name: test
 on: [push]
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04
+  states:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+        os: [ubuntu-24.04]
+        include:
+          - n: 53
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Build on Linux
@@ -12,18 +20,70 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
+      - name: Apply states
+        run: |
+          for i in $(seq 34 ${{ matrix.n }}); do
+            git apply .github/states/$i.patch
+          done
+      - name: Generate and rebuild
+        run: |
           make -C src -B base.ll ext.ll ht.ll
           make -C src
       - uses: actions/upload-artifact@v4
         with:
-          name: generated-ubuntu-24.04
+          name: generated-${{ matrix.os }}-${{ matrix.n }}
           path: |
             src/base.ll
             src/ext.ll
             src/ht.ll
             lib/map
       - name: Test
+        run: ./pil lib/test.l -bye +
+      - name: Test from another directory
+        if: matrix.n == 53
         run: |
-          set -o pipefail
-          ./pil .github/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
-          ! grep -a FAILED out.txt
+          cd /tmp
+          "$GITHUB_WORKSPACE/pil" @lib/test.l -bye +
+  macos:
+    needs: states
+    if: always()
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply states
+        run: |
+          for i in $(seq 34 53); do
+            git apply .github/states/$i.patch
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated-ubuntu-24.04-53
+          path: gen
+      - name: Build on macOS
+        run: |
+          cp gen/src/base.ll gen/src/ext.ll gen/src/ht.ll src/
+          cp gen/lib/map lib/map
+          brew install llvm readline libffi openssl pkgconf
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          touch src/*.ll
+          make -C src -f Makefile.macos CC=clang
+      - name: Test
+        run: ./pil lib/test.l -bye +
+  bug19:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 1fad458fe14fad94ff377b5f994d70f1f393c53a
+          path: b19
+      - name: Build the bug 19 test commit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          make -C b19/src
+      - name: Test, keeping going after failures
+        run: |
+          cd b19
+          ./pil ../.github/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED'

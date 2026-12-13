@@ -1,13 +1,13 @@
 diff --git a/src/io.l b/src/io.l
-index 8a676e6..f50d37a 100644
+index 66fb478..689ac33 100644
 --- a/src/io.l
 +++ b/src/io.l
-@@ -2619,7 +2619,7 @@ selectErr)
+@@ -2644,7 +2644,7 @@ selectErr)
                    (binPrint Y)
                    (cnt (- (val $Ptr) P)) )
                 (set $GetBin (fun (i32) getPlio))
--               (if (binRead) @ $Nil) )
-+               (binRead) )
+-               (binRead) )
++               (if (binRead) @ $Nil) )
              (set $Ptr Ptr  $End End) ) ) ) )
  
  # (rd ['sym]) -> any

@@ -1,0 +1,65 @@
+diff --git a/doc/refP.html b/doc/refP.html
+index 60701f2..2d86136 100644
+--- a/doc/refP.html
++++ b/doc/refP.html
+@@ -363,10 +363,12 @@ href="refR.html#replace">replace</a></code>.
+ -> (a b c d e 777)
+ </pre></dd>
+ 
+-<dt><a id="plio"><code>(plio 'num) -> any</code></a></dt>
++<dt><a id="plio"><code>(plio 'num ['cnt]) -> any</code></a></dt>
+ <dt><code>(plio 'num 'cnt 'any) -> cnt</code></dt>
+ <dd>The first form returns one item stored in PLIO format at the memory location
+-pointed to by <code>num</code>. The second form stores an item <code>any</code>
++pointed to by <code>num</code>. If <code>cnt</code> is given, it reads at most
++<code>cnt</code> bytes, and returns <code>NIL</code> if the item does not end
++within them. The second form stores an item <code>any</code>
+ in a buffer of size <code>cnt</code>. See also <code><a
+ href="refB.html#byte">byte</a></code> and <code><a
+ href="refS.html#struct">struct</a></code>.
+diff --git a/lib/net.l b/lib/net.l
+index 7f833d4..0100592 100644
+--- a/lib/net.l
++++ b/lib/net.l
+@@ -193,4 +193,4 @@
+                         Val )
+                      (setq P (struct (+ P ai_next) 'P)) ) ) ) )
+          ((ge0 (%@ "recv" 'N X Buf UDPMAX 0))
+-            (plio Buf) ) ) ) )
++            (plio Buf @) ) ) ) )
+diff --git a/src/io.l b/src/io.l
+index 689ac33..42a2188 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -2616,8 +2616,10 @@ selectErr)
+ 
+ (de i32 getPlio ()
+    (let P (val $Ptr)
+-      (set $Ptr (inc P))
+-      (i32 (val P)) ) )
++      (if (== P (val $End))
++         -1
++         (set $Ptr (inc P))
++         (i32 (val P)) ) ) )
+ 
+ (de void putPlio ((i8 . B))
+    (let P (val $Ptr)
+@@ -2636,14 +2638,16 @@ selectErr)
+             $Extn (val $ExtN)  # Set external symbol offset
+             $Ptr P )
+          (prog1
+-            (if (pair X)
++            (if (pair (cdr X))
+                (let (N (evCnt Exe X)  Y (eval (car (shift X))))
+                   (set
+                      $PutBin (fun (void i8) putPlio)
+                      $End (ofs P N) )
+                   (binPrint Y)
+                   (cnt (- (val $Ptr) P)) )
+-               (set $GetBin (fun (i32) getPlio))
++               (set
++                  $GetBin (fun (i32) getPlio)
++                  $End (if (pair X) (ofs P (evCnt Exe X)) (i8* null)) )
+                (if (binRead) @ $Nil) )
+             (set $Ptr Ptr  $End End) ) ) ) )
+ 

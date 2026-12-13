@@ -12890,9 +12890,8 @@ $6:
   %27 = phi i64 [%5, %$4] ; # B
 ; # (sub1 B A)
   %28 = call i64 @sub1(i64 %27, i64 %26)
-; # (x| (sub1 B A) 8)
-  %29 = xor i64 %28, 8
-; # (any (x| (sub1 B A) 8))
+; # (sign (sub1 B A))
+  %29 = or i64 %28, 8
   br label %$7
 $7:
   %30 = phi i64 [%22, %$10], [%26, %$6] ; # A
@@ -15929,7 +15928,7 @@ $4:
 
 define i64 @decs(i64) align 8 {
 $1:
-; # (if (sign? A) (any (x| (addu (pos A) ONE) 8)) (subu A ONE))
+; # (if (sign? A) (sign (addu (pos A) ONE)) (subu A ONE))
 ; # (sign? A)
   %1 = and i64 %0, 8
   %2 = icmp ne i64 %1, 0
@@ -15940,9 +15939,8 @@ $2:
   %4 = and i64 %3, -9
 ; # (addu (pos A) ONE)
   %5 = call i64 @addu(i64 %4, i64 18)
-; # (x| (addu (pos A) ONE) 8)
-  %6 = xor i64 %5, 8
-; # (any (x| (addu (pos A) ONE) 8))
+; # (sign (addu (pos A) ONE))
+  %6 = or i64 %5, 8
   br label %$4
 $3:
   %7 = phi i64 [%0, %$1] ; # A
