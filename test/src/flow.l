@@ -500,6 +500,16 @@
 (test '("restored" next)
    (in (list "sh" "-c" (pack *CMD " " (tmp "coStop.l") " 2>&1"))
       (list (line T) (read)) ) )
+(out (tmp "coErr2.l")
+   (println '(co 'tstC (err "/dev/null" (err "/dev/null" (co 'tstA (yield 1 T))))))
+   (println '(co 'tstC))
+   (println '(co 'tstD (err "/dev/null" (err "/dev/null" (yield 2)))))
+   (println '(co 'tstD))
+   (println '(out 2 (prinl "restored")))
+   (println '(bye)) )
+(test "restored"
+   (in (list "sh" "-c" (pack *CMD " " (tmp "coErr2.l") " 2>&1"))
+      (line T) ) )
 
 
 ### exec ###
