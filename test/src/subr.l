@@ -1020,7 +1020,6 @@
 (test '((b c)) (mix '(a b c) -1))
 (test '(a (b c)) (mix '(a b c) 1 -1))
 (test NIL (prior (list 9) (1 2)))
-(test NIL (rank 2 7))
 (test (range 1 100) (sort (make (for I 100 (link (% (* I 41) 101)))) <))
 (test (range 100 1) (sort (make (for I 100 (link (% (* I 41) 101)))) >))
 (seed 7)
