@@ -3403,6 +3403,8 @@ $3:
 
 define void @err(i64, i64, i8*, i8*) align 8 {
 $1:
+; # (restoreTree)
+  call void @restoreTree()
 ; # (set $Up (if Exe @ $Nil))
 ; # (if Exe @ $Nil)
   %4 = icmp ne i64 %0, 0
@@ -51713,16 +51715,16 @@ $1:
   %37 = bitcast i8* %0 to i8**
   %38 = load i8*, i8** %37
   store i8* %38, i8** bitcast (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 48) to i8**)
-; # (i64 C)
-  %39 = sext i32 %1 to i64
-; # (cnt (i64 C))
+; # (i64u C)
+  %39 = zext i32 %1 to i64
+; # (cnt (i64u C))
   %40 = shl i64 %39, 4
   %41 = or i64 %40, 2
-; # (consStr (cnt (i64 C)))
+; # (consStr (cnt (i64u C)))
   %42 = call i64 @consStr(i64 %41)
   %43 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 472) to i64) to i64*
   store i64 %42, i64* %43
-; # (if D (consStr (cnt (i64 @))) $Nil)
+; # (if D (consStr (cnt (i64u @))) $Nil)
   %44 = icmp ne i32 %2, 0
   br i1 %44, label %$2, label %$3
 $2:
@@ -51732,12 +51734,12 @@ $2:
   %48 = phi i64 [%4, %$1] ; # At
   %49 = phi i64 [%14, %$1] ; # At2
   %50 = phi i64 [%24, %$1] ; # At3
-; # (i64 @)
-  %51 = sext i32 %2 to i64
-; # (cnt (i64 @))
+; # (i64u @)
+  %51 = zext i32 %2 to i64
+; # (cnt (i64u @))
   %52 = shl i64 %51, 4
   %53 = or i64 %52, 2
-; # (consStr (cnt (i64 @)))
+; # (consStr (cnt (i64u @)))
   %54 = call i64 @consStr(i64 %53)
   br label %$4
 $3:
@@ -60385,7 +60387,7 @@ $39:
   %216 = phi i32 [%201, %$27] ; # C
   %217 = phi i64 [%202, %$27] ; # Nm
   %218 = phi i8* [%203, %$27] ; # S
-; # (when (== C (char "\\")) (call $Get))
+; # (when (== C (char "\\")) (setq C (call $Get)))
 ; # (== C (char "\\"))
   %219 = icmp eq i32 %216, 92
   br i1 %219, label %$41, label %$42
@@ -60402,7 +60404,7 @@ $41:
 $42:
   %227 = phi i64 [%214, %$39], [%220, %$41] ; # Set
   %228 = phi i32 [%215, %$39], [%221, %$41] ; # Cmt
-  %229 = phi i32 [%216, %$39], [%222, %$41] ; # C
+  %229 = phi i32 [%216, %$39], [%226, %$41] ; # C
   %230 = phi i64 [%217, %$39], [%223, %$41] ; # Nm
   %231 = phi i8* [%218, %$39], [%224, %$41] ; # S
 ; # (let P (push 4 NIL ZERO NIL) (link (ofs P 2) T) (loop (byteSym (i...
@@ -60531,7 +60533,7 @@ $56:
   %308 = phi i64 [%301, %$44] ; # Nm
   %309 = phi i8* [%302, %$44] ; # S
   %310 = phi i64* [%303, %$44] ; # P
-; # (when (== C (char "\\")) (call $Get))
+; # (when (== C (char "\\")) (setq C (call $Get)))
 ; # (== C (char "\\"))
   %311 = icmp eq i32 %307, 92
   br i1 %311, label %$58, label %$59
@@ -60549,7 +60551,7 @@ $58:
 $59:
   %320 = phi i64 [%305, %$56], [%312, %$58] ; # Set
   %321 = phi i32 [%306, %$56], [%313, %$58] ; # Cmt
-  %322 = phi i32 [%307, %$56], [%314, %$58] ; # C
+  %322 = phi i32 [%307, %$56], [%319, %$58] ; # C
   %323 = phi i64 [%308, %$56], [%315, %$58] ; # Nm
   %324 = phi i8* [%309, %$56], [%316, %$58] ; # S
   %325 = phi i64* [%310, %$56], [%317, %$58] ; # P
@@ -76938,6 +76940,78 @@ $3:
   store i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), i64* %28
   ret void
 }
+@$ExtTos = global i64 0
+@$ExtNode = global i64 0
+
+define void @restoreTree() align 8 {
+$1:
+; # (let (Tos (val $ExtTos) P (val $ExtNode)) (while Tos (let (X (& T...
+; # (val $ExtTos)
+  %0 = load i64, i64* @$ExtTos
+; # (val $ExtNode)
+  %1 = load i64, i64* @$ExtNode
+; # (while Tos (let (X (& Tos -9) Y (cdr X)) (if (& Tos 8) (prog (set...
+  br label %$2
+$2:
+  %2 = phi i64 [%0, %$1], [%29, %$7] ; # Tos
+  %3 = phi i64 [%1, %$1], [%31, %$7] ; # P
+  %4 = icmp ne i64 %2, 0
+  br i1 %4, label %$3, label %$4
+$3:
+  %5 = phi i64 [%2, %$2] ; # Tos
+  %6 = phi i64 [%3, %$2] ; # P
+; # (let (X (& Tos -9) Y (cdr X)) (if (& Tos 8) (prog (setq Tos (cdr ...
+; # (& Tos -9)
+  %7 = and i64 %5, -9
+; # (cdr X)
+  %8 = inttoptr i64 %7 to i64*
+  %9 = getelementptr i64, i64* %8, i32 1
+  %10 = load i64, i64* %9
+; # (if (& Tos 8) (prog (setq Tos (cdr Y)) (set 2 Y P)) (setq Tos (ca...
+; # (& Tos 8)
+  %11 = and i64 %5, 8
+  %12 = icmp ne i64 %11, 0
+  br i1 %12, label %$5, label %$6
+$5:
+  %13 = phi i64 [%5, %$3] ; # Tos
+  %14 = phi i64 [%6, %$3] ; # P
+  %15 = phi i64 [%7, %$3] ; # X
+  %16 = phi i64 [%10, %$3] ; # Y
+; # (cdr Y)
+  %17 = inttoptr i64 %16 to i64*
+  %18 = getelementptr i64, i64* %17, i32 1
+  %19 = load i64, i64* %18
+; # (set 2 Y P)
+  %20 = inttoptr i64 %16 to i64*
+  %21 = getelementptr i64, i64* %20, i32 1
+  store i64 %14, i64* %21
+  br label %$7
+$6:
+  %22 = phi i64 [%5, %$3] ; # Tos
+  %23 = phi i64 [%6, %$3] ; # P
+  %24 = phi i64 [%7, %$3] ; # X
+  %25 = phi i64 [%10, %$3] ; # Y
+; # (car Y)
+  %26 = inttoptr i64 %25 to i64*
+  %27 = load i64, i64* %26
+; # (set Y P)
+  %28 = inttoptr i64 %25 to i64*
+  store i64 %23, i64* %28
+  br label %$7
+$7:
+  %29 = phi i64 [%19, %$5], [%27, %$6] ; # Tos
+  %30 = phi i64 [%14, %$5], [%23, %$6] ; # P
+  %31 = phi i64 [%15, %$5], [%24, %$6] ; # X
+  %32 = phi i64 [%16, %$5], [%25, %$6] ; # Y
+  %33 = phi i64 [%14, %$5], [%23, %$6] ; # ->
+  br label %$2
+$4:
+  %34 = phi i64 [%2, %$2] ; # Tos
+  %35 = phi i64 [%3, %$2] ; # P
+; # (set $ExtTos 0)
+  store i64 0, i64* @$ExtTos
+  ret void
+}
 
 define i64 @_Commit(i64) align 8 {
 $1:
@@ -77125,7 +77199,7 @@ $17:
   %107 = phi i64 [%86, %$15] ; # Tos
   %108 = phi i64 [%87, %$15] ; # P
   %109 = phi i64 [0, %$15] ; # ->
-; # (loop (let (Nm (name (& (val (tail (val P))) -9)) N (add Nm Nm)) ...
+; # (loop (set $ExtTos Tos $ExtNode P) (let (Nm (name (& (val (tail (...
   br label %$18
 $18:
   %110 = phi i64 [%103, %$17], [%310, %$38] ; # Exe
@@ -77134,6 +77208,9 @@ $18:
   %113 = phi i1 [%106, %$17], [%313, %$38] ; # Notify
   %114 = phi i64 [%107, %$17], [%314, %$38] ; # Tos
   %115 = phi i64 [%108, %$17], [%315, %$38] ; # P
+; # (set $ExtTos Tos $ExtNode P)
+  store i64 %114, i64* @$ExtTos
+  store i64 %115, i64* @$ExtNode
 ; # (let (Nm (name (& (val (tail (val P))) -9)) N (add Nm Nm)) (when ...
 ; # (val P)
   %116 = inttoptr i64 %115 to i64*
@@ -77447,12 +77524,14 @@ $32:
   %322 = phi i64 [%242, %$33] ; # P
   %323 = phi i64 [%254, %$33] ; # ->
   br label %$14
-; # (: 1 (let (P (val $DbFiles) C (val $DBs)) (loop (when ((dbFile P)...
+; # (: 1 (set $ExtTos 0) (let (P (val $DbFiles) C (val $DBs)) (loop (...
 $-1:
   %324 = phi i64 [%269, %$35] ; # Exe
   %325 = phi i64 [%270, %$35] ; # Args
   %326 = phi i64 [%271, %$35] ; # Rpc
   %327 = phi i1 [%272, %$35] ; # Notify
+; # (set $ExtTos 0)
+  store i64 0, i64* @$ExtTos
 ; # (let (P (val $DbFiles) C (val $DBs)) (loop (when ((dbFile P) flu)...
 ; # (val $DbFiles)
   %328 = load i8*, i8** @$DbFiles
@@ -77763,7 +77842,7 @@ $66:
   %511 = phi i64 [%490, %$64] ; # Tos
   %512 = phi i64 [%491, %$64] ; # P
   %513 = phi i64 [0, %$64] ; # ->
-; # (loop (let (Sym (val P) Q (tail Sym) Nm (val Q)) (unless (num? Nm...
+; # (loop (set $ExtTos Tos $ExtNode P) (let (Sym (val P) Q (tail Sym)...
   br label %$67
 $67:
   %514 = phi i64 [%507, %$66], [%1073, %$109] ; # Exe
@@ -77772,6 +77851,9 @@ $67:
   %517 = phi i1 [%510, %$66], [%1076, %$109] ; # Notify
   %518 = phi i64 [%511, %$66], [%1077, %$109] ; # Tos
   %519 = phi i64 [%512, %$66], [%1078, %$109] ; # P
+; # (set $ExtTos Tos $ExtNode P)
+  store i64 %518, i64* @$ExtTos
+  store i64 %519, i64* @$ExtNode
 ; # (let (Sym (val P) Q (tail Sym) Nm (val Q)) (unless (num? Nm) (set...
 ; # (val P)
   %520 = inttoptr i64 %519 to i64*
@@ -78589,12 +78671,14 @@ $103:
   %1085 = phi i64 [%1005, %$104] ; # P
   %1086 = phi i64 [%1017, %$104] ; # ->
   br label %$63
-; # (: 2 (when Notify (tellEnd -1) (set $TellBuf (val $BufX) $Ptr (va...
+; # (: 2 (set $ExtTos 0) (when Notify (tellEnd -1) (set $TellBuf (val...
 $-2:
   %1087 = phi i64 [%1032, %$106] ; # Exe
   %1088 = phi i64 [%1033, %$106] ; # Args
   %1089 = phi i64 [%1034, %$106] ; # Rpc
   %1090 = phi i1 [%1035, %$106] ; # Notify
+; # (set $ExtTos 0)
+  store i64 0, i64* @$ExtTos
 ; # (when Notify (tellEnd -1) (set $TellBuf (val $BufX) $Ptr (val $Pt...
   br i1 %1090, label %$112, label %$113
 $112:

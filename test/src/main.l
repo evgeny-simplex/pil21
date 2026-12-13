@@ -303,3 +303,15 @@
 (test 4 (gc 4))
 (test 0 (gc 0))
 (test 300000 (length (need 300000)))
+
+
+### shared library jump table ###
+(when (= *OS "Linux")
+   (call "make" "-s" "-C" "src" "../lib/picolisp.so")
+   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (let N (in "src/base.so.ll" (from "@$JumpTab = global [") (read))
+      (test "-> NIL"
+         (in
+            (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest")
+               (pack "(let F " N " (F))") )
+            (line T) ) ) ) )

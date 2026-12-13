@@ -205,6 +205,10 @@
          (in (tmp "ext") (rd)) )
       (test L5
          (in (tmp "ext") (ext 5 (rd))) ) ) )
+(out (tmp "rd24") (wr 96 10) (do 23 (wr 0)) (wr 96 11) (do 23 (wr 0)))
+(in (tmp "rd24")
+   (test 5 (rd))
+   (test -5 (rd)) )
 
 (pipe
    (for N 4096
@@ -280,6 +284,9 @@
    (pipe
       (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key 2000)" "-bye")
       (line T) ) )
+(test NIL
+   (in (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD "-println (key)" "-bye")
+      (read) ) )
 
 
 ### pipe error ###

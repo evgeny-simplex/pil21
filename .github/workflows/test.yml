@@ -29,6 +29,11 @@ jobs:
             src/ext.ll
             src/ht.ll
             lib/map
+      - name: Yield crash backtrace
+        run: |
+          sudo apt-get install -y gdb
+          printf '%s\n' "(println (co 'tstF (co 'tstE (catch '(\"Coroutine not found\") (yield 1)) (yield 3 T)) 5))" "(println (yield 2 'tstE))" "(bye)" > "$RUNNER_TEMP/yc.l"
+          gdb -batch -ex run -ex bt --args bin/picolisp "$RUNNER_TEMP/yc.l" || true
       - name: Test
         run: |
           set -o pipefail
