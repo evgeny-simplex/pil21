@@ -106321,33 +106321,33 @@ $70:
   %749 = phi i8* [%724, %$68], [%736, %$69] ; # Err
   %750 = phi i8* [%725, %$68], [%737, %$69] ; # Ctl
   %751 = phi i8* [%679, %$68], [%738, %$69] ; # ->
-; # (let P (Org: (env $CtlFrames i8*)) (Src: ctl P) (while Ctl (let C...
-; # (Org: (env $CtlFrames i8*))
+; # (let P (Org: (env $Catch i8*)) (Src: ca P) (while Ca (let Ca: (ca...
+; # (Org: (env $Catch i8*))
   %752 = getelementptr i8, i8* %751, i32 152
-  %753 = getelementptr i8, i8* %752, i32 64
+  %753 = getelementptr i8, i8* %752, i32 32
   %754 = bitcast i8* %753 to i8**
   %755 = load i8*, i8** %754
-; # (Src: ctl P)
-  %756 = getelementptr i8, i8* %58, i32 104
+; # (Src: ca P)
+  %756 = getelementptr i8, i8* %58, i32 72
   %757 = bitcast i8* %756 to i8**
   store i8* %755, i8** %757
-; # (while Ctl (let Ctl: (ctFrame Ctl) (setq Ctl (Ctl: link)) (Ctl: l...
+; # (while Ca (let Ca: (caFrame Ca) (when (== (Ca: (env $Link any)) (...
   br label %$71
 $71:
-  %758 = phi i64 [%739, %$70], [%772, %$72] ; # Exe
-  %759 = phi i64 [%740, %$70], [%773, %$72] ; # X
-  %760 = phi i64 [%741, %$70], [%774, %$72] ; # Val
-  %761 = phi i64 [%742, %$70], [%775, %$72] ; # Tag
-  %762 = phi i8* [%743, %$70], [%776, %$72] ; # Crt
-  %763 = phi i64 [%744, %$70], [%777, %$72] ; # Lnk
-  %764 = phi i64 [%745, %$70], [%778, %$72] ; # Bnd
-  %765 = phi i8* [%746, %$70], [%779, %$72] ; # Ca
-  %766 = phi i8* [%747, %$70], [%780, %$72] ; # In
-  %767 = phi i8* [%748, %$70], [%781, %$72] ; # Out
-  %768 = phi i8* [%749, %$70], [%782, %$72] ; # Err
-  %769 = phi i8* [%750, %$70], [%786, %$72] ; # Ctl
-  %770 = phi i8* [%755, %$70], [%783, %$72] ; # P
-  %771 = icmp ne i8* %769, null
+  %758 = phi i64 [%739, %$70], [%978, %$83] ; # Exe
+  %759 = phi i64 [%740, %$70], [%979, %$83] ; # X
+  %760 = phi i64 [%741, %$70], [%980, %$83] ; # Val
+  %761 = phi i64 [%742, %$70], [%981, %$83] ; # Tag
+  %762 = phi i8* [%743, %$70], [%982, %$83] ; # Crt
+  %763 = phi i64 [%744, %$70], [%983, %$83] ; # Lnk
+  %764 = phi i64 [%745, %$70], [%984, %$83] ; # Bnd
+  %765 = phi i8* [%746, %$70], [%992, %$83] ; # Ca
+  %766 = phi i8* [%747, %$70], [%986, %$83] ; # In
+  %767 = phi i8* [%748, %$70], [%987, %$83] ; # Out
+  %768 = phi i8* [%749, %$70], [%988, %$83] ; # Err
+  %769 = phi i8* [%750, %$70], [%989, %$83] ; # Ctl
+  %770 = phi i8* [%755, %$70], [%779, %$83] ; # P
+  %771 = icmp ne i8* %765, null
   br i1 %771, label %$72, label %$73
 $72:
   %772 = phi i64 [%758, %$71] ; # Exe
@@ -106363,557 +106363,813 @@ $72:
   %782 = phi i8* [%768, %$71] ; # Err
   %783 = phi i8* [%769, %$71] ; # Ctl
   %784 = phi i8* [%770, %$71] ; # P
-; # (let Ctl: (ctFrame Ctl) (setq Ctl (Ctl: link)) (Ctl: link P) (set...
-; # (Ctl: link)
-  %785 = bitcast i8* %783 to i8**
-  %786 = load i8*, i8** %785
-; # (Ctl: link P)
-  %787 = bitcast i8* %783 to i8**
-  store i8* %784, i8** %787
-; # (Ctl:)
-  br label %$71
-$73:
-  %788 = phi i64 [%758, %$71] ; # Exe
-  %789 = phi i64 [%759, %$71] ; # X
-  %790 = phi i64 [%760, %$71] ; # Val
-  %791 = phi i64 [%761, %$71] ; # Tag
-  %792 = phi i8* [%762, %$71] ; # Crt
-  %793 = phi i64 [%763, %$71] ; # Lnk
-  %794 = phi i64 [%764, %$71] ; # Bnd
-  %795 = phi i8* [%765, %$71] ; # Ca
-  %796 = phi i8* [%766, %$71] ; # In
-  %797 = phi i8* [%767, %$71] ; # Out
-  %798 = phi i8* [%768, %$71] ; # Err
-  %799 = phi i8* [%769, %$71] ; # Ctl
-  %800 = phi i8* [%770, %$71] ; # P
-; # (Src: (env $CtlFrames i8*) P)
-  %801 = getelementptr i8, i8* %58, i32 152
-  %802 = getelementptr i8, i8* %801, i32 64
-  %803 = bitcast i8* %802 to i8**
-  store i8* %800, i8** %803
-; # (let P (Org: (env $ErrFrames i8*)) (Src: err P) (while Err (let E...
-; # (Org: (env $ErrFrames i8*))
-  %804 = getelementptr i8, i8* %751, i32 152
-  %805 = getelementptr i8, i8* %804, i32 56
-  %806 = bitcast i8* %805 to i8**
-  %807 = load i8*, i8** %806
-; # (Src: err P)
-  %808 = getelementptr i8, i8* %58, i32 96
-  %809 = bitcast i8* %808 to i8**
-  store i8* %807, i8** %809
-; # (while Err (let Err: (ctFrame Err) (setq Err (Err: link)) (Err: l...
-  br label %$74
+; # (let Ca: (caFrame Ca) (when (== (Ca: (env $Link any)) (Src: lnk))...
+; # (when (== (Ca: (env $Link any)) (Src: lnk)) (Ca: (env $Link any) ...
+; # (Ca: (env $Link any))
+  %785 = getelementptr i8, i8* %779, i32 72
+  %786 = ptrtoint i8* %785 to i64
+  %787 = inttoptr i64 %786 to i64*
+  %788 = load i64, i64* %787
+; # (Src: lnk)
+  %789 = getelementptr i8, i8* %58, i32 56
+  %790 = ptrtoint i8* %789 to i64
+  %791 = inttoptr i64 %790 to i64*
+  %792 = load i64, i64* %791
+; # (== (Ca: (env $Link any)) (Src: lnk))
+  %793 = icmp eq i64 %788, %792
+  br i1 %793, label %$74, label %$75
 $74:
-  %810 = phi i64 [%788, %$73], [%824, %$75] ; # Exe
-  %811 = phi i64 [%789, %$73], [%825, %$75] ; # X
-  %812 = phi i64 [%790, %$73], [%826, %$75] ; # Val
-  %813 = phi i64 [%791, %$73], [%827, %$75] ; # Tag
-  %814 = phi i8* [%792, %$73], [%828, %$75] ; # Crt
-  %815 = phi i64 [%793, %$73], [%829, %$75] ; # Lnk
-  %816 = phi i64 [%794, %$73], [%830, %$75] ; # Bnd
-  %817 = phi i8* [%795, %$73], [%831, %$75] ; # Ca
-  %818 = phi i8* [%796, %$73], [%832, %$75] ; # In
-  %819 = phi i8* [%797, %$73], [%833, %$75] ; # Out
-  %820 = phi i8* [%798, %$73], [%838, %$75] ; # Err
-  %821 = phi i8* [%799, %$73], [%835, %$75] ; # Ctl
-  %822 = phi i8* [%807, %$73], [%834, %$75] ; # P
-  %823 = icmp ne i8* %820, null
-  br i1 %823, label %$75, label %$76
+  %794 = phi i64 [%772, %$72] ; # Exe
+  %795 = phi i64 [%773, %$72] ; # X
+  %796 = phi i64 [%774, %$72] ; # Val
+  %797 = phi i64 [%775, %$72] ; # Tag
+  %798 = phi i8* [%776, %$72] ; # Crt
+  %799 = phi i64 [%777, %$72] ; # Lnk
+  %800 = phi i64 [%778, %$72] ; # Bnd
+  %801 = phi i8* [%779, %$72] ; # Ca
+  %802 = phi i8* [%780, %$72] ; # In
+  %803 = phi i8* [%781, %$72] ; # Out
+  %804 = phi i8* [%782, %$72] ; # Err
+  %805 = phi i8* [%783, %$72] ; # Ctl
+  %806 = phi i8* [%784, %$72] ; # P
+; # (Ca: (env $Link any) (Org: (env $Link any)))
+  %807 = getelementptr i8, i8* %779, i32 72
+  %808 = ptrtoint i8* %807 to i64
+  %809 = getelementptr i8, i8* %751, i32 152
+  %810 = ptrtoint i8* %809 to i64
+  %811 = inttoptr i64 %810 to i64*
+  %812 = load i64, i64* %811
+  %813 = inttoptr i64 %808 to i64*
+  store i64 %812, i64* %813
+  br label %$75
 $75:
-  %824 = phi i64 [%810, %$74] ; # Exe
-  %825 = phi i64 [%811, %$74] ; # X
-  %826 = phi i64 [%812, %$74] ; # Val
-  %827 = phi i64 [%813, %$74] ; # Tag
-  %828 = phi i8* [%814, %$74] ; # Crt
-  %829 = phi i64 [%815, %$74] ; # Lnk
-  %830 = phi i64 [%816, %$74] ; # Bnd
-  %831 = phi i8* [%817, %$74] ; # Ca
-  %832 = phi i8* [%818, %$74] ; # In
-  %833 = phi i8* [%819, %$74] ; # Out
-  %834 = phi i8* [%820, %$74] ; # Err
-  %835 = phi i8* [%821, %$74] ; # Ctl
-  %836 = phi i8* [%822, %$74] ; # P
-; # (let Err: (ctFrame Err) (setq Err (Err: link)) (Err: link P) (set...
-; # (Err: link)
-  %837 = bitcast i8* %834 to i8**
-  %838 = load i8*, i8** %837
-; # (Err: link P)
-  %839 = bitcast i8* %834 to i8**
-  store i8* %836, i8** %839
-; # (Err:)
-  br label %$74
+  %814 = phi i64 [%772, %$72], [%794, %$74] ; # Exe
+  %815 = phi i64 [%773, %$72], [%795, %$74] ; # X
+  %816 = phi i64 [%774, %$72], [%796, %$74] ; # Val
+  %817 = phi i64 [%775, %$72], [%797, %$74] ; # Tag
+  %818 = phi i8* [%776, %$72], [%798, %$74] ; # Crt
+  %819 = phi i64 [%777, %$72], [%799, %$74] ; # Lnk
+  %820 = phi i64 [%778, %$72], [%800, %$74] ; # Bnd
+  %821 = phi i8* [%779, %$72], [%801, %$74] ; # Ca
+  %822 = phi i8* [%780, %$72], [%802, %$74] ; # In
+  %823 = phi i8* [%781, %$72], [%803, %$74] ; # Out
+  %824 = phi i8* [%782, %$72], [%804, %$74] ; # Err
+  %825 = phi i8* [%783, %$72], [%805, %$74] ; # Ctl
+  %826 = phi i8* [%784, %$72], [%806, %$74] ; # P
+; # (when (== (Ca: (env $InFrames i8*)) (Src: in)) (Ca: (env $InFrame...
+; # (Ca: (env $InFrames i8*))
+  %827 = getelementptr i8, i8* %779, i32 72
+  %828 = getelementptr i8, i8* %827, i32 40
+  %829 = bitcast i8* %828 to i8**
+  %830 = load i8*, i8** %829
+; # (Src: in)
+  %831 = getelementptr i8, i8* %58, i32 80
+  %832 = bitcast i8* %831 to i8**
+  %833 = load i8*, i8** %832
+; # (== (Ca: (env $InFrames i8*)) (Src: in))
+  %834 = icmp eq i8* %830, %833
+  br i1 %834, label %$76, label %$77
 $76:
-  %840 = phi i64 [%810, %$74] ; # Exe
-  %841 = phi i64 [%811, %$74] ; # X
-  %842 = phi i64 [%812, %$74] ; # Val
-  %843 = phi i64 [%813, %$74] ; # Tag
-  %844 = phi i8* [%814, %$74] ; # Crt
-  %845 = phi i64 [%815, %$74] ; # Lnk
-  %846 = phi i64 [%816, %$74] ; # Bnd
-  %847 = phi i8* [%817, %$74] ; # Ca
-  %848 = phi i8* [%818, %$74] ; # In
-  %849 = phi i8* [%819, %$74] ; # Out
-  %850 = phi i8* [%820, %$74] ; # Err
-  %851 = phi i8* [%821, %$74] ; # Ctl
-  %852 = phi i8* [%822, %$74] ; # P
-; # (Src: (env $ErrFrames i8*) P)
-  %853 = getelementptr i8, i8* %58, i32 152
-  %854 = getelementptr i8, i8* %853, i32 56
-  %855 = bitcast i8* %854 to i8**
-  store i8* %852, i8** %855
-; # (let P (Org: (env $OutFrames i8*)) (Src: out P) (until (== Out (v...
-; # (Org: (env $OutFrames i8*))
-  %856 = getelementptr i8, i8* %751, i32 152
-  %857 = getelementptr i8, i8* %856, i32 48
-  %858 = bitcast i8* %857 to i8**
-  %859 = load i8*, i8** %858
-; # (Src: out P)
-  %860 = getelementptr i8, i8* %58, i32 88
-  %861 = bitcast i8* %860 to i8**
-  store i8* %859, i8** %861
-; # (until (== Out (val $Stdout)) (let Out: (ioFrame Out) (setq Out (...
+  %835 = phi i64 [%814, %$75] ; # Exe
+  %836 = phi i64 [%815, %$75] ; # X
+  %837 = phi i64 [%816, %$75] ; # Val
+  %838 = phi i64 [%817, %$75] ; # Tag
+  %839 = phi i8* [%818, %$75] ; # Crt
+  %840 = phi i64 [%819, %$75] ; # Lnk
+  %841 = phi i64 [%820, %$75] ; # Bnd
+  %842 = phi i8* [%821, %$75] ; # Ca
+  %843 = phi i8* [%822, %$75] ; # In
+  %844 = phi i8* [%823, %$75] ; # Out
+  %845 = phi i8* [%824, %$75] ; # Err
+  %846 = phi i8* [%825, %$75] ; # Ctl
+  %847 = phi i8* [%826, %$75] ; # P
+; # (Ca: (env $InFrames i8*) (Org: (env $InFrames i8*)))
+  %848 = getelementptr i8, i8* %779, i32 72
+  %849 = getelementptr i8, i8* %848, i32 40
+  %850 = bitcast i8* %849 to i8**
+  %851 = getelementptr i8, i8* %751, i32 152
+  %852 = getelementptr i8, i8* %851, i32 40
+  %853 = bitcast i8* %852 to i8**
+  %854 = load i8*, i8** %853
+  store i8* %854, i8** %850
   br label %$77
 $77:
-  %862 = phi i64 [%840, %$76], [%877, %$78] ; # Exe
-  %863 = phi i64 [%841, %$76], [%878, %$78] ; # X
-  %864 = phi i64 [%842, %$76], [%879, %$78] ; # Val
-  %865 = phi i64 [%843, %$76], [%880, %$78] ; # Tag
-  %866 = phi i8* [%844, %$76], [%881, %$78] ; # Crt
-  %867 = phi i64 [%845, %$76], [%882, %$78] ; # Lnk
-  %868 = phi i64 [%846, %$76], [%883, %$78] ; # Bnd
-  %869 = phi i8* [%847, %$76], [%884, %$78] ; # Ca
-  %870 = phi i8* [%848, %$76], [%885, %$78] ; # In
-  %871 = phi i8* [%849, %$76], [%891, %$78] ; # Out
-  %872 = phi i8* [%850, %$76], [%887, %$78] ; # Err
-  %873 = phi i8* [%851, %$76], [%888, %$78] ; # Ctl
-  %874 = phi i8* [%859, %$76], [%886, %$78] ; # P
-; # (val $Stdout)
-  %875 = load i8*, i8** @$Stdout
-; # (== Out (val $Stdout))
-  %876 = icmp eq i8* %871, %875
-  br i1 %876, label %$79, label %$78
+  %855 = phi i64 [%814, %$75], [%835, %$76] ; # Exe
+  %856 = phi i64 [%815, %$75], [%836, %$76] ; # X
+  %857 = phi i64 [%816, %$75], [%837, %$76] ; # Val
+  %858 = phi i64 [%817, %$75], [%838, %$76] ; # Tag
+  %859 = phi i8* [%818, %$75], [%839, %$76] ; # Crt
+  %860 = phi i64 [%819, %$75], [%840, %$76] ; # Lnk
+  %861 = phi i64 [%820, %$75], [%841, %$76] ; # Bnd
+  %862 = phi i8* [%821, %$75], [%842, %$76] ; # Ca
+  %863 = phi i8* [%822, %$75], [%843, %$76] ; # In
+  %864 = phi i8* [%823, %$75], [%844, %$76] ; # Out
+  %865 = phi i8* [%824, %$75], [%845, %$76] ; # Err
+  %866 = phi i8* [%825, %$75], [%846, %$76] ; # Ctl
+  %867 = phi i8* [%826, %$75], [%847, %$76] ; # P
+; # (when (== (Ca: (env $OutFrames i8*)) (Src: out)) (Ca: (env $OutFr...
+; # (Ca: (env $OutFrames i8*))
+  %868 = getelementptr i8, i8* %779, i32 72
+  %869 = getelementptr i8, i8* %868, i32 48
+  %870 = bitcast i8* %869 to i8**
+  %871 = load i8*, i8** %870
+; # (Src: out)
+  %872 = getelementptr i8, i8* %58, i32 88
+  %873 = bitcast i8* %872 to i8**
+  %874 = load i8*, i8** %873
+; # (== (Ca: (env $OutFrames i8*)) (Src: out))
+  %875 = icmp eq i8* %871, %874
+  br i1 %875, label %$78, label %$79
 $78:
-  %877 = phi i64 [%862, %$77] ; # Exe
-  %878 = phi i64 [%863, %$77] ; # X
-  %879 = phi i64 [%864, %$77] ; # Val
-  %880 = phi i64 [%865, %$77] ; # Tag
-  %881 = phi i8* [%866, %$77] ; # Crt
-  %882 = phi i64 [%867, %$77] ; # Lnk
-  %883 = phi i64 [%868, %$77] ; # Bnd
-  %884 = phi i8* [%869, %$77] ; # Ca
-  %885 = phi i8* [%870, %$77] ; # In
-  %886 = phi i8* [%871, %$77] ; # Out
-  %887 = phi i8* [%872, %$77] ; # Err
-  %888 = phi i8* [%873, %$77] ; # Ctl
-  %889 = phi i8* [%874, %$77] ; # P
-; # (let Out: (ioFrame Out) (setq Out (Out: link)) (Out: link P) (set...
-; # (Out: link)
-  %890 = bitcast i8* %886 to i8**
-  %891 = load i8*, i8** %890
-; # (Out: link P)
-  %892 = bitcast i8* %886 to i8**
-  store i8* %889, i8** %892
-; # (Out:)
-  br label %$77
+  %876 = phi i64 [%855, %$77] ; # Exe
+  %877 = phi i64 [%856, %$77] ; # X
+  %878 = phi i64 [%857, %$77] ; # Val
+  %879 = phi i64 [%858, %$77] ; # Tag
+  %880 = phi i8* [%859, %$77] ; # Crt
+  %881 = phi i64 [%860, %$77] ; # Lnk
+  %882 = phi i64 [%861, %$77] ; # Bnd
+  %883 = phi i8* [%862, %$77] ; # Ca
+  %884 = phi i8* [%863, %$77] ; # In
+  %885 = phi i8* [%864, %$77] ; # Out
+  %886 = phi i8* [%865, %$77] ; # Err
+  %887 = phi i8* [%866, %$77] ; # Ctl
+  %888 = phi i8* [%867, %$77] ; # P
+; # (Ca: (env $OutFrames i8*) (Org: (env $OutFrames i8*)))
+  %889 = getelementptr i8, i8* %779, i32 72
+  %890 = getelementptr i8, i8* %889, i32 48
+  %891 = bitcast i8* %890 to i8**
+  %892 = getelementptr i8, i8* %751, i32 152
+  %893 = getelementptr i8, i8* %892, i32 48
+  %894 = bitcast i8* %893 to i8**
+  %895 = load i8*, i8** %894
+  store i8* %895, i8** %891
+  br label %$79
 $79:
-  %893 = phi i64 [%862, %$77] ; # Exe
-  %894 = phi i64 [%863, %$77] ; # X
-  %895 = phi i64 [%864, %$77] ; # Val
-  %896 = phi i64 [%865, %$77] ; # Tag
-  %897 = phi i8* [%866, %$77] ; # Crt
-  %898 = phi i64 [%867, %$77] ; # Lnk
-  %899 = phi i64 [%868, %$77] ; # Bnd
-  %900 = phi i8* [%869, %$77] ; # Ca
-  %901 = phi i8* [%870, %$77] ; # In
-  %902 = phi i8* [%871, %$77] ; # Out
-  %903 = phi i8* [%872, %$77] ; # Err
-  %904 = phi i8* [%873, %$77] ; # Ctl
-  %905 = phi i8* [%874, %$77] ; # P
-; # (Src: (env $OutFrames i8*) P)
-  %906 = getelementptr i8, i8* %58, i32 152
-  %907 = getelementptr i8, i8* %906, i32 48
-  %908 = bitcast i8* %907 to i8**
-  store i8* %905, i8** %908
-; # (let P (Org: (env $InFrames i8*)) (Src: in P) (until (== In (val ...
-; # (Org: (env $InFrames i8*))
-  %909 = getelementptr i8, i8* %751, i32 152
-  %910 = getelementptr i8, i8* %909, i32 40
+  %896 = phi i64 [%855, %$77], [%876, %$78] ; # Exe
+  %897 = phi i64 [%856, %$77], [%877, %$78] ; # X
+  %898 = phi i64 [%857, %$77], [%878, %$78] ; # Val
+  %899 = phi i64 [%858, %$77], [%879, %$78] ; # Tag
+  %900 = phi i8* [%859, %$77], [%880, %$78] ; # Crt
+  %901 = phi i64 [%860, %$77], [%881, %$78] ; # Lnk
+  %902 = phi i64 [%861, %$77], [%882, %$78] ; # Bnd
+  %903 = phi i8* [%862, %$77], [%883, %$78] ; # Ca
+  %904 = phi i8* [%863, %$77], [%884, %$78] ; # In
+  %905 = phi i8* [%864, %$77], [%885, %$78] ; # Out
+  %906 = phi i8* [%865, %$77], [%886, %$78] ; # Err
+  %907 = phi i8* [%866, %$77], [%887, %$78] ; # Ctl
+  %908 = phi i8* [%867, %$77], [%888, %$78] ; # P
+; # (when (== (Ca: (env $ErrFrames i8*)) (Src: err)) (Ca: (env $ErrFr...
+; # (Ca: (env $ErrFrames i8*))
+  %909 = getelementptr i8, i8* %779, i32 72
+  %910 = getelementptr i8, i8* %909, i32 56
   %911 = bitcast i8* %910 to i8**
   %912 = load i8*, i8** %911
-; # (Src: in P)
-  %913 = getelementptr i8, i8* %58, i32 80
+; # (Src: err)
+  %913 = getelementptr i8, i8* %58, i32 96
   %914 = bitcast i8* %913 to i8**
-  store i8* %912, i8** %914
-; # (until (== In (val $Stdin)) (let In: (ioFrame In) (setq In (In: l...
-  br label %$80
+  %915 = load i8*, i8** %914
+; # (== (Ca: (env $ErrFrames i8*)) (Src: err))
+  %916 = icmp eq i8* %912, %915
+  br i1 %916, label %$80, label %$81
 $80:
-  %915 = phi i64 [%893, %$79], [%930, %$81] ; # Exe
-  %916 = phi i64 [%894, %$79], [%931, %$81] ; # X
-  %917 = phi i64 [%895, %$79], [%932, %$81] ; # Val
-  %918 = phi i64 [%896, %$79], [%933, %$81] ; # Tag
-  %919 = phi i8* [%897, %$79], [%934, %$81] ; # Crt
-  %920 = phi i64 [%898, %$79], [%935, %$81] ; # Lnk
-  %921 = phi i64 [%899, %$79], [%936, %$81] ; # Bnd
-  %922 = phi i8* [%900, %$79], [%937, %$81] ; # Ca
-  %923 = phi i8* [%901, %$79], [%944, %$81] ; # In
-  %924 = phi i8* [%902, %$79], [%939, %$81] ; # Out
-  %925 = phi i8* [%903, %$79], [%940, %$81] ; # Err
-  %926 = phi i8* [%904, %$79], [%941, %$81] ; # Ctl
-  %927 = phi i8* [%912, %$79], [%938, %$81] ; # P
-; # (val $Stdin)
-  %928 = load i8*, i8** @$Stdin
-; # (== In (val $Stdin))
-  %929 = icmp eq i8* %923, %928
-  br i1 %929, label %$82, label %$81
+  %917 = phi i64 [%896, %$79] ; # Exe
+  %918 = phi i64 [%897, %$79] ; # X
+  %919 = phi i64 [%898, %$79] ; # Val
+  %920 = phi i64 [%899, %$79] ; # Tag
+  %921 = phi i8* [%900, %$79] ; # Crt
+  %922 = phi i64 [%901, %$79] ; # Lnk
+  %923 = phi i64 [%902, %$79] ; # Bnd
+  %924 = phi i8* [%903, %$79] ; # Ca
+  %925 = phi i8* [%904, %$79] ; # In
+  %926 = phi i8* [%905, %$79] ; # Out
+  %927 = phi i8* [%906, %$79] ; # Err
+  %928 = phi i8* [%907, %$79] ; # Ctl
+  %929 = phi i8* [%908, %$79] ; # P
+; # (Ca: (env $ErrFrames i8*) (Org: (env $ErrFrames i8*)))
+  %930 = getelementptr i8, i8* %779, i32 72
+  %931 = getelementptr i8, i8* %930, i32 56
+  %932 = bitcast i8* %931 to i8**
+  %933 = getelementptr i8, i8* %751, i32 152
+  %934 = getelementptr i8, i8* %933, i32 56
+  %935 = bitcast i8* %934 to i8**
+  %936 = load i8*, i8** %935
+  store i8* %936, i8** %932
+  br label %$81
 $81:
-  %930 = phi i64 [%915, %$80] ; # Exe
-  %931 = phi i64 [%916, %$80] ; # X
-  %932 = phi i64 [%917, %$80] ; # Val
-  %933 = phi i64 [%918, %$80] ; # Tag
-  %934 = phi i8* [%919, %$80] ; # Crt
-  %935 = phi i64 [%920, %$80] ; # Lnk
-  %936 = phi i64 [%921, %$80] ; # Bnd
-  %937 = phi i8* [%922, %$80] ; # Ca
-  %938 = phi i8* [%923, %$80] ; # In
-  %939 = phi i8* [%924, %$80] ; # Out
-  %940 = phi i8* [%925, %$80] ; # Err
-  %941 = phi i8* [%926, %$80] ; # Ctl
-  %942 = phi i8* [%927, %$80] ; # P
-; # (let In: (ioFrame In) (setq In (In: link)) (In: link P) (setq P (...
-; # (In: link)
-  %943 = bitcast i8* %938 to i8**
-  %944 = load i8*, i8** %943
-; # (In: link P)
-  %945 = bitcast i8* %938 to i8**
-  store i8* %942, i8** %945
-; # (In:)
-  br label %$80
+  %937 = phi i64 [%896, %$79], [%917, %$80] ; # Exe
+  %938 = phi i64 [%897, %$79], [%918, %$80] ; # X
+  %939 = phi i64 [%898, %$79], [%919, %$80] ; # Val
+  %940 = phi i64 [%899, %$79], [%920, %$80] ; # Tag
+  %941 = phi i8* [%900, %$79], [%921, %$80] ; # Crt
+  %942 = phi i64 [%901, %$79], [%922, %$80] ; # Lnk
+  %943 = phi i64 [%902, %$79], [%923, %$80] ; # Bnd
+  %944 = phi i8* [%903, %$79], [%924, %$80] ; # Ca
+  %945 = phi i8* [%904, %$79], [%925, %$80] ; # In
+  %946 = phi i8* [%905, %$79], [%926, %$80] ; # Out
+  %947 = phi i8* [%906, %$79], [%927, %$80] ; # Err
+  %948 = phi i8* [%907, %$79], [%928, %$80] ; # Ctl
+  %949 = phi i8* [%908, %$79], [%929, %$80] ; # P
+; # (when (== (Ca: (env $CtlFrames i8*)) (Src: ctl)) (Ca: (env $CtlFr...
+; # (Ca: (env $CtlFrames i8*))
+  %950 = getelementptr i8, i8* %779, i32 72
+  %951 = getelementptr i8, i8* %950, i32 64
+  %952 = bitcast i8* %951 to i8**
+  %953 = load i8*, i8** %952
+; # (Src: ctl)
+  %954 = getelementptr i8, i8* %58, i32 104
+  %955 = bitcast i8* %954 to i8**
+  %956 = load i8*, i8** %955
+; # (== (Ca: (env $CtlFrames i8*)) (Src: ctl))
+  %957 = icmp eq i8* %953, %956
+  br i1 %957, label %$82, label %$83
 $82:
-  %946 = phi i64 [%915, %$80] ; # Exe
-  %947 = phi i64 [%916, %$80] ; # X
-  %948 = phi i64 [%917, %$80] ; # Val
-  %949 = phi i64 [%918, %$80] ; # Tag
-  %950 = phi i8* [%919, %$80] ; # Crt
-  %951 = phi i64 [%920, %$80] ; # Lnk
-  %952 = phi i64 [%921, %$80] ; # Bnd
-  %953 = phi i8* [%922, %$80] ; # Ca
-  %954 = phi i8* [%923, %$80] ; # In
-  %955 = phi i8* [%924, %$80] ; # Out
-  %956 = phi i8* [%925, %$80] ; # Err
-  %957 = phi i8* [%926, %$80] ; # Ctl
-  %958 = phi i8* [%927, %$80] ; # P
-; # (Src: (env $InFrames i8*) P)
-  %959 = getelementptr i8, i8* %58, i32 152
-  %960 = getelementptr i8, i8* %959, i32 40
-  %961 = bitcast i8* %960 to i8**
-  store i8* %958, i8** %961
-; # (let P (Org: (env $Catch i8*)) (Src: ca P) (while Ca (let Ca: (ca...
-; # (Org: (env $Catch i8*))
-  %962 = getelementptr i8, i8* %751, i32 152
-  %963 = getelementptr i8, i8* %962, i32 32
-  %964 = bitcast i8* %963 to i8**
-  %965 = load i8*, i8** %964
-; # (Src: ca P)
-  %966 = getelementptr i8, i8* %58, i32 72
-  %967 = bitcast i8* %966 to i8**
-  store i8* %965, i8** %967
-; # (while Ca (let Ca: (caFrame Ca) (setq Ca (Ca: link)) (Ca: link P)...
+  %958 = phi i64 [%937, %$81] ; # Exe
+  %959 = phi i64 [%938, %$81] ; # X
+  %960 = phi i64 [%939, %$81] ; # Val
+  %961 = phi i64 [%940, %$81] ; # Tag
+  %962 = phi i8* [%941, %$81] ; # Crt
+  %963 = phi i64 [%942, %$81] ; # Lnk
+  %964 = phi i64 [%943, %$81] ; # Bnd
+  %965 = phi i8* [%944, %$81] ; # Ca
+  %966 = phi i8* [%945, %$81] ; # In
+  %967 = phi i8* [%946, %$81] ; # Out
+  %968 = phi i8* [%947, %$81] ; # Err
+  %969 = phi i8* [%948, %$81] ; # Ctl
+  %970 = phi i8* [%949, %$81] ; # P
+; # (Ca: (env $CtlFrames i8*) (Org: (env $CtlFrames i8*)))
+  %971 = getelementptr i8, i8* %779, i32 72
+  %972 = getelementptr i8, i8* %971, i32 64
+  %973 = bitcast i8* %972 to i8**
+  %974 = getelementptr i8, i8* %751, i32 152
+  %975 = getelementptr i8, i8* %974, i32 64
+  %976 = bitcast i8* %975 to i8**
+  %977 = load i8*, i8** %976
+  store i8* %977, i8** %973
   br label %$83
 $83:
-  %968 = phi i64 [%946, %$82], [%982, %$84] ; # Exe
-  %969 = phi i64 [%947, %$82], [%983, %$84] ; # X
-  %970 = phi i64 [%948, %$82], [%984, %$84] ; # Val
-  %971 = phi i64 [%949, %$82], [%985, %$84] ; # Tag
-  %972 = phi i8* [%950, %$82], [%986, %$84] ; # Crt
-  %973 = phi i64 [%951, %$82], [%987, %$84] ; # Lnk
-  %974 = phi i64 [%952, %$82], [%988, %$84] ; # Bnd
-  %975 = phi i8* [%953, %$82], [%996, %$84] ; # Ca
-  %976 = phi i8* [%954, %$82], [%990, %$84] ; # In
-  %977 = phi i8* [%955, %$82], [%991, %$84] ; # Out
-  %978 = phi i8* [%956, %$82], [%992, %$84] ; # Err
-  %979 = phi i8* [%957, %$82], [%993, %$84] ; # Ctl
-  %980 = phi i8* [%965, %$82], [%989, %$84] ; # P
-  %981 = icmp ne i8* %975, null
-  br i1 %981, label %$84, label %$85
-$84:
-  %982 = phi i64 [%968, %$83] ; # Exe
-  %983 = phi i64 [%969, %$83] ; # X
-  %984 = phi i64 [%970, %$83] ; # Val
-  %985 = phi i64 [%971, %$83] ; # Tag
-  %986 = phi i8* [%972, %$83] ; # Crt
-  %987 = phi i64 [%973, %$83] ; # Lnk
-  %988 = phi i64 [%974, %$83] ; # Bnd
-  %989 = phi i8* [%975, %$83] ; # Ca
-  %990 = phi i8* [%976, %$83] ; # In
-  %991 = phi i8* [%977, %$83] ; # Out
-  %992 = phi i8* [%978, %$83] ; # Err
-  %993 = phi i8* [%979, %$83] ; # Ctl
-  %994 = phi i8* [%980, %$83] ; # P
-; # (let Ca: (caFrame Ca) (setq Ca (Ca: link)) (Ca: link P) (setq P (...
+  %978 = phi i64 [%937, %$81], [%958, %$82] ; # Exe
+  %979 = phi i64 [%938, %$81], [%959, %$82] ; # X
+  %980 = phi i64 [%939, %$81], [%960, %$82] ; # Val
+  %981 = phi i64 [%940, %$81], [%961, %$82] ; # Tag
+  %982 = phi i8* [%941, %$81], [%962, %$82] ; # Crt
+  %983 = phi i64 [%942, %$81], [%963, %$82] ; # Lnk
+  %984 = phi i64 [%943, %$81], [%964, %$82] ; # Bnd
+  %985 = phi i8* [%944, %$81], [%965, %$82] ; # Ca
+  %986 = phi i8* [%945, %$81], [%966, %$82] ; # In
+  %987 = phi i8* [%946, %$81], [%967, %$82] ; # Out
+  %988 = phi i8* [%947, %$81], [%968, %$82] ; # Err
+  %989 = phi i8* [%948, %$81], [%969, %$82] ; # Ctl
+  %990 = phi i8* [%949, %$81], [%970, %$82] ; # P
 ; # (Ca: link)
-  %995 = bitcast i8* %989 to i8**
-  %996 = load i8*, i8** %995
+  %991 = bitcast i8* %779 to i8**
+  %992 = load i8*, i8** %991
 ; # (Ca: link P)
-  %997 = bitcast i8* %989 to i8**
-  store i8* %994, i8** %997
+  %993 = bitcast i8* %779 to i8**
+  store i8* %990, i8** %993
 ; # (Ca:)
-  br label %$83
-$85:
-  %998 = phi i64 [%968, %$83] ; # Exe
-  %999 = phi i64 [%969, %$83] ; # X
-  %1000 = phi i64 [%970, %$83] ; # Val
-  %1001 = phi i64 [%971, %$83] ; # Tag
-  %1002 = phi i8* [%972, %$83] ; # Crt
-  %1003 = phi i64 [%973, %$83] ; # Lnk
-  %1004 = phi i64 [%974, %$83] ; # Bnd
-  %1005 = phi i8* [%975, %$83] ; # Ca
-  %1006 = phi i8* [%976, %$83] ; # In
-  %1007 = phi i8* [%977, %$83] ; # Out
-  %1008 = phi i8* [%978, %$83] ; # Err
-  %1009 = phi i8* [%979, %$83] ; # Ctl
-  %1010 = phi i8* [%980, %$83] ; # P
+  br label %$71
+$73:
+  %994 = phi i64 [%758, %$71] ; # Exe
+  %995 = phi i64 [%759, %$71] ; # X
+  %996 = phi i64 [%760, %$71] ; # Val
+  %997 = phi i64 [%761, %$71] ; # Tag
+  %998 = phi i8* [%762, %$71] ; # Crt
+  %999 = phi i64 [%763, %$71] ; # Lnk
+  %1000 = phi i64 [%764, %$71] ; # Bnd
+  %1001 = phi i8* [%765, %$71] ; # Ca
+  %1002 = phi i8* [%766, %$71] ; # In
+  %1003 = phi i8* [%767, %$71] ; # Out
+  %1004 = phi i8* [%768, %$71] ; # Err
+  %1005 = phi i8* [%769, %$71] ; # Ctl
+  %1006 = phi i8* [%770, %$71] ; # P
 ; # (Src: (env $Catch i8*) P)
-  %1011 = getelementptr i8, i8* %58, i32 152
-  %1012 = getelementptr i8, i8* %1011, i32 32
-  %1013 = bitcast i8* %1012 to i8**
-  store i8* %1010, i8** %1013
+  %1007 = getelementptr i8, i8* %58, i32 152
+  %1008 = getelementptr i8, i8* %1007, i32 32
+  %1009 = bitcast i8* %1008 to i8**
+  store i8* %1006, i8** %1009
+; # (let P (Org: (env $CtlFrames i8*)) (Src: ctl P) (while Ctl (let C...
+; # (Org: (env $CtlFrames i8*))
+  %1010 = getelementptr i8, i8* %751, i32 152
+  %1011 = getelementptr i8, i8* %1010, i32 64
+  %1012 = bitcast i8* %1011 to i8**
+  %1013 = load i8*, i8** %1012
+; # (Src: ctl P)
+  %1014 = getelementptr i8, i8* %58, i32 104
+  %1015 = bitcast i8* %1014 to i8**
+  store i8* %1013, i8** %1015
+; # (while Ctl (let Ctl: (ctFrame Ctl) (setq Ctl (Ctl: link)) (Ctl: l...
+  br label %$84
+$84:
+  %1016 = phi i64 [%994, %$73], [%1030, %$85] ; # Exe
+  %1017 = phi i64 [%995, %$73], [%1031, %$85] ; # X
+  %1018 = phi i64 [%996, %$73], [%1032, %$85] ; # Val
+  %1019 = phi i64 [%997, %$73], [%1033, %$85] ; # Tag
+  %1020 = phi i8* [%998, %$73], [%1034, %$85] ; # Crt
+  %1021 = phi i64 [%999, %$73], [%1035, %$85] ; # Lnk
+  %1022 = phi i64 [%1000, %$73], [%1036, %$85] ; # Bnd
+  %1023 = phi i8* [%1001, %$73], [%1037, %$85] ; # Ca
+  %1024 = phi i8* [%1002, %$73], [%1038, %$85] ; # In
+  %1025 = phi i8* [%1003, %$73], [%1039, %$85] ; # Out
+  %1026 = phi i8* [%1004, %$73], [%1040, %$85] ; # Err
+  %1027 = phi i8* [%1005, %$73], [%1044, %$85] ; # Ctl
+  %1028 = phi i8* [%1013, %$73], [%1041, %$85] ; # P
+  %1029 = icmp ne i8* %1027, null
+  br i1 %1029, label %$85, label %$86
+$85:
+  %1030 = phi i64 [%1016, %$84] ; # Exe
+  %1031 = phi i64 [%1017, %$84] ; # X
+  %1032 = phi i64 [%1018, %$84] ; # Val
+  %1033 = phi i64 [%1019, %$84] ; # Tag
+  %1034 = phi i8* [%1020, %$84] ; # Crt
+  %1035 = phi i64 [%1021, %$84] ; # Lnk
+  %1036 = phi i64 [%1022, %$84] ; # Bnd
+  %1037 = phi i8* [%1023, %$84] ; # Ca
+  %1038 = phi i8* [%1024, %$84] ; # In
+  %1039 = phi i8* [%1025, %$84] ; # Out
+  %1040 = phi i8* [%1026, %$84] ; # Err
+  %1041 = phi i8* [%1027, %$84] ; # Ctl
+  %1042 = phi i8* [%1028, %$84] ; # P
+; # (let Ctl: (ctFrame Ctl) (setq Ctl (Ctl: link)) (Ctl: link P) (set...
+; # (Ctl: link)
+  %1043 = bitcast i8* %1041 to i8**
+  %1044 = load i8*, i8** %1043
+; # (Ctl: link P)
+  %1045 = bitcast i8* %1041 to i8**
+  store i8* %1042, i8** %1045
+; # (Ctl:)
+  br label %$84
+$86:
+  %1046 = phi i64 [%1016, %$84] ; # Exe
+  %1047 = phi i64 [%1017, %$84] ; # X
+  %1048 = phi i64 [%1018, %$84] ; # Val
+  %1049 = phi i64 [%1019, %$84] ; # Tag
+  %1050 = phi i8* [%1020, %$84] ; # Crt
+  %1051 = phi i64 [%1021, %$84] ; # Lnk
+  %1052 = phi i64 [%1022, %$84] ; # Bnd
+  %1053 = phi i8* [%1023, %$84] ; # Ca
+  %1054 = phi i8* [%1024, %$84] ; # In
+  %1055 = phi i8* [%1025, %$84] ; # Out
+  %1056 = phi i8* [%1026, %$84] ; # Err
+  %1057 = phi i8* [%1027, %$84] ; # Ctl
+  %1058 = phi i8* [%1028, %$84] ; # P
+; # (Src: (env $CtlFrames i8*) P)
+  %1059 = getelementptr i8, i8* %58, i32 152
+  %1060 = getelementptr i8, i8* %1059, i32 64
+  %1061 = bitcast i8* %1060 to i8**
+  store i8* %1058, i8** %1061
+; # (let P (Org: (env $ErrFrames i8*)) (Src: err P) (while Err (let E...
+; # (Org: (env $ErrFrames i8*))
+  %1062 = getelementptr i8, i8* %751, i32 152
+  %1063 = getelementptr i8, i8* %1062, i32 56
+  %1064 = bitcast i8* %1063 to i8**
+  %1065 = load i8*, i8** %1064
+; # (Src: err P)
+  %1066 = getelementptr i8, i8* %58, i32 96
+  %1067 = bitcast i8* %1066 to i8**
+  store i8* %1065, i8** %1067
+; # (while Err (let Err: (ctFrame Err) (setq Err (Err: link)) (Err: l...
+  br label %$87
+$87:
+  %1068 = phi i64 [%1046, %$86], [%1082, %$88] ; # Exe
+  %1069 = phi i64 [%1047, %$86], [%1083, %$88] ; # X
+  %1070 = phi i64 [%1048, %$86], [%1084, %$88] ; # Val
+  %1071 = phi i64 [%1049, %$86], [%1085, %$88] ; # Tag
+  %1072 = phi i8* [%1050, %$86], [%1086, %$88] ; # Crt
+  %1073 = phi i64 [%1051, %$86], [%1087, %$88] ; # Lnk
+  %1074 = phi i64 [%1052, %$86], [%1088, %$88] ; # Bnd
+  %1075 = phi i8* [%1053, %$86], [%1089, %$88] ; # Ca
+  %1076 = phi i8* [%1054, %$86], [%1090, %$88] ; # In
+  %1077 = phi i8* [%1055, %$86], [%1091, %$88] ; # Out
+  %1078 = phi i8* [%1056, %$86], [%1096, %$88] ; # Err
+  %1079 = phi i8* [%1057, %$86], [%1093, %$88] ; # Ctl
+  %1080 = phi i8* [%1065, %$86], [%1092, %$88] ; # P
+  %1081 = icmp ne i8* %1078, null
+  br i1 %1081, label %$88, label %$89
+$88:
+  %1082 = phi i64 [%1068, %$87] ; # Exe
+  %1083 = phi i64 [%1069, %$87] ; # X
+  %1084 = phi i64 [%1070, %$87] ; # Val
+  %1085 = phi i64 [%1071, %$87] ; # Tag
+  %1086 = phi i8* [%1072, %$87] ; # Crt
+  %1087 = phi i64 [%1073, %$87] ; # Lnk
+  %1088 = phi i64 [%1074, %$87] ; # Bnd
+  %1089 = phi i8* [%1075, %$87] ; # Ca
+  %1090 = phi i8* [%1076, %$87] ; # In
+  %1091 = phi i8* [%1077, %$87] ; # Out
+  %1092 = phi i8* [%1078, %$87] ; # Err
+  %1093 = phi i8* [%1079, %$87] ; # Ctl
+  %1094 = phi i8* [%1080, %$87] ; # P
+; # (let Err: (ctFrame Err) (setq Err (Err: link)) (Err: link P) (set...
+; # (Err: link)
+  %1095 = bitcast i8* %1092 to i8**
+  %1096 = load i8*, i8** %1095
+; # (Err: link P)
+  %1097 = bitcast i8* %1092 to i8**
+  store i8* %1094, i8** %1097
+; # (Err:)
+  br label %$87
+$89:
+  %1098 = phi i64 [%1068, %$87] ; # Exe
+  %1099 = phi i64 [%1069, %$87] ; # X
+  %1100 = phi i64 [%1070, %$87] ; # Val
+  %1101 = phi i64 [%1071, %$87] ; # Tag
+  %1102 = phi i8* [%1072, %$87] ; # Crt
+  %1103 = phi i64 [%1073, %$87] ; # Lnk
+  %1104 = phi i64 [%1074, %$87] ; # Bnd
+  %1105 = phi i8* [%1075, %$87] ; # Ca
+  %1106 = phi i8* [%1076, %$87] ; # In
+  %1107 = phi i8* [%1077, %$87] ; # Out
+  %1108 = phi i8* [%1078, %$87] ; # Err
+  %1109 = phi i8* [%1079, %$87] ; # Ctl
+  %1110 = phi i8* [%1080, %$87] ; # P
+; # (Src: (env $ErrFrames i8*) P)
+  %1111 = getelementptr i8, i8* %58, i32 152
+  %1112 = getelementptr i8, i8* %1111, i32 56
+  %1113 = bitcast i8* %1112 to i8**
+  store i8* %1110, i8** %1113
+; # (let P (Org: (env $OutFrames i8*)) (Src: out P) (until (== Out (v...
+; # (Org: (env $OutFrames i8*))
+  %1114 = getelementptr i8, i8* %751, i32 152
+  %1115 = getelementptr i8, i8* %1114, i32 48
+  %1116 = bitcast i8* %1115 to i8**
+  %1117 = load i8*, i8** %1116
+; # (Src: out P)
+  %1118 = getelementptr i8, i8* %58, i32 88
+  %1119 = bitcast i8* %1118 to i8**
+  store i8* %1117, i8** %1119
+; # (until (== Out (val $Stdout)) (let Out: (ioFrame Out) (setq Out (...
+  br label %$90
+$90:
+  %1120 = phi i64 [%1098, %$89], [%1135, %$91] ; # Exe
+  %1121 = phi i64 [%1099, %$89], [%1136, %$91] ; # X
+  %1122 = phi i64 [%1100, %$89], [%1137, %$91] ; # Val
+  %1123 = phi i64 [%1101, %$89], [%1138, %$91] ; # Tag
+  %1124 = phi i8* [%1102, %$89], [%1139, %$91] ; # Crt
+  %1125 = phi i64 [%1103, %$89], [%1140, %$91] ; # Lnk
+  %1126 = phi i64 [%1104, %$89], [%1141, %$91] ; # Bnd
+  %1127 = phi i8* [%1105, %$89], [%1142, %$91] ; # Ca
+  %1128 = phi i8* [%1106, %$89], [%1143, %$91] ; # In
+  %1129 = phi i8* [%1107, %$89], [%1149, %$91] ; # Out
+  %1130 = phi i8* [%1108, %$89], [%1145, %$91] ; # Err
+  %1131 = phi i8* [%1109, %$89], [%1146, %$91] ; # Ctl
+  %1132 = phi i8* [%1117, %$89], [%1144, %$91] ; # P
+; # (val $Stdout)
+  %1133 = load i8*, i8** @$Stdout
+; # (== Out (val $Stdout))
+  %1134 = icmp eq i8* %1129, %1133
+  br i1 %1134, label %$92, label %$91
+$91:
+  %1135 = phi i64 [%1120, %$90] ; # Exe
+  %1136 = phi i64 [%1121, %$90] ; # X
+  %1137 = phi i64 [%1122, %$90] ; # Val
+  %1138 = phi i64 [%1123, %$90] ; # Tag
+  %1139 = phi i8* [%1124, %$90] ; # Crt
+  %1140 = phi i64 [%1125, %$90] ; # Lnk
+  %1141 = phi i64 [%1126, %$90] ; # Bnd
+  %1142 = phi i8* [%1127, %$90] ; # Ca
+  %1143 = phi i8* [%1128, %$90] ; # In
+  %1144 = phi i8* [%1129, %$90] ; # Out
+  %1145 = phi i8* [%1130, %$90] ; # Err
+  %1146 = phi i8* [%1131, %$90] ; # Ctl
+  %1147 = phi i8* [%1132, %$90] ; # P
+; # (let Out: (ioFrame Out) (setq Out (Out: link)) (Out: link P) (set...
+; # (Out: link)
+  %1148 = bitcast i8* %1144 to i8**
+  %1149 = load i8*, i8** %1148
+; # (Out: link P)
+  %1150 = bitcast i8* %1144 to i8**
+  store i8* %1147, i8** %1150
+; # (Out:)
+  br label %$90
+$92:
+  %1151 = phi i64 [%1120, %$90] ; # Exe
+  %1152 = phi i64 [%1121, %$90] ; # X
+  %1153 = phi i64 [%1122, %$90] ; # Val
+  %1154 = phi i64 [%1123, %$90] ; # Tag
+  %1155 = phi i8* [%1124, %$90] ; # Crt
+  %1156 = phi i64 [%1125, %$90] ; # Lnk
+  %1157 = phi i64 [%1126, %$90] ; # Bnd
+  %1158 = phi i8* [%1127, %$90] ; # Ca
+  %1159 = phi i8* [%1128, %$90] ; # In
+  %1160 = phi i8* [%1129, %$90] ; # Out
+  %1161 = phi i8* [%1130, %$90] ; # Err
+  %1162 = phi i8* [%1131, %$90] ; # Ctl
+  %1163 = phi i8* [%1132, %$90] ; # P
+; # (Src: (env $OutFrames i8*) P)
+  %1164 = getelementptr i8, i8* %58, i32 152
+  %1165 = getelementptr i8, i8* %1164, i32 48
+  %1166 = bitcast i8* %1165 to i8**
+  store i8* %1163, i8** %1166
+; # (let P (Org: (env $InFrames i8*)) (Src: in P) (until (== In (val ...
+; # (Org: (env $InFrames i8*))
+  %1167 = getelementptr i8, i8* %751, i32 152
+  %1168 = getelementptr i8, i8* %1167, i32 40
+  %1169 = bitcast i8* %1168 to i8**
+  %1170 = load i8*, i8** %1169
+; # (Src: in P)
+  %1171 = getelementptr i8, i8* %58, i32 80
+  %1172 = bitcast i8* %1171 to i8**
+  store i8* %1170, i8** %1172
+; # (until (== In (val $Stdin)) (let In: (ioFrame In) (setq In (In: l...
+  br label %$93
+$93:
+  %1173 = phi i64 [%1151, %$92], [%1188, %$94] ; # Exe
+  %1174 = phi i64 [%1152, %$92], [%1189, %$94] ; # X
+  %1175 = phi i64 [%1153, %$92], [%1190, %$94] ; # Val
+  %1176 = phi i64 [%1154, %$92], [%1191, %$94] ; # Tag
+  %1177 = phi i8* [%1155, %$92], [%1192, %$94] ; # Crt
+  %1178 = phi i64 [%1156, %$92], [%1193, %$94] ; # Lnk
+  %1179 = phi i64 [%1157, %$92], [%1194, %$94] ; # Bnd
+  %1180 = phi i8* [%1158, %$92], [%1195, %$94] ; # Ca
+  %1181 = phi i8* [%1159, %$92], [%1202, %$94] ; # In
+  %1182 = phi i8* [%1160, %$92], [%1197, %$94] ; # Out
+  %1183 = phi i8* [%1161, %$92], [%1198, %$94] ; # Err
+  %1184 = phi i8* [%1162, %$92], [%1199, %$94] ; # Ctl
+  %1185 = phi i8* [%1170, %$92], [%1196, %$94] ; # P
+; # (val $Stdin)
+  %1186 = load i8*, i8** @$Stdin
+; # (== In (val $Stdin))
+  %1187 = icmp eq i8* %1181, %1186
+  br i1 %1187, label %$95, label %$94
+$94:
+  %1188 = phi i64 [%1173, %$93] ; # Exe
+  %1189 = phi i64 [%1174, %$93] ; # X
+  %1190 = phi i64 [%1175, %$93] ; # Val
+  %1191 = phi i64 [%1176, %$93] ; # Tag
+  %1192 = phi i8* [%1177, %$93] ; # Crt
+  %1193 = phi i64 [%1178, %$93] ; # Lnk
+  %1194 = phi i64 [%1179, %$93] ; # Bnd
+  %1195 = phi i8* [%1180, %$93] ; # Ca
+  %1196 = phi i8* [%1181, %$93] ; # In
+  %1197 = phi i8* [%1182, %$93] ; # Out
+  %1198 = phi i8* [%1183, %$93] ; # Err
+  %1199 = phi i8* [%1184, %$93] ; # Ctl
+  %1200 = phi i8* [%1185, %$93] ; # P
+; # (let In: (ioFrame In) (setq In (In: link)) (In: link P) (setq P (...
+; # (In: link)
+  %1201 = bitcast i8* %1196 to i8**
+  %1202 = load i8*, i8** %1201
+; # (In: link P)
+  %1203 = bitcast i8* %1196 to i8**
+  store i8* %1200, i8** %1203
+; # (In:)
+  br label %$93
+$95:
+  %1204 = phi i64 [%1173, %$93] ; # Exe
+  %1205 = phi i64 [%1174, %$93] ; # X
+  %1206 = phi i64 [%1175, %$93] ; # Val
+  %1207 = phi i64 [%1176, %$93] ; # Tag
+  %1208 = phi i8* [%1177, %$93] ; # Crt
+  %1209 = phi i64 [%1178, %$93] ; # Lnk
+  %1210 = phi i64 [%1179, %$93] ; # Bnd
+  %1211 = phi i8* [%1180, %$93] ; # Ca
+  %1212 = phi i8* [%1181, %$93] ; # In
+  %1213 = phi i8* [%1182, %$93] ; # Out
+  %1214 = phi i8* [%1183, %$93] ; # Err
+  %1215 = phi i8* [%1184, %$93] ; # Ctl
+  %1216 = phi i8* [%1185, %$93] ; # P
+; # (Src: (env $InFrames i8*) P)
+  %1217 = getelementptr i8, i8* %58, i32 152
+  %1218 = getelementptr i8, i8* %1217, i32 40
+  %1219 = bitcast i8* %1218 to i8**
+  store i8* %1216, i8** %1219
 ; # (let P (Src: bnd) (set 3 P (Org: (env $Bind any))) (while Bnd (le...
 ; # (Src: bnd)
-  %1014 = getelementptr i8, i8* %58, i32 64
-  %1015 = ptrtoint i8* %1014 to i64
-  %1016 = inttoptr i64 %1015 to i64*
-  %1017 = load i64, i64* %1016
+  %1220 = getelementptr i8, i8* %58, i32 64
+  %1221 = ptrtoint i8* %1220 to i64
+  %1222 = inttoptr i64 %1221 to i64*
+  %1223 = load i64, i64* %1222
 ; # (set 3 P (Org: (env $Bind any)))
 ; # (Org: (env $Bind any))
-  %1018 = getelementptr i8, i8* %751, i32 152
-  %1019 = getelementptr i8, i8* %1018, i32 8
-  %1020 = ptrtoint i8* %1019 to i64
-  %1021 = inttoptr i64 %1020 to i64*
-  %1022 = load i64, i64* %1021
-  %1023 = inttoptr i64 %1017 to i64*
-  %1024 = getelementptr i64, i64* %1023, i32 2
-  store i64 %1022, i64* %1024
+  %1224 = getelementptr i8, i8* %751, i32 152
+  %1225 = getelementptr i8, i8* %1224, i32 8
+  %1226 = ptrtoint i8* %1225 to i64
+  %1227 = inttoptr i64 %1226 to i64*
+  %1228 = load i64, i64* %1227
+  %1229 = inttoptr i64 %1223 to i64*
+  %1230 = getelementptr i64, i64* %1229, i32 2
+  store i64 %1228, i64* %1230
 ; # (while Bnd (let Q Bnd (xchg (val 2 Q) Q) (setq Bnd (val 3 Q)) (se...
-  br label %$86
-$86:
-  %1025 = phi i64 [%998, %$85], [%1039, %$87] ; # Exe
-  %1026 = phi i64 [%999, %$85], [%1040, %$87] ; # X
-  %1027 = phi i64 [%1000, %$85], [%1041, %$87] ; # Val
-  %1028 = phi i64 [%1001, %$85], [%1042, %$87] ; # Tag
-  %1029 = phi i8* [%1002, %$85], [%1043, %$87] ; # Crt
-  %1030 = phi i64 [%1003, %$85], [%1044, %$87] ; # Lnk
-  %1031 = phi i64 [%1004, %$85], [%1061, %$87] ; # Bnd
-  %1032 = phi i8* [%1005, %$85], [%1046, %$87] ; # Ca
-  %1033 = phi i8* [%1006, %$85], [%1047, %$87] ; # In
-  %1034 = phi i8* [%1007, %$85], [%1048, %$87] ; # Out
-  %1035 = phi i8* [%1008, %$85], [%1049, %$87] ; # Err
-  %1036 = phi i8* [%1009, %$85], [%1050, %$87] ; # Ctl
-  %1037 = phi i64 [%1017, %$85], [%1045, %$87] ; # P
-  %1038 = icmp ne i64 %1031, 0
-  br i1 %1038, label %$87, label %$88
-$87:
-  %1039 = phi i64 [%1025, %$86] ; # Exe
-  %1040 = phi i64 [%1026, %$86] ; # X
-  %1041 = phi i64 [%1027, %$86] ; # Val
-  %1042 = phi i64 [%1028, %$86] ; # Tag
-  %1043 = phi i8* [%1029, %$86] ; # Crt
-  %1044 = phi i64 [%1030, %$86] ; # Lnk
-  %1045 = phi i64 [%1031, %$86] ; # Bnd
-  %1046 = phi i8* [%1032, %$86] ; # Ca
-  %1047 = phi i8* [%1033, %$86] ; # In
-  %1048 = phi i8* [%1034, %$86] ; # Out
-  %1049 = phi i8* [%1035, %$86] ; # Err
-  %1050 = phi i8* [%1036, %$86] ; # Ctl
-  %1051 = phi i64 [%1037, %$86] ; # P
+  br label %$96
+$96:
+  %1231 = phi i64 [%1204, %$95], [%1245, %$97] ; # Exe
+  %1232 = phi i64 [%1205, %$95], [%1246, %$97] ; # X
+  %1233 = phi i64 [%1206, %$95], [%1247, %$97] ; # Val
+  %1234 = phi i64 [%1207, %$95], [%1248, %$97] ; # Tag
+  %1235 = phi i8* [%1208, %$95], [%1249, %$97] ; # Crt
+  %1236 = phi i64 [%1209, %$95], [%1250, %$97] ; # Lnk
+  %1237 = phi i64 [%1210, %$95], [%1267, %$97] ; # Bnd
+  %1238 = phi i8* [%1211, %$95], [%1252, %$97] ; # Ca
+  %1239 = phi i8* [%1212, %$95], [%1253, %$97] ; # In
+  %1240 = phi i8* [%1213, %$95], [%1254, %$97] ; # Out
+  %1241 = phi i8* [%1214, %$95], [%1255, %$97] ; # Err
+  %1242 = phi i8* [%1215, %$95], [%1256, %$97] ; # Ctl
+  %1243 = phi i64 [%1223, %$95], [%1251, %$97] ; # P
+  %1244 = icmp ne i64 %1237, 0
+  br i1 %1244, label %$97, label %$98
+$97:
+  %1245 = phi i64 [%1231, %$96] ; # Exe
+  %1246 = phi i64 [%1232, %$96] ; # X
+  %1247 = phi i64 [%1233, %$96] ; # Val
+  %1248 = phi i64 [%1234, %$96] ; # Tag
+  %1249 = phi i8* [%1235, %$96] ; # Crt
+  %1250 = phi i64 [%1236, %$96] ; # Lnk
+  %1251 = phi i64 [%1237, %$96] ; # Bnd
+  %1252 = phi i8* [%1238, %$96] ; # Ca
+  %1253 = phi i8* [%1239, %$96] ; # In
+  %1254 = phi i8* [%1240, %$96] ; # Out
+  %1255 = phi i8* [%1241, %$96] ; # Err
+  %1256 = phi i8* [%1242, %$96] ; # Ctl
+  %1257 = phi i64 [%1243, %$96] ; # P
 ; # (let Q Bnd (xchg (val 2 Q) Q) (setq Bnd (val 3 Q)) (set 3 Q P) (s...
 ; # (val 2 Q)
-  %1052 = inttoptr i64 %1045 to i64*
-  %1053 = getelementptr i64, i64* %1052, i32 1
-  %1054 = load i64, i64* %1053
+  %1258 = inttoptr i64 %1251 to i64*
+  %1259 = getelementptr i64, i64* %1258, i32 1
+  %1260 = load i64, i64* %1259
 ; # (xchg (val 2 Q) Q)
-  %1055 = inttoptr i64 %1054 to i64*
-  %1056 = load i64, i64* %1055
-  %1057 = inttoptr i64 %1045 to i64*
-  %1058 = load i64, i64* %1057
-  store i64 %1058, i64* %1055
-  store i64 %1056, i64* %1057
+  %1261 = inttoptr i64 %1260 to i64*
+  %1262 = load i64, i64* %1261
+  %1263 = inttoptr i64 %1251 to i64*
+  %1264 = load i64, i64* %1263
+  store i64 %1264, i64* %1261
+  store i64 %1262, i64* %1263
 ; # (val 3 Q)
-  %1059 = inttoptr i64 %1045 to i64*
-  %1060 = getelementptr i64, i64* %1059, i32 2
-  %1061 = load i64, i64* %1060
+  %1265 = inttoptr i64 %1251 to i64*
+  %1266 = getelementptr i64, i64* %1265, i32 2
+  %1267 = load i64, i64* %1266
 ; # (set 3 Q P)
-  %1062 = inttoptr i64 %1045 to i64*
-  %1063 = getelementptr i64, i64* %1062, i32 2
-  store i64 %1051, i64* %1063
-  br label %$86
-$88:
-  %1064 = phi i64 [%1025, %$86] ; # Exe
-  %1065 = phi i64 [%1026, %$86] ; # X
-  %1066 = phi i64 [%1027, %$86] ; # Val
-  %1067 = phi i64 [%1028, %$86] ; # Tag
-  %1068 = phi i8* [%1029, %$86] ; # Crt
-  %1069 = phi i64 [%1030, %$86] ; # Lnk
-  %1070 = phi i64 [%1031, %$86] ; # Bnd
-  %1071 = phi i8* [%1032, %$86] ; # Ca
-  %1072 = phi i8* [%1033, %$86] ; # In
-  %1073 = phi i8* [%1034, %$86] ; # Out
-  %1074 = phi i8* [%1035, %$86] ; # Err
-  %1075 = phi i8* [%1036, %$86] ; # Ctl
-  %1076 = phi i64 [%1037, %$86] ; # P
+  %1268 = inttoptr i64 %1251 to i64*
+  %1269 = getelementptr i64, i64* %1268, i32 2
+  store i64 %1257, i64* %1269
+  br label %$96
+$98:
+  %1270 = phi i64 [%1231, %$96] ; # Exe
+  %1271 = phi i64 [%1232, %$96] ; # X
+  %1272 = phi i64 [%1233, %$96] ; # Val
+  %1273 = phi i64 [%1234, %$96] ; # Tag
+  %1274 = phi i8* [%1235, %$96] ; # Crt
+  %1275 = phi i64 [%1236, %$96] ; # Lnk
+  %1276 = phi i64 [%1237, %$96] ; # Bnd
+  %1277 = phi i8* [%1238, %$96] ; # Ca
+  %1278 = phi i8* [%1239, %$96] ; # In
+  %1279 = phi i8* [%1240, %$96] ; # Out
+  %1280 = phi i8* [%1241, %$96] ; # Err
+  %1281 = phi i8* [%1242, %$96] ; # Ctl
+  %1282 = phi i64 [%1243, %$96] ; # P
 ; # (Src: (env $Bind any) P)
-  %1077 = getelementptr i8, i8* %58, i32 152
-  %1078 = getelementptr i8, i8* %1077, i32 8
-  %1079 = ptrtoint i8* %1078 to i64
-  %1080 = inttoptr i64 %1079 to i64*
-  store i64 %1076, i64* %1080
+  %1283 = getelementptr i8, i8* %58, i32 152
+  %1284 = getelementptr i8, i8* %1283, i32 8
+  %1285 = ptrtoint i8* %1284 to i64
+  %1286 = inttoptr i64 %1285 to i64*
+  store i64 %1282, i64* %1286
 ; # (let P (Org: (env $Link any)) (Src: lnk P) (while Lnk (let Q Lnk ...
 ; # (Org: (env $Link any))
-  %1081 = getelementptr i8, i8* %751, i32 152
-  %1082 = ptrtoint i8* %1081 to i64
-  %1083 = inttoptr i64 %1082 to i64*
-  %1084 = load i64, i64* %1083
+  %1287 = getelementptr i8, i8* %751, i32 152
+  %1288 = ptrtoint i8* %1287 to i64
+  %1289 = inttoptr i64 %1288 to i64*
+  %1290 = load i64, i64* %1289
 ; # (Src: lnk P)
-  %1085 = getelementptr i8, i8* %58, i32 56
-  %1086 = ptrtoint i8* %1085 to i64
-  %1087 = inttoptr i64 %1086 to i64*
-  store i64 %1084, i64* %1087
+  %1291 = getelementptr i8, i8* %58, i32 56
+  %1292 = ptrtoint i8* %1291 to i64
+  %1293 = inttoptr i64 %1292 to i64*
+  store i64 %1290, i64* %1293
 ; # (while Lnk (let Q Lnk (setq Lnk (val 2 Q)) (set 2 Q P) (setq P Q)...
-  br label %$89
-$89:
-  %1088 = phi i64 [%1064, %$88], [%1102, %$90] ; # Exe
-  %1089 = phi i64 [%1065, %$88], [%1103, %$90] ; # X
-  %1090 = phi i64 [%1066, %$88], [%1104, %$90] ; # Val
-  %1091 = phi i64 [%1067, %$88], [%1105, %$90] ; # Tag
-  %1092 = phi i8* [%1068, %$88], [%1106, %$90] ; # Crt
-  %1093 = phi i64 [%1069, %$88], [%1117, %$90] ; # Lnk
-  %1094 = phi i64 [%1070, %$88], [%1108, %$90] ; # Bnd
-  %1095 = phi i8* [%1071, %$88], [%1109, %$90] ; # Ca
-  %1096 = phi i8* [%1072, %$88], [%1110, %$90] ; # In
-  %1097 = phi i8* [%1073, %$88], [%1111, %$90] ; # Out
-  %1098 = phi i8* [%1074, %$88], [%1112, %$90] ; # Err
-  %1099 = phi i8* [%1075, %$88], [%1113, %$90] ; # Ctl
-  %1100 = phi i64 [%1084, %$88], [%1107, %$90] ; # P
-  %1101 = icmp ne i64 %1093, 0
-  br i1 %1101, label %$90, label %$91
-$90:
-  %1102 = phi i64 [%1088, %$89] ; # Exe
-  %1103 = phi i64 [%1089, %$89] ; # X
-  %1104 = phi i64 [%1090, %$89] ; # Val
-  %1105 = phi i64 [%1091, %$89] ; # Tag
-  %1106 = phi i8* [%1092, %$89] ; # Crt
-  %1107 = phi i64 [%1093, %$89] ; # Lnk
-  %1108 = phi i64 [%1094, %$89] ; # Bnd
-  %1109 = phi i8* [%1095, %$89] ; # Ca
-  %1110 = phi i8* [%1096, %$89] ; # In
-  %1111 = phi i8* [%1097, %$89] ; # Out
-  %1112 = phi i8* [%1098, %$89] ; # Err
-  %1113 = phi i8* [%1099, %$89] ; # Ctl
-  %1114 = phi i64 [%1100, %$89] ; # P
+  br label %$99
+$99:
+  %1294 = phi i64 [%1270, %$98], [%1308, %$100] ; # Exe
+  %1295 = phi i64 [%1271, %$98], [%1309, %$100] ; # X
+  %1296 = phi i64 [%1272, %$98], [%1310, %$100] ; # Val
+  %1297 = phi i64 [%1273, %$98], [%1311, %$100] ; # Tag
+  %1298 = phi i8* [%1274, %$98], [%1312, %$100] ; # Crt
+  %1299 = phi i64 [%1275, %$98], [%1323, %$100] ; # Lnk
+  %1300 = phi i64 [%1276, %$98], [%1314, %$100] ; # Bnd
+  %1301 = phi i8* [%1277, %$98], [%1315, %$100] ; # Ca
+  %1302 = phi i8* [%1278, %$98], [%1316, %$100] ; # In
+  %1303 = phi i8* [%1279, %$98], [%1317, %$100] ; # Out
+  %1304 = phi i8* [%1280, %$98], [%1318, %$100] ; # Err
+  %1305 = phi i8* [%1281, %$98], [%1319, %$100] ; # Ctl
+  %1306 = phi i64 [%1290, %$98], [%1313, %$100] ; # P
+  %1307 = icmp ne i64 %1299, 0
+  br i1 %1307, label %$100, label %$101
+$100:
+  %1308 = phi i64 [%1294, %$99] ; # Exe
+  %1309 = phi i64 [%1295, %$99] ; # X
+  %1310 = phi i64 [%1296, %$99] ; # Val
+  %1311 = phi i64 [%1297, %$99] ; # Tag
+  %1312 = phi i8* [%1298, %$99] ; # Crt
+  %1313 = phi i64 [%1299, %$99] ; # Lnk
+  %1314 = phi i64 [%1300, %$99] ; # Bnd
+  %1315 = phi i8* [%1301, %$99] ; # Ca
+  %1316 = phi i8* [%1302, %$99] ; # In
+  %1317 = phi i8* [%1303, %$99] ; # Out
+  %1318 = phi i8* [%1304, %$99] ; # Err
+  %1319 = phi i8* [%1305, %$99] ; # Ctl
+  %1320 = phi i64 [%1306, %$99] ; # P
 ; # (let Q Lnk (setq Lnk (val 2 Q)) (set 2 Q P) (setq P Q))
 ; # (val 2 Q)
-  %1115 = inttoptr i64 %1107 to i64*
-  %1116 = getelementptr i64, i64* %1115, i32 1
-  %1117 = load i64, i64* %1116
+  %1321 = inttoptr i64 %1313 to i64*
+  %1322 = getelementptr i64, i64* %1321, i32 1
+  %1323 = load i64, i64* %1322
 ; # (set 2 Q P)
-  %1118 = inttoptr i64 %1107 to i64*
-  %1119 = getelementptr i64, i64* %1118, i32 1
-  store i64 %1114, i64* %1119
-  br label %$89
-$91:
-  %1120 = phi i64 [%1088, %$89] ; # Exe
-  %1121 = phi i64 [%1089, %$89] ; # X
-  %1122 = phi i64 [%1090, %$89] ; # Val
-  %1123 = phi i64 [%1091, %$89] ; # Tag
-  %1124 = phi i8* [%1092, %$89] ; # Crt
-  %1125 = phi i64 [%1093, %$89] ; # Lnk
-  %1126 = phi i64 [%1094, %$89] ; # Bnd
-  %1127 = phi i8* [%1095, %$89] ; # Ca
-  %1128 = phi i8* [%1096, %$89] ; # In
-  %1129 = phi i8* [%1097, %$89] ; # Out
-  %1130 = phi i8* [%1098, %$89] ; # Err
-  %1131 = phi i8* [%1099, %$89] ; # Ctl
-  %1132 = phi i64 [%1100, %$89] ; # P
+  %1324 = inttoptr i64 %1313 to i64*
+  %1325 = getelementptr i64, i64* %1324, i32 1
+  store i64 %1320, i64* %1325
+  br label %$99
+$101:
+  %1326 = phi i64 [%1294, %$99] ; # Exe
+  %1327 = phi i64 [%1295, %$99] ; # X
+  %1328 = phi i64 [%1296, %$99] ; # Val
+  %1329 = phi i64 [%1297, %$99] ; # Tag
+  %1330 = phi i8* [%1298, %$99] ; # Crt
+  %1331 = phi i64 [%1299, %$99] ; # Lnk
+  %1332 = phi i64 [%1300, %$99] ; # Bnd
+  %1333 = phi i8* [%1301, %$99] ; # Ca
+  %1334 = phi i8* [%1302, %$99] ; # In
+  %1335 = phi i8* [%1303, %$99] ; # Out
+  %1336 = phi i8* [%1304, %$99] ; # Err
+  %1337 = phi i8* [%1305, %$99] ; # Ctl
+  %1338 = phi i64 [%1306, %$99] ; # P
 ; # (Src: (env $Link any) P)
-  %1133 = getelementptr i8, i8* %58, i32 152
-  %1134 = ptrtoint i8* %1133 to i64
-  %1135 = inttoptr i64 %1134 to i64*
-  store i64 %1132, i64* %1135
+  %1339 = getelementptr i8, i8* %58, i32 152
+  %1340 = ptrtoint i8* %1339 to i64
+  %1341 = inttoptr i64 %1340 to i64*
+  store i64 %1338, i64* %1341
 ; # (unless (== (Org: tag) (Src: otg)) (loadCoEnv (Src:) 0) (coErr Ex...
 ; # (Org: tag)
-  %1136 = ptrtoint i8* %751 to i64
-  %1137 = inttoptr i64 %1136 to i64*
-  %1138 = load i64, i64* %1137
+  %1342 = ptrtoint i8* %751 to i64
+  %1343 = inttoptr i64 %1342 to i64*
+  %1344 = load i64, i64* %1343
 ; # (Src: otg)
-  %1139 = getelementptr i8, i8* %58, i32 24
-  %1140 = ptrtoint i8* %1139 to i64
-  %1141 = inttoptr i64 %1140 to i64*
-  %1142 = load i64, i64* %1141
+  %1345 = getelementptr i8, i8* %58, i32 24
+  %1346 = ptrtoint i8* %1345 to i64
+  %1347 = inttoptr i64 %1346 to i64*
+  %1348 = load i64, i64* %1347
 ; # (== (Org: tag) (Src: otg))
-  %1143 = icmp eq i64 %1138, %1142
-  br i1 %1143, label %$93, label %$92
-$92:
-  %1144 = phi i64 [%1120, %$91] ; # Exe
-  %1145 = phi i64 [%1121, %$91] ; # X
-  %1146 = phi i64 [%1122, %$91] ; # Val
-  %1147 = phi i64 [%1123, %$91] ; # Tag
-  %1148 = phi i8* [%1124, %$91] ; # Crt
-  %1149 = phi i64 [%1125, %$91] ; # Lnk
-  %1150 = phi i64 [%1126, %$91] ; # Bnd
-  %1151 = phi i8* [%1127, %$91] ; # Ca
-  %1152 = phi i8* [%1128, %$91] ; # In
-  %1153 = phi i8* [%1129, %$91] ; # Out
-  %1154 = phi i8* [%1130, %$91] ; # Err
-  %1155 = phi i8* [%1131, %$91] ; # Ctl
+  %1349 = icmp eq i64 %1344, %1348
+  br i1 %1349, label %$103, label %$102
+$102:
+  %1350 = phi i64 [%1326, %$101] ; # Exe
+  %1351 = phi i64 [%1327, %$101] ; # X
+  %1352 = phi i64 [%1328, %$101] ; # Val
+  %1353 = phi i64 [%1329, %$101] ; # Tag
+  %1354 = phi i8* [%1330, %$101] ; # Crt
+  %1355 = phi i64 [%1331, %$101] ; # Lnk
+  %1356 = phi i64 [%1332, %$101] ; # Bnd
+  %1357 = phi i8* [%1333, %$101] ; # Ca
+  %1358 = phi i8* [%1334, %$101] ; # In
+  %1359 = phi i8* [%1335, %$101] ; # Out
+  %1360 = phi i8* [%1336, %$101] ; # Err
+  %1361 = phi i8* [%1337, %$101] ; # Ctl
 ; # (Src:)
 ; # (loadCoEnv (Src:) 0)
-  %1156 = call i64 @loadCoEnv(i8* %58, i64 0)
+  %1362 = call i64 @loadCoEnv(i8* %58, i64 0)
 ; # (Src: otg)
-  %1157 = getelementptr i8, i8* %58, i32 24
-  %1158 = ptrtoint i8* %1157 to i64
-  %1159 = inttoptr i64 %1158 to i64*
-  %1160 = load i64, i64* %1159
+  %1363 = getelementptr i8, i8* %58, i32 24
+  %1364 = ptrtoint i8* %1363 to i64
+  %1365 = inttoptr i64 %1364 to i64*
+  %1366 = load i64, i64* %1365
 ; # (coErr Exe (Src: otg))
-  call void @coErr(i64 %1144, i64 %1160)
+  call void @coErr(i64 %1350, i64 %1366)
   unreachable
-$93:
-  %1161 = phi i64 [%1120, %$91] ; # Exe
-  %1162 = phi i64 [%1121, %$91] ; # X
-  %1163 = phi i64 [%1122, %$91] ; # Val
-  %1164 = phi i64 [%1123, %$91] ; # Tag
-  %1165 = phi i8* [%1124, %$91] ; # Crt
-  %1166 = phi i64 [%1125, %$91] ; # Lnk
-  %1167 = phi i64 [%1126, %$91] ; # Bnd
-  %1168 = phi i8* [%1127, %$91] ; # Ca
-  %1169 = phi i8* [%1128, %$91] ; # In
-  %1170 = phi i8* [%1129, %$91] ; # Out
-  %1171 = phi i8* [%1130, %$91] ; # Err
-  %1172 = phi i8* [%1131, %$91] ; # Ctl
+$103:
+  %1367 = phi i64 [%1326, %$101] ; # Exe
+  %1368 = phi i64 [%1327, %$101] ; # X
+  %1369 = phi i64 [%1328, %$101] ; # Val
+  %1370 = phi i64 [%1329, %$101] ; # Tag
+  %1371 = phi i8* [%1330, %$101] ; # Crt
+  %1372 = phi i64 [%1331, %$101] ; # Lnk
+  %1373 = phi i64 [%1332, %$101] ; # Bnd
+  %1374 = phi i8* [%1333, %$101] ; # Ca
+  %1375 = phi i8* [%1334, %$101] ; # In
+  %1376 = phi i8* [%1335, %$101] ; # Out
+  %1377 = phi i8* [%1336, %$101] ; # Err
+  %1378 = phi i8* [%1337, %$101] ; # Ctl
   br label %$65
 $65:
-  %1173 = phi i64 [%649, %$60], [%1161, %$93] ; # Exe
-  %1174 = phi i64 [%650, %$60], [%1162, %$93] ; # X
-  %1175 = phi i64 [%651, %$60], [%1163, %$93] ; # Val
-  %1176 = phi i64 [%652, %$60], [%1164, %$93] ; # Tag
-  %1177 = phi i8* [%653, %$60], [%1165, %$93] ; # Crt
-  %1178 = phi i64 [%654, %$60], [%1166, %$93] ; # Lnk
-  %1179 = phi i64 [%655, %$60], [%1167, %$93] ; # Bnd
-  %1180 = phi i8* [%656, %$60], [%1168, %$93] ; # Ca
-  %1181 = phi i8* [%657, %$60], [%1169, %$93] ; # In
-  %1182 = phi i8* [%658, %$60], [%1170, %$93] ; # Out
-  %1183 = phi i8* [%659, %$60], [%1171, %$93] ; # Err
-  %1184 = phi i8* [%660, %$60], [%1172, %$93] ; # Ctl
+  %1379 = phi i64 [%649, %$60], [%1367, %$103] ; # Exe
+  %1380 = phi i64 [%650, %$60], [%1368, %$103] ; # X
+  %1381 = phi i64 [%651, %$60], [%1369, %$103] ; # Val
+  %1382 = phi i64 [%652, %$60], [%1370, %$103] ; # Tag
+  %1383 = phi i8* [%653, %$60], [%1371, %$103] ; # Crt
+  %1384 = phi i64 [%654, %$60], [%1372, %$103] ; # Lnk
+  %1385 = phi i64 [%655, %$60], [%1373, %$103] ; # Bnd
+  %1386 = phi i8* [%656, %$60], [%1374, %$103] ; # Ca
+  %1387 = phi i8* [%657, %$60], [%1375, %$103] ; # In
+  %1388 = phi i8* [%658, %$60], [%1376, %$103] ; # Out
+  %1389 = phi i8* [%659, %$60], [%1377, %$103] ; # Err
+  %1390 = phi i8* [%660, %$60], [%1378, %$103] ; # Ctl
 ; # (Src:)
 ; # (val $Ret2)
-  %1185 = load i64, i64* @$Ret2
+  %1391 = load i64, i64* @$Ret2
 ; # (loadCoEnv (Src:) (val $Ret2))
-  %1186 = call i64 @loadCoEnv(i8* %58, i64 %1185)
+  %1392 = call i64 @loadCoEnv(i8* %58, i64 %1391)
 ; # (drop *Safe)
-  %1187 = inttoptr i64 %24 to i64*
-  %1188 = getelementptr i64, i64* %1187, i32 1
-  %1189 = load i64, i64* %1188
-  %1190 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %1189, i64* %1190
-  ret i64 %1186
+  %1393 = inttoptr i64 %24 to i64*
+  %1394 = getelementptr i64, i64* %1393, i32 1
+  %1395 = load i64, i64* %1394
+  %1396 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %1395, i64* %1396
+  ret i64 %1392
 }
 
 define i64 @brkLoad(i64) align 8 {
