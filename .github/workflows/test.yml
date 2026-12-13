@@ -7,10 +7,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]
+        n: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]
         os: [ubuntu-24.04]
         include:
-          - n: 48
+          - n: 52
             os: ubuntu-24.04-arm
     runs-on: ${{ matrix.os }}
     steps:
@@ -40,10 +40,35 @@ jobs:
       - name: Test
         run: ./pil lib/test.l -bye +
       - name: Test from another directory
-        if: matrix.n == 48
+        if: matrix.n == 52
         run: |
           cd /tmp
           "$GITHUB_WORKSPACE/pil" @lib/test.l -bye +
+  macos:
+    needs: states
+    if: always()
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply states
+        run: |
+          for i in $(seq 34 52); do
+            git apply .github/states/$i.patch
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated-ubuntu-24.04-52
+          path: gen
+      - name: Build on macOS
+        run: |
+          cp gen/src/base.ll gen/src/ext.ll gen/src/ht.ll src/
+          cp gen/lib/map lib/map
+          brew install llvm readline libffi openssl pkgconf
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          touch src/*.ll
+          make -C src -f Makefile.macos CC=clang
+      - name: Test
+        run: ./pil lib/test.l -bye +
   bug19:
     runs-on: ubuntu-24.04
     steps:
