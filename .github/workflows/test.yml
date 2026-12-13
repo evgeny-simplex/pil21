@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Toolchain and PicoLisp on x86-64
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
           sudo dpkg --add-architecture armhf
           sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
           printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
