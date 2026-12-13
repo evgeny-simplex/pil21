@@ -874,3 +874,25 @@
          "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" )
       (line T) ) )
 (test 32512 (err "/dev/null" (call "/nonexistent/cmd") @@))
+
+
+### arguments as numbers, symbols and expressions, rest ###
+(let (A 7  N 1  S 'b  X (new '("+TstC")))
+   (test 3 (eval '(+ 1 2) N))
+   (test 3 (run '((+ 1 2)) N))
+   (test (7) ("t4>" X 7))
+   (test (7) ("t4>" X A))
+   (test "Bad message" (catch '("Bad message") (send 7 X)))
+   (test NIL (xor 7 7))
+   (test 7 (state 'S ((a b) 'c A)))
+   (test 1 (catch 'tstX (while 7 (throw 'tstX 1))))
+   (test 3 (for I 7 (T (= I 3) I)))
+   (let This NIL
+      (test 7 (this 7))
+      (test 7 (this A))
+      (test 7 (this (+ 3 4))) )
+   (test 1 (job 7 1))
+   (test 1 (job (list (cons 'B 1)) B))
+   (test 1 (catch 7 (throw 7 1)))
+   (test 1 (finally A 1))
+   (test '(NIL NIL) (let ((C D) 7) (list C D))) )
