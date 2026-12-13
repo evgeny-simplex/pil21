@@ -1306,15 +1306,15 @@
                                     (coErr Exe Tag) )
                                  (: 1
                                     (let P ((coroutine Crt) (env $ErrFrames i8*))  # Close ErrFrames
-                                       (when P
+                                       (when (and P (<> P ((coroutine Crt) err)))
                                           (dup2 ((ctFrame P) fd) 2) )
-                                       (while P
+                                       (while (and P (<> P ((coroutine Crt) err)))
                                           (let Err: (ctFrame P)
                                              (when (ge0 (Err: fd))
                                                 (close @) )
                                              (setq P (Err: link)) ) ) )
                                     (let P ((coroutine Crt) (env $OutFrames i8*))  # Close OutFrames
-                                       (until (== P (val $Stdout))
+                                       (until (or (== P (val $Stdout)) (== P ((coroutine Crt) out)))
                                           (let Io: (ioFrame P)
                                              (when (Io: file)
                                                 (let Out: (outFile @)
@@ -1326,7 +1326,7 @@
                                                          (waitFile @) ) ) ) )
                                              (setq P (Io: link)) ) ) )
                                     (let P ((coroutine Crt) (env $InFrames i8*))  # Close InFrames
-                                       (until (== P (val $Stdin))
+                                       (until (or (== P (val $Stdin)) (== P ((coroutine Crt) in)))
                                           (let Io: (ioFrame P)
                                              (when (Io: file)
                                                 (let In: (inFile @)
