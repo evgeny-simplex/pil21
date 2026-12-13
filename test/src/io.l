@@ -353,9 +353,11 @@
    (list NIL T 0 1 -1 255 256 -256 65536 (>> -63 1) (- (>> -63 1)) (>> -64 1)
       (>> -200 1) (- (>> -200 1)) (>> -2100 1)
       'abc "abc" "abcdefghijklmnop" (pack (need 300 "x")) "äöü" (char 128512)
-      '{A1} '{AB12345} (1 2 3) (1 . 2) '(a (b . c) "d") (circ 1 2) )
+      '{A1} '{AB12345} (1 2 3) (1 . 2) '(a (b . c) "d") )
    (out (tmp "plio") (pr X))
    (test X (in (tmp "plio") (rd))) )
+(out (tmp "plio") (pr (circ 1 2)))
+(test T (= (circ 1 2) (in (tmp "plio") (rd))))
 (out (tmp "plio") (pr (box)))
 (test T (box? (in (tmp "plio") (rd))))
 
