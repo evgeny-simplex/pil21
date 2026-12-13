@@ -421,6 +421,33 @@
 (test "1abc2" (in (tmp "echo2") (till NIL T)))
 
 
+### print prin rd wr space ###
+(test "'a" (sym ''a))
+(test "a\\ b" (sym (intern "a b")))
+(test "(1 2 .)" (sym (circ 1 2)))
+(let L (list 1 2 3)
+   (con (cddr L) (cdr L))
+   (test "(1 . (2 3 .))" (sym L)) )
+(test "priv~tstPrv" (sym (symbols '(priv) (any "tstPrv"))))
+(out (tmp "prin") (prin '{A1} "x" 12))
+(test "{A1}x12" (in (tmp "prin") (line T)))
+(out (tmp "rd") (wr 1 2 3 4 5 6 7 8 9 (+ 1 9)))
+(in (tmp "rd")
+   (test 258 (rd 2))
+   (test 1027 (rd -2))
+   (test 21575960585 (rd (+ 2 3)))
+   (test 10 (rd 1))
+   (test NIL (rd 1)) )
+(let N 2
+   (test 3 (out "/dev/null" (space 3)))
+   (test 2 (out "/dev/null" (space N)))
+   (test 2 (out "/dev/null" (space (+ 1 1)))) )
+(test 7 (any 7))
+(test NIL (char 0))
+(out (tmp "tok") (prin "a_b.c d"))
+(test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))
+
+
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
 (test '("foo -- Undefined" "-> 7" "-> 3")
