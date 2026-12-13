@@ -832,7 +832,7 @@
    (test '(ok NIL NIL)
       (in
          (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\" 2>&1")
-            *CMD "-println 'ok (pwd) (cd \"/\")" "-bye" )
+            (pack *PWD "/" *CMD) "-println 'ok (pwd) (cd \"/\")" "-bye" )
          (list (read) (read) (read)) ) ) )
 (test NIL (cd "/nonexistent"))
 (test "Can't fork"
@@ -856,7 +856,7 @@
       (test '("a" "b" "c") (struct P '(C . 3))) ) )
 (buf P 4
    (struct P NIL (-1 . 4))
-   (struct P NIL ((1) . 4))
+   (struct P NIL '((1) . 4))
    (test -1 (struct P 'I)) )
 (buf P 2
    (struct P NIL (7 . 2))
@@ -886,8 +886,9 @@
 (test '("b" "c") (in (list *CMD "-println (argv A . B) (bye)" "a" "b" "c") (read)))
 (out (tmp "file.l") (prinl "(println (file))"))
 (test '(NIL "file.l" . 1)
-   (in (list "sh" "-c" (pack "cd " (tmp) " && exec \"$0\" \"$@\"") *CMD "file.l" "-bye")
+   (in (list "sh" "-c" (pack "cd " (tmp) " && exec \"$0\" \"$@\"") (pack *PWD "/" *CMD) "file.l" "-bye")
       (read) ) )
+(test NIL (in (list *CMD "-println (file)" "-bye") (read)))
 (test NIL (dir "/nonexistent"))
 (when (= *OS "Linux")
    (let F "/dev/shm/tstBigInfo"

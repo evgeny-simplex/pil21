@@ -1026,7 +1026,7 @@
 (test (range 100 1) (sort (make (for I 100 (link (% (* I 41) 101)))) >))
 (test T (< "aaaaaaa" "aaaaaaa\0\b"))
 (test T (> "aaaaaaa\0\b" "aaaaaaa"))
-(test T (out "/dev/null" (prove (goal '((member 2 (1 2)))) '(true member))))
+(test T (out "/dev/null" (prove (goal '((true) (member 2 (1 2)))) '(member))))
 (be tstUnif (@A) (^ @ (unify '(@A))))
 (test NIL (prove (goal '((equal @A 2) (tstUnif 1)))))
 (let D1 NIL
