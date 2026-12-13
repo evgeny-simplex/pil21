@@ -272,7 +272,7 @@
    (let P (val $BlkPtr)
       (when (== P (val $BlkEnd))
          (unless (val $BlkLink)
-            (dbfErr 0) )  # Bug 14: truncated chain
+            (dbfErr 0) )
          (setq P (ofs (rdBlock @) BLK)) )
       (set $BlkPtr (inc P))
       (i32 (val P)) ) )
@@ -886,10 +886,10 @@
 
 (local) ($ExtTos $ExtNode restoreTree)
 
-(var $ExtTos 0)  # Bug 2: position in the tree walk
+(var $ExtTos 0)
 (var $ExtNode 0)
 
-(de void restoreTree ()  # Bug 2: undo the tree inversion
+(de void restoreTree ()
    (let (Tos (val $ExtTos)  P (val $ExtNode))
       (while Tos
          (let (X (& Tos -9)  Y (cdr X))
@@ -925,7 +925,7 @@
                         (set X Tos)
                         (setq Tos Y) ) ) )
                (loop
-                  (set $ExtTos Tos  $ExtNode P)  # Bug 2
+                  (set $ExtTos Tos  $ExtNode P)
                   (let
                      (Nm (name (& (val (tail (val P))) -9))  # Get external symbol name
                         N (add Nm Nm) )
@@ -964,7 +964,7 @@
                         (set 2 Y P)
                         (setq P X) ) ) ) ) )
          (: 1
-            (set $ExtTos 0)  # Bug 2
+            (set $ExtTos 0)
             (let (P (val $DbFiles)  C (val $DBs))  # Iterate DB files
                (loop
                   (when ((dbFile P) flu)
@@ -1003,7 +1003,7 @@
                      (set X Tos)
                      (setq Tos Y) ) ) )
             (loop
-               (set $ExtTos Tos  $ExtNode P)  # Bug 2
+               (set $ExtTos Tos  $ExtNode P)
                (let (Sym (val P)  Q (tail Sym)  Nm (val Q))  # Get external symbol
                   (unless (num? Nm)  # Any properties
                      (setq Nm (any (& Nm -9)))  # Clear 'extern' tag
@@ -1094,7 +1094,7 @@
                      (set 2 Y P)
                      (setq P X) ) ) ) ) )
       (: 2
-         (set $ExtTos 0)  # Bug 2
+         (set $ExtTos 0)
          (when Notify
             (tellEnd -1)
             (set

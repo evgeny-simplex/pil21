@@ -469,7 +469,7 @@ box64 eval run)
    (when (> (val $StkLimit) (stack))
       (stkErr Exe) ) )
 
-(inline bufChk (Exe N)  # Bug 7: check the stack before the buffer
+(inline bufChk (Exe N)
    (when (> (ofs (val $StkLimit) N) (stack))
       (stkErr Exe) ) )
 

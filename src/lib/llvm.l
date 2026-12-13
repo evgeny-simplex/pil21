@@ -1309,7 +1309,7 @@ End Safe *Safe)
                (phi End Var)
                (br (pack "%" *Ssa) End Ok1)
                (label Ok1)
-               (ssa (inc '*Ssa) "icmp sge i64 %" Fun ", " (+ (length *JumpTab) DLMAX))  # Bug 6: sge
+               (ssa (inc '*Ssa) "icmp sge i64 %" Fun ", " (+ (length *JumpTab) DLMAX))
                (phi End Var)
                (br (pack "%" *Ssa) End Ok2)
                (label Ok2)
