@@ -433,3 +433,23 @@
          (from "-> 7")
          (from "-> 3") ) ) )
 (alarm 0)
+
+
+### OS failures ###
+(err "/dev/null"
+   (test NIL (in '("/nonexistent/cmd") (read))) )
+(test "Open error" (catch '("Open error") (out "/nonexistent/x" (prinl 1))))
+(test "Open error" (catch '("Open error") (out "+/nonexistent/x" (prinl 1))))
+(for C
+   '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))" "(pipe (prinl 1) (read))" "(fork)")
+   (test "Pipe error"
+      (pipe
+         (call "bash" "-c" "ulimit -n 3; exec \"$0\" \"$@\" 2>&1" *CMD
+            (pack "-prin (catch '(\"Pipe error\") " C ")") "-bye" )
+         (line T) ) ) )
+(for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")
+   (test "Can't fork"
+      (pipe
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+            (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" )
+         (line T) ) ) )
