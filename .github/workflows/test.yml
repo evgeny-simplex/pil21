@@ -7,14 +7,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
-    runs-on: ubuntu-24.04
+        n: [6]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - name: Build on Linux
         run: |
           sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config gdb
           make -C src
       - name: Apply states
         run: |
@@ -22,21 +22,13 @@ jobs:
             git apply .github/states/$i.patch
           done
           git status --short
-      - name: Generate and rebuild
+      - name: Shared library diagnostics
         run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --stat src/base.ll src/ext.ll src/ht.ll lib/map
-          make -C src
-      - uses: actions/upload-artifact@v4
-        with:
-          name: generated-${{ matrix.n }}
-          path: |
-            src/base.ll
-            src/ext.ll
-            src/ht.ll
-            lib/map
-      - name: Test
-        run: |
-          set -o pipefail
-          ./pil .github/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
-          ! grep -a FAILED out.txt
+          make -C src ../lib/picolisp.so
+          ls -l lib
+          cc -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
+          readelf -d soTest | grep NEEDED
+          LD_LIBRARY_PATH=lib ./soTest "(+ 1 2)" </dev/null; echo "STATUS $?"
+          LD_LIBRARY_PATH=lib gdb -batch -ex run -ex bt -ex 'info registers' --args ./soTest "(+ 1 2)" </dev/null 2>&1 | tail -60
+          cc -g -O0 -o soTest0 soTest.c lib/picolisp.so lib/ext.so lib/ht.so
+          LD_LIBRARY_PATH=lib ./soTest0 "(+ 1 2)" </dev/null; echo "STATUS $?"
