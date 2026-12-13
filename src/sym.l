@@ -680,7 +680,7 @@
                      (prog1
                         (val $Intern)
                         (set $Intern R)
-                        (when F
+                        (when (and F (val $NsLink))
                            (set (val $NsLink) R) )
                         (putSrc (car R) 0) ) ) ) ) ) ) ) )
 
