@@ -668,14 +668,16 @@
 (when (= *OS "Linux")
    (call "cc" "-shared" "-fPIC" "-o" (tmp "fail.so") (pack *PWD "/test/fail.c"))
    (out (tmp "osf") (prinl "abc"))
+   (setq *TstFail
+      '(de tstFail (Fun Fd Err Skip Cnt . Prg)
+         (native "@" "failNext" NIL Fun Fd Err Skip Cnt)
+         (prog1
+            (catch '(NIL) (run Prg))
+            (native "@" "failNext" NIL "" -1 0 0 0) ) ) )
    (out (tmp "fail.l")
+      (println *TstFail)
       (mapc println
-         '((de tstFail (Fun Fd Err Skip Cnt . Prg)
-               (native "@" "failNext" NIL Fun Fd Err Skip Cnt)
-               (prog1
-                  (catch '(NIL) (run Prg))
-                  (native "@" "failNext" NIL "" -1 0 0 0) ) )
-            (setq F `(tmp "osf")  G `(tmp "osg")  D `(tmp "osd"))
+         '((setq F `(tmp "osf")  G `(tmp "osg"))
             (println (tstFail "fcntl" -1 5 0 1 (open F)))
             (println (in F (tstFail "fcntl" -1 4 0 1 (ctl NIL 7))))
             (println (in F (tstFail "fcntl" -1 5 0 1 (ctl NIL 7))))
@@ -708,32 +710,46 @@
             (println (tstFail "open" -1 4 0 1 (out G 7)))
             (println (tstFail "open" -1 4 0 1 (err G 7)))
             (println (tstFail "open" -1 4 0 1 (ctl G 7)))
-            (println (num? (tstFail "open" -1 4 0 1 (open F))))
+            (println (and (num? (tstFail "open" -1 4 0 1 (open F))) T))
             (let H (open F)
                (println (= H (tstFail "close" -1 4 0 1 (close H)))) )
             (let H (open F)
                (println (tstFail "close" -1 5 0 1 (close H))) )
             (bye) ) ) )
-   (test NIL
-      (in (list "sh" "-c" (pack "LD_PRELOAD=" (tmp "fail.so") " " *CMD " " (tmp "fail.l") " 2>&1"))
-         (till NIL T) ) )
-   (for (I . X) '(("fwrite" 0 NIL) ("fsync" 0 NIL) ("pwrite" 0 NIL) ("fsync" 1 NIL) ("ftruncate" 0 NIL) ("fwrite" 0 T))
-      (out (tmp "db.l")
-         (mapc println
-            (list
-               '(de tstFail (Fun Fd Err Skip Cnt . Prg)
-                  (native "@" "failNext" NIL Fun Fd Err Skip Cnt)
-                  (prog1
-                     (catch '(NIL) (run Prg))
-                     (native "@" "failNext" NIL "" -1 0 0 0) ) )
-               (if (caddr X)
-                  (list 'pool (tmp "osd" I) (2) (tmp "osd" I ".jnl"))
-                  (list 'pool (tmp "osd" I) (2) NIL (tmp "osd" I ".log")) )
-               '(set (new T) 1)
-               (list 'println (list 'tstFail (car X) -1 5 (cadr X) 1 '(commit)))
-               '(println 'rollback (rollback))
-               '(println 'pool (pool))
-               '(bye) ) ) )
-      (test NIL
-         (in (list "sh" "-c" (pack "LD_PRELOAD=" (tmp "fail.so") " " *CMD " " (tmp "db.l") " 2>&1"))
-            (till NIL T) ) ) ) )
+   (test
+      '("SETFD Input/output error" 7 "File lock: Input/output error" 7 "File lock: Input/output error"
+         "a" NIL T NIL T
+         "abc" "abc" "abc" "abc" "bytes write: Input/output error" NIL "abc" NIL "abc" NIL "abc" NIL
+         NIL "Close error: No child processes" T "Select error: Input/output error" "Select error: Input/output error"
+         "Pipe error: Too many open files" "Pipe error: Too many open files" "Pipe error: Too many open files"
+         "Pipe error: Too many open files" "Pipe error: Too many open files" "Pipe error: Too many open files"
+         "Pipe error: Too many open files" "Can't open PTY: Input/output error"
+         "a" 7 7 7 T T NIL )
+      (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fail.l"))
+         (make (until (eof) (link (read)))) ) )
+   (for X
+      '(("fwrite" 0 NIL "Log write: Input/output error")
+         ("fsync" 0 NIL "Transaction fsync error: Input/output error")
+         ("pwrite" 0 NIL "DB write: Input/output error")
+         ("fsync" 1 NIL "DB fsync error: Input/output error")
+         ("ftruncate" 0 NIL "Log truncate error: Input/output error")
+         ("fwrite" 0 T "Journal write: Input/output error") )
+      (out (tmp "faildb.l")
+         (println *TstFail)
+         (println
+            (if (caddr X)
+               (list 'pool (tmp "osd" (car X)) (2) (tmp "osd.jnl"))
+               (list 'pool (tmp "osd" (car X) (cadr X)) (2) NIL (tmp "osd" (car X) (cadr X) ".log")) ) )
+         (println '(set (new T) 1))
+         (println (list 'println (list 'tstFail (car X) -1 5 (cadr X) 1 '(commit))))
+         (println '(bye)) )
+      (test (cadddr X)
+         (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "faildb.l"))
+            (read) ) ) )
+   (out (tmp "fail2.l")
+      (println '(native "@" "failNext" NIL "write" 2 5 0 1))
+      (println '(out 2 (prin "x"))) )
+   (test 512
+      (prog
+         (call "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fail2.l"))
+         @@ ) ) )

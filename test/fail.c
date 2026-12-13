@@ -13,19 +13,6 @@
 #include <time.h>
 #include <unistd.h>
 
-#include <execinfo.h>
-
-static void segv(int n) {
-   void *a[40];
-
-   backtrace_symbols_fd(a, backtrace(a, 40), 2);
-   _exit(9);
-}
-
-__attribute__((constructor)) static void init(void) {
-   signal(SIGSEGV, segv);
-}
-
 static char Fun[16];
 static int Fd, Err, Skip, Cnt;
 
@@ -99,11 +86,6 @@ int ftruncate(int fd, off_t len) {
    return failing("ftruncate", fd)? -1 : real(fd, len);
 }
 
-int dup(int fd) {
-   REAL(dup);
-   return failing("dup", fd)? -1 : real(fd);
-}
-
 int fcntl(int fd, int cmd, ...) {
    va_list ap;
    void *arg;
@@ -142,11 +124,6 @@ int ppoll(struct pollfd *fds, nfds_t n, const struct timespec *tmo, const sigset
    return failing("poll", -1)? -1 : real(fds, n, tmo, mask);
 }
 
-int poll(struct pollfd *fds, nfds_t n, int tmo) {
-   REAL(poll);
-   return failing("poll", -1)? -1 : real(fds, n, tmo);
-}
-
 int pipe(int fds[2]) {
    REAL(pipe);
    return failing("pipe", -1)? -1 : real(fds);
@@ -155,11 +132,6 @@ int pipe(int fds[2]) {
 int socketpair(int dom, int typ, int prot, int fds[2]) {
    REAL(socketpair);
    return failing("socketpair", -1)? -1 : real(dom, typ, prot, fds);
-}
-
-pid_t fork(void) {
-   REAL(fork);
-   return failing("fork", -1)? -1 : real();
 }
 
 pid_t waitpid(pid_t pid, int *stat, int opt) {
