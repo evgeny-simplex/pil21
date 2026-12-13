@@ -244,7 +244,8 @@
 (test 2000 (%@ "sqrtf" -1000 (4000 . -1000)))
 (test "ä" (buf P 2 (byte P 195) (byte (inc P) 164) (struct P 'C)))
 (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
-(test (** 2 61) (%@ "llabs" 'N (- (** 2 61))))
+(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+   (test (** 2 61) (%@ "llabs" 'N (- (** 2 61)))) )
 (for F
    '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
       "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
