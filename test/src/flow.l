@@ -485,8 +485,9 @@
    (prinl "(msg 'restored)")
    (prinl "(bye)") )
 (test NIL
-   (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
-      (till NIL T) ) )
+   (prinl
+      (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
+         (till NIL T) ) ) )
 
 
 ### exec ###
