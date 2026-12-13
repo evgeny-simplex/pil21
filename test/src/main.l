@@ -742,14 +742,79 @@
       (test NIL A)
       (test 3 (let A 2 (up A (+ 1 2))))
       (test 3 A) ) )
-(out (tmp "ffi.l")
-   (mapc println
-      '((println 1 (catch '(NIL) (%@ (pack "llabs") 'N -7)))
-         (println 2 (catch '(NIL) (%@ "llabs" 'N -7)))
-         (println 3 (catch '(NIL) (%@ (pack "llabs") 'N -7)))
-         (println 4 (catch '(NIL) (native "@" (pack "llabs") 'N -7)))
-         (println 5 (catch '(NIL) (%@ (pack "ll" "abs") 'N -7)))
-         (println 6 (catch '(NIL) (%@ (pack "strlen") 'N "abc")))
-         (println 7 (catch '(NIL) (let F (pack "llabs") (%@ F 'N -7))))
-         (bye) ) ) )
-(test NIL (in (list "sh" "-c" (pack *CMD " " (tmp "ffi.l") " 2>&1")) (till NIL T)))
+
+
+### signal loops, native values, callbacks and the top level ###
+(let (N 0  *Sig1 '(7 (inc 'N))  *Sig2 '((inc 'N 10)))
+   (protect
+      (call "kill" "-USR1" *Pid)
+      (call "kill" "-USR2" *Pid) )
+   (test 11 N)
+   (test (1 2) ((prog (kill *Pid (if (= *OS "Linux") 10 30)) list) 1 2))
+   (test 12 N) )
+(test "Undefined" (catch '("Undefined") ((prog 'tstUndef1) 1)))
+(test -1 ((prog 'ext:FD) -1))
+(test "Undefined" (catch '("Undefined") ((intern "/nonexistent/tst:fun"))))
+(test NIL ((quote @ (arg 0)) 1))
+(test 7 (%@ "labs" 'N -7))
+(test 7 (%@ `"labs" 'N -7))
+(test 7 (%@ (+ 18446744073709551616 "labs") 'N -7))
+(test 7 (native 0 "llabs" 'N -7))
+(test 7 (native 18446744073709551616 "llabs" 'N -7))
+(test 7 (native "@" `"llabs" 'N -7))
+(test 4611686018427387904 (%@ "llabs" 'P -4611686018427387904))
+(test "A" (%@ "llabs" 'C 65))
+(test NIL (struct 7 NIL))
+(buf P 8
+   (byte (+ 18446744073709551616 P) -7)
+   (test 249 (byte P)) )
+(test 'tstAdr (adr `(adr 'tstAdr)))
+(test 'tstAdr (adr (+ 18446744073709551616 (adr 'tstAdr))))
+(test "Too many callbacks"
+   (catch '("Too many callbacks")
+      (for N 99
+         (lisp (intern (pack "tstCb" N)) 7) ) ) )
+(for N 99
+   (lisp (intern (pack "tstCb" N)) NIL) )
+(let S (intern "tstSysProp")
+   (put S 'a 1)
+   (test NIL (sys S)) )
+(test "x" (catch '("x") (ctl (tmp "quit.ctl") (err (tmp "quit.err") (quit "x")))))
+(out (tmp "quit.l")
+   (println
+      (list 'err (tmp "quit.err")
+         '(out 2 (prinl "y"))
+         (list 'ctl (tmp "quit.ctl") '(quit)) ) ) )
+(test 0 (prog (call "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD (tmp "quit.l")) @@))
+(test "y" (in (tmp "quit.err") (line T)))
+(test NIL (in (list *CMD "-println (time T)" "-bye") (read)))
+(test (list "Undefined" (pack *PWD "/lib.l"))
+   (in
+      (list *CMD (pack *PWD "/lib.l")
+         "-println (catch '(\"Undefined\") (tstLib:fun)) (path \"@lib.l\")"
+         "-bye" )
+      (make (while (skip) (link (read)))) ) )
+(test '("usr1" "term")
+   (in
+      (list *CMD
+         "-setq *Sig1 '((prinl \"usr1\")) *Term '((prinl \"term\") (bye))"
+         "-unless (setq P (fork)) (wait 4000) (bye)"
+         "-ctty P"
+         "-call \"kill\" \"-USR1\" *Pid"
+         "-kill *Pid 2"
+         "-do 400 (T (not (kill P 0))) (wait 10)"
+         "-bye" )
+      (make (while (line T) (link @))) ) )
+(test (1 2)
+   (in
+      (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD
+         "-setq *TStp1 '((prinl 1)) *TStp2 '((prinl 2))"
+         "-call \"kill\" \"-TSTP\" *Pid"
+         "-bye" )
+      (make (while (skip) (link (read)))) ) )
+(test 64
+   (in
+      (list *CMD
+         "-let A (native \"@\" \"calloc\" 'N 1 256) (put 'tstCo 0 (/ A 16)) (catch '(\"Coroutine not found\") (co 'tstCo (yield))) (put 'tstCo 0 NIL) (println (stack 64))"
+         "-bye" )
+      (read) ) )

@@ -851,4 +851,17 @@
       (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fam.l"))
          (make (while (skip) (link (read)))) ) )
    (test '(1 2 3 T T "sync write: Input/output error" tstNop tstNop)
-      (in (tmp "famc") (make (while (skip) (link (read))))) ) )
+      (in (tmp "famc") (make (while (skip) (link (read))))) )
+   (out (tmp "sig2.l")
+      (println *TstFail)
+      (mapc println
+         '((load NIL)
+            (println (in `(tmp "osf") (tstFail "read" -1 -2 0 1 (char))))
+            (bye) ) ) )
+   (test '("a")
+      (in
+         (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null"
+            "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "sig2.l") )
+         (make (while (skip) (link (read)))) ) ) )
+(out (tmp "ff") (wr 97 255))
+(test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))
