@@ -360,6 +360,8 @@
 
 
 ### lisp ###
+# The bignum branch of 'lisp' stays uncovered: cbFuns code addresses
+# carry no tag, and a call through a tagged code pointer faults
 (let P (native "@" "malloc" 'P 3)
    (for N 24
       (byte P 3)
@@ -503,7 +505,7 @@
       (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
          (make (while (line T) (link @))) ) ) )
 (out (tmp "dbg.l")
-   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'N 7 (adr 'abc))))")
+   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
    (prinl "(bye)") )
 (test '("7 abc" "T")
    (sort
@@ -697,7 +699,7 @@
 (test NIL (catch 'tstX (gc)))
 (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))
 (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) (list 'equal))) T))
-(test 'abc (native "@" "llabs" T (adr 'abc)))
+(test 'abc (native "@" "memcpy" T (adr 'abc) (adr 'abc) 0))
 (test "Bad ffi" (catch '("Bad ffi") (native "@" "tstNoSuchFunction" 'I)))
 (test "A" (native "@" "toupper" 'C 97))
 (test -7 (native "@" "atoi" 'W "-7"))
@@ -836,7 +838,7 @@
 (test 64
    (in
       (list *CMD
-         "-let A (native \"@\" \"calloc\" 'N 1 256) (putl 'tstCo (list (cons (/ A 16) 0))) (catch '(\"Coroutine not found\") (co 'tstCo (yield))) (putl 'tstCo NIL) (println (stack 64))"
+         "-let A (native \"@\" \"calloc\" 'P 1 256) (putl 'tstCo (list (cons (/ A 16) 0))) (catch '(\"Coroutine not found\") (co 'tstCo (yield))) (putl 'tstCo NIL) (println (stack 64))"
          "-bye" )
       (read) ) )
 (test T (bool (dir)))
