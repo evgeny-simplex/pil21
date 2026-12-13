@@ -511,7 +511,7 @@
                (if @@
                   (+ (x| N -16) (hex "18"))  # 2-complement
                   N ) )
-            (any (x| (sub1 B A) 8)) ) )
+            (sign (sub1 B A)) ) )
       ((cnt? B)  # A is big
          (sub1 A B) )
       (T  # Both are big
@@ -806,7 +806,7 @@
 # Decrement a (signed) number
 (de decs (A)
    (if (sign? A)
-      (any (x| (addu (pos A) ONE) 8))
+      (sign (addu (pos A) ONE))
       (subu A ONE) ) )
 
 # Add two (signed) numbers
