@@ -411,9 +411,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (xCnt Exe (eval (car X))) )
 
 (de i64 xCnt64 (Exe X)
-   (if (cnt? (needNum Exe X))
-      (int @)
-      (val (dig @)) ) )
+   (let N
+      (if (cnt? (needNum Exe X))
+         (int @)
+         (val (dig (& @ -9))) )
+      (if (sign? X) (- N) N) ) )
 
 (de evLst (Exe)
    (let X (eval (car Exe))
@@ -1320,7 +1322,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                      (let N
                         (if (cnt? X)
                            (int @)
-                           (val (dig @)) )
+                           (val (dig (& @ -9))) )
                         (when (sign? X)
                            (setq N (- N)) )
                         (case Siz
@@ -1698,8 +1700,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 # (adr 'num) -> var
 (de _Adr (Exe)
    (cond
-      ((cnt? (eval (cadr Exe))) (int @))  # Make 'var'
-      ((big? @) (val (dig @)))
+      ((num? (eval (cadr Exe))) (xCnt64 Exe @))  # Make 'var'
       (T (box64 @)) ) )  # Make 'num'
 
 # (byte 'num ['cnt]) -> cnt
