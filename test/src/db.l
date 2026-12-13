@@ -191,8 +191,11 @@
    (gc)
    (test 2000 (length (val A)))
    (for N 100
-      (id 2 N) )
-   (test 1 (val (do (* (heap) 65536) (box 1))))
+      (id 2 (inc (% (* N 37) 100))) )
+   (do 3
+      (put (new 2) 'a 1) )
+   (test NIL (gc))
+   (rollback)
    (test 500 (length (get A 'p)))
    (test NIL (try 'tst> A))
    (test NIL (try (car '(tst>)) A))
