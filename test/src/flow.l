@@ -510,6 +510,20 @@
 (test "restored"
    (in (list "sh" "-c" (pack *CMD " " (tmp "coErr2.l") " 2>&1"))
       (line T) ) )
+(out (tmp "coTwice.l")
+   (println
+      '(println
+         (catch '("Coroutine not found")
+            (co 'tstF (co 'tstE (co 'tstG (yield 1 T) 2) 3) 4)
+            (yield 5 'tstF)
+            (yield 6 'tstG) ) ) )
+   (println '(co 'tstA (yield) 'a))
+   (println '(co 'tstB (yield) 'b))
+   (println '(println (co 'tstA T) (co 'tstB T)))
+   (println '(bye)) )
+(test '("Coroutine not found" a b)
+   (in (list *CMD (tmp "coTwice.l"))
+      (list (read) (read) (read)) ) )
 
 
 ### exec ###
