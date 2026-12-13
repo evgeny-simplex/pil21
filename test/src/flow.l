@@ -895,4 +895,4 @@
    (test 1 (job (list (cons 'B 1)) B))
    (test 1 (catch 7 (throw 7 1)))
    (test 1 (finally A 1))
-   (test (NIL NIL) (let ((C D) 7) (list C D))) )
+   (test '(NIL NIL) (let ((C D) 7) (list C D))) )
