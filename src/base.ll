@@ -57272,23 +57272,11 @@ $2:
 
 define i32 @rlGetc(i8*) align 8 {
 $1:
-; # (if (waitFd 0 0 292MY) (stdinByte) -1)
 ; # (waitFd 0 0 292MY)
   %1 = call i64 @waitFd(i64 0, i32 0, i64 9223372036854775807)
-  %2 = icmp ne i64 %1, 0
-  br i1 %2, label %$2, label %$3
-$2:
-  %3 = phi i8* [%0, %$1] ; # F
 ; # (stdinByte)
-  %4 = call i32 @stdinByte()
-  br label %$4
-$3:
-  %5 = phi i8* [%0, %$1] ; # F
-  br label %$4
-$4:
-  %6 = phi i8* [%3, %$2], [%5, %$3] ; # F
-  %7 = phi i32 [%4, %$2], [-1, %$3] ; # ->
-  ret i32 %7
+  %2 = call i32 @stdinByte()
+  ret i32 %2
 }
 
 define i32 @rlAvail() align 8 {
