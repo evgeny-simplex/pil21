@@ -104,6 +104,7 @@
    (str "a (1 2) # b") )
 (test "a \"Hello\" DEF"
    (str '(a "Hello" DEF)) )
+(test '(ab a\ b) (str "\\ab a\\ b" ""))
 
 
 ### load ###
@@ -135,6 +136,8 @@
 
 (test "(+ 2 (* 3 4))"
    (pack (make (output (link @@) (print '(+ 2 (* 3 4)))))) )
+(test '(("a" . "😀") ("😀"))
+   (make (output (link (cons @@ @@@)) (prin "a😀"))) )
 
 
 ### pipe ###
