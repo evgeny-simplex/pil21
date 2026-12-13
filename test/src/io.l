@@ -280,6 +280,9 @@
    (pipe
       (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key 2000)" "-bye")
       (line T) ) )
+(test '(NIL)
+   (in (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD "-println (list (key))" "-bye")
+      (read) ) )
 
 
 ### pipe error ###
