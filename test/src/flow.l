@@ -984,33 +984,14 @@
 (test T (bool (out '("cat") (opid))))
 (out (tmp "coorg.l")
    (mapc println
-      '((println 'start) (flush)
-         (println
+      '((println
             (co 'tstC
                (co 'tstA
-                  (co 'tstD (yield 1 T) 2)
+                  (co 'tstD (yield 1 'tstC) 2)
                   (println (catch '("Coroutine not found") (yield 3)))
-                  (flush)
-                  4 ) ) )
-         (flush)
-         (msg 'beforeStop)
-         (msg (catch '(NIL) (co 'tstC)))
-         (msg 'afterStop)
-         (println 'stoppedC) (flush)
-         (msg (catch '(NIL) (yield 9 'tstD)))
-         (msg 'end) ) ) )
-(out (tmp "coorg2.l")
-   (mapc println
-      '((msg 'start)
-         (msg (co 'tstC (co 'tstA (co 'tstD (yield 1 T) 2) (msg (catch '(NIL) (yield 3))) 4)))
-         (msg 'beforeStop)
-         (msg (catch '(NIL) (co 'tstC)))
-         (msg 'afterStop)
-         (msg (catch '(NIL) (yield 9 'tstD)))
-         (msg 'end) ) ) )
-(test 'x
-   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (pack *PWD "/lib.l") (tmp "coorg2.l")) (till NIL T)) )
-(test 'x
-   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (pack *PWD "/lib.l") "-load" (tmp "coorg2.l") "-bye") (till NIL T)) )
-(test 'x
-   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (pack *PWD "/lib.l") (tmp "coorg.l")) (till NIL T)) )
+                  4 )
+               5 ) )
+         (yield 9 'tstD) ) ) )
+(test '("5" "\"Coroutine not found\"" "tstC -- Coroutine not found")
+   (let L (in (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD (tmp "coorg.l")) (make (while (line T) (link @))))
+      (list (car L) (cadr L) (last L)) ) )
