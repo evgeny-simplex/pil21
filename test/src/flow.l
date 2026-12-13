@@ -524,6 +524,22 @@
 (test '("Coroutine not found" a b)
    (in (list *CMD (tmp "coTwice.l"))
       (list (read) (read) (read)) ) )
+(out (tmp "coCatch.l")
+   (println
+      '(co 'tstY
+         (in "/dev/null"
+            (co 'tstC
+               (println (catch 'x (yield 1) (throw 'x 7)))
+               (yield 8)
+               9 ) )
+         2 ) )
+   (println '(println (co 'tstC T)))
+   (println '(println (co 'tstC T)))
+   (println '(println 'next))
+   (println '(bye)) )
+(test (7 8 9 next)
+   (in (list *CMD (tmp "coCatch.l"))
+      (list (read) (read) (read) (read)) ) )
 
 
 ### exec ###
