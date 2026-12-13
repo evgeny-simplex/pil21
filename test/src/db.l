@@ -175,3 +175,15 @@
 (test "Open error" (catch '("Open error") (pool2 "/nonexistent/db" 1)))
 (test "Open error" (catch '("Open error") (journal "/nonexistent/jnl")))
 (pool)
+
+
+### remote objects ###
+(let *Ext (list (cons 1 '((S) (list 7 (cons 1 'a) 'f))))
+   (test '{2} (ext? '{2} T))
+   (test 7 (val '{2}))
+   (test 1 (get '{2} 'a))
+   (test T (get '{2} 'f)) )
+(let *Ext (list (cons 1 '((S) (list 8))))
+   (test 8 (val '{3})) )
+(let *Ext (list (cons 2 '((S) (list 9))))
+   (test "Bad DB file" (catch '("Bad DB file") (val '{4}))) )
