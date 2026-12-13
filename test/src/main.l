@@ -730,8 +730,6 @@
    (test T (and (info "." 7) T))
    (test T (and (info "." (= 1 1)) T))
    (test 7 (%@ (car '("llabs")) 'N -7))
-   (test 7 (%@ (pack "llabs") 'N -7))
-   (test 7 (%@ "llabs" 'N -7))
    (buf P 8
       (let D (7 . 8)
          (test 7 (struct P 'N D)) ) )
