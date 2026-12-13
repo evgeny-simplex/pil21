@@ -10,37 +10,23 @@ jobs:
       - name: Build
         run: |
           sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config gdb
           make -C src
           cc -shared -fPIC -o "$RUNNER_TEMP/tag.so" test/tag.c -ldl
-          uname -a
-          cat /proc/sys/abi/tagged_addr_disabled || true
       - name: Experiments
         run: |
           set +e
-          echo "== plain"
-          ./pil .github/tbi.l 2>&1
-          echo "STATUS $?"
           echo "== heap"
           LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
           echo "STATUS $?"
           echo "== heap and stack"
           TAG_STACK=1 LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
           echo "STATUS $?"
-          echo "== tagged code call"
-          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbicall.l 2>&1
-          echo "STATUS $?"
-      - name: Suite on a tagged heap
+      - name: Suite on a tagged heap under gdb
         run: |
           set +e
-          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/keepgoing.l lib/test.l -bye + > heap.txt 2>&1
-          echo "STATUS $?"
-          grep -a FAILED heap.txt | grep -av "(@@)) FAILED"
-          tail -5 heap.txt
-      - name: Suite on a tagged heap and stack
-        run: |
-          set +e
-          TAG_STACK=1 LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/keepgoing.l lib/test.l -bye + > stack.txt 2>&1
-          echo "STATUS $?"
-          grep -a FAILED stack.txt | grep -av "(@@)) FAILED"
-          tail -5 stack.txt
+          gdb -batch -ex "set startup-with-shell off" -ex "set environment LD_PRELOAD $RUNNER_TEMP/tag.so" \
+             -ex run -ex bt -ex "info registers" -ex "x/6i \$pc-12" \
+             --args bin/picolisp ./lib.l @ext.l .github/keepgoing.l lib/test.l -bye + > gdb.txt 2>&1
+          grep -a FAILED gdb.txt | grep -av "(@@)) FAILED"
+          tail -70 gdb.txt

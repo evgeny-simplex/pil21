@@ -2,7 +2,7 @@
    (println 'heap (adr X) (> (adr X) (** 2 60))) )
 (setq L "libc.so.6")
 (native L "abs" 'I -5)
-(println 'handle (val L) (big? (val L)))
+(println 'handle (val L) (> (val L) (** 2 60)))
 (let F "abs"
    (native "@" F 'I -5)
    (println 'ffi (val F) (> (val F) (** 2 60))) )
