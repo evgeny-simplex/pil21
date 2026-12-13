@@ -757,6 +757,35 @@
       (list "sh" "-c" "echo '(+ 1 2)' | exec \"$0\" \"$@\"" *CMD
          "-setq *Prompt '((quote . tstPrompt))" "-put 'tstPrompt 'a 1" )
       (line T) ) )
+(test NIL (out (tmp "cls") (prin "abc") (close (fd)) (flush)))
+(test NIL (in (tmp "cls") (line T)))
+(test NIL
+   (in (list "sh" "-c" "sleep 0.3 | exec \"$0\" \"$@\"" *CMD "-println (key 10)" "-bye")
+      (read) ) )
+(test NIL (pipe (prin "ab") (char) (eol)))
+(test NIL (pipe (prin "ab") (char) (eof)))
+(test NIL (pipe (prin "abce") (out (tmp "echo3") (echo "cy" "bcx" "abcd"))))
+(test "abce" (in (tmp "echo3") (line T)))
+(test "12" (pipe (prin (1 2)) (line T)))
+(test "ok"
+   (in (list "sh" "-c" "echo \"7 T (prinl 'ok) 8\" | exec \"$0\" \"$@\"" *CMD "-load NIL" "-bye")
+      (from "ok") ) )
+(out (tmp "num.l") (prinl 7))
+(test 7 (load (tmp "num.l")))
+(let P (fork)
+   (unless P
+      (wait 2000)
+      (bye) )
+   (let S 7
+      (test 7 (tell P S)) )
+   (kill P) )
+(test '(NIL T)
+   (in
+      (list *CMD
+         "-out \"/dev/null\" (out \"/dev/null\" (in \"/dev/null\"))"
+         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'N W \"a\" 1) (println (= R (wait 10 T R))))"
+         "-bye" )
+      (list (read) (read)) ) )
 
 
 ### REPL on a pseudo terminal ###
@@ -808,6 +837,16 @@
       (pipe
          (call "sh" "-c" F *CMD "-ctty" "+")
          (mapcar from '("-> T" "-> T" "-> 7" "-> NIL")) ) ) )
+(out (tmp "pty4.in")
+   (mapc prinl
+      '(".5" "(! . 7)" "(e (setq *TstE 1) *TstE)" "(e *TstE (+ 1 2))"
+         "(output NIL (e))" "(input NIL (e))" "(cons 'u (up 1))" ""
+         "(let X 5 (! . X))" "(e)" "" "(call \"/nonexistent/cmd\")" "(bye)" ) ) )
+(let F (pack "(cat " (tmp "pty4.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
+   (test '("-> 1" "-> 3" "-> 7" "-> 7" "-> (u)" "-> 7" "-> 5" "-> 5" "-> NIL")
+      (pipe
+         (call "sh" "-c" F *CMD "-ctty" "+")
+         (mapcar from '("-> 1" "-> 3" "-> 7" "-> 7" "-> (u)" "-> 7" "-> 5" "-> 5" "-> NIL")) ) ) )
 (alarm 0)
 (out (tmp "brk.l")
    (mapc println
@@ -1021,6 +1060,7 @@
             (println (tstStep 4000 ("read" -1 -10 0 1)))
             (println (tstStep 4000 ("read" -1 -10 1 1)))
             (println (tstStep 4000 ("read" -1 0 0 1) ("read" -1 -10 0 1)))
+            (println (tstStep 4000 ("read" -1 0 1 1)))
             (off *F)
             (println
                (tstFail "write" -1 11 0 1
@@ -1031,6 +1071,9 @@
             (println (tstStep 200 ("read" -1 5 1 1)))
             (kill P)
             (tstKid)
+            (println (tstStep 200 ("read" -1 5 0 1)))
+            (kill P)
+            (tstKid)
             (println (tstStep 200 ("read" -1 0 0 1) ("read" -1 5 0 1)))
             (kill P)
             (tstKid)
@@ -1038,7 +1081,7 @@
             (kill P)
             (println (do 400 (T (not (kill P 0)) T) (wait 10)))
             (bye) ) ) )
-   (test (10 10 10 10 13 NIL NIL NIL T)
+   (test (10 10 10 10 10 13 NIL NIL NIL NIL T)
       (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fam2.l"))
          (make (while (skip) (link (read)))) ) )
    (out (tmp "fam3.l")
@@ -1096,6 +1139,37 @@
       (in
          (list "sh" "-c" "exec \"$0\" \"$@\" 2>/dev/null"
             "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "faillog.l") )
-         (make (while (skip) (link (read)))) ) ) )
+         (make (while (skip) (link (read)))) ) )
+   (out (tmp "fail2.l")
+      (println *TstFail)
+      (println *TstFails)
+      (mapc println
+         '((println (tstFail "waitpidNb" -1 5 0 1 (call "true")))
+            (out `(tmp "ctty2") (println (tstFails '(("poll" -1 -10 0 1) ("poll" -1 5 0 1)) (ctty))))
+            (bye) ) ) )
+   (test "wait pid"
+      (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fail2.l"))
+         (read) ) )
+   (test T (in (tmp "ctty2") (read)))
+   (test "Size overflow"
+      (in
+         (list *CMD
+            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'N (struct (%@ \"dlsym\" 'N 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
+            "-println (catch '(\"Size overflow\") (wait 2000))"
+            "-bye" )
+         (read) ) )
+   (out (tmp "wrcld.l")
+      (mapc println
+         '((let P (fork)
+               (unless P
+                  (kill *Pid 19)
+                  (bye) )
+               (let S (pack (need 3000 "a"))
+                  (println (catch '("Size overflow") (loop (tell P 'setq '*X S)))) )
+               (kill P 9)
+               (bye) ) ) ) )
+   (test "Size overflow"
+      (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
+         (read) ) ) )
 (out (tmp "ff") (wr 97 255))
 (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))
