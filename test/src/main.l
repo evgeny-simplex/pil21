@@ -613,7 +613,7 @@
 (test NIL (native "@" "strdup" '(C . 2) ""))
 (test 1000000015047466219876688855040 (native "@" "strtof" -1 "1e30" 0))
 (test -1000000015047466219876688855040 (native "@" "strtof" -1 "-1e30" 0))
-(let L (if (= *OS "Darwin") "libSystem.dylib" "libc.so.6")
+(let L (if (= *OS "Darwin") "/usr/lib/libSystem.B.dylib" "libc.so.6")
    (test 7 (native L "abs" 'I -7)) )
 (buf P 8
    (struct P NIL (-7 . 2))
