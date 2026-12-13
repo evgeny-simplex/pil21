@@ -48,12 +48,14 @@ jobs:
           echo "STATUS $?"
           grep -a FAILED heap.txt | grep -av "(@@)) FAILED"
           tail -5 tests.log
-          tail -80 heap.txt
+          grep -a -A12 "Program received\|^OK" heap.txt
       - name: Suite on a tagged heap and stack
         if: runner.arch == 'ARM64'
         run: |
           set +e
-          TAG_STACK=1 LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/keepgoing.l lib/test.l -bye + > stack.txt 2>&1
+          rm -f tests.log
+          gdb -batch -ex "set startup-with-shell off" -ex "set environment LD_PRELOAD $RUNNER_TEMP/tag.so" -ex "set environment TAG_STACK 1" -ex "handle all nostop noprint pass" -ex "handle SIGSEGV stop print" -ex "handle SIGBUS stop print" -ex run -ex bt -ex "info registers" -ex "x/6i \$pc-12" --args bin/picolisp ./lib.l @ext.l .github/keepgoing.l lib/test.l -bye + > stack.txt 2>&1
           echo "STATUS $?"
           grep -a FAILED stack.txt | grep -av "(@@)) FAILED"
-          tail -80 stack.txt
+          tail -5 tests.log
+          grep -a -A12 "Program received\|^OK" stack.txt

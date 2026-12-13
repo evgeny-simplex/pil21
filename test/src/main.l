@@ -490,7 +490,7 @@
       (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
          (make (while (line T) (link @))) ) ) )
 (out (tmp "dbg.l")
-   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'N 7 (adr 'abc))))")
+   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
    (prinl "(bye)") )
 (test '("7 abc" "T")
    (sort
@@ -684,7 +684,7 @@
 (test NIL (catch 'tstX (gc)))
 (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))
 (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) (list 'equal))) T))
-(test 'abc (native "@" "llabs" T (adr 'abc)))
+(test 'abc (native "@" "memcpy" T (adr 'abc) (adr 'abc) 0))
 (test "Bad ffi" (catch '("Bad ffi") (native "@" "tstNoSuchFunction" 'I)))
 (test "A" (native "@" "toupper" 'C 97))
 (test -7 (native "@" "atoi" 'W "-7"))
