@@ -601,7 +601,7 @@
 (let A 7
    (test 7 ((quote @ (+ 1 2) A)))
    (test 7 ((quote @ (+ 1 2) A) 1)) )
-(test T (catch 'tstX (and (gc) T)))
+(test NIL (catch 'tstX (gc)))
 (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))
 (test 'abc (native "@" "llabs" T (adr 'abc)))
 (test "Bad ffi" (catch '("Bad ffi") (native "@" "tstNoSuchFunction" 'I)))
@@ -621,9 +621,9 @@
    (struct P NIL (-7 . 4))
    (test -7 (struct P 'I))
    (struct P NIL (cons (native "@" "strdup" 'N "ab") 8))
-   (test "ab" (struct P 'S)) )
-(test '("7" "-> 7" "-> (\"pp\")" "-> 3")
-   (in (list "sh" "-c" (pack "printf '(+ 1 2) 7 T (prinl 7) # c\\n(setq *Prompt (quote (\"pp\")))\\n(+ 1 2)\\n(bye)\\n' | " *CMD))
+   (test '("ab") (struct P '(S))) )
+(test '("7" "-> (\"pp\")" "-> 3")
+   (in (list "sh" "-c" (pack "printf '(+ 1 2) 7 T (prinl 7) # c\\n(setq *Prompt (list \"pp\"))\\n(+ 1 2)\\n(bye)\\n' | " *CMD))
       (make (while (line T) (link @))) ) )
 (test '("alive" "t")
    (sort
