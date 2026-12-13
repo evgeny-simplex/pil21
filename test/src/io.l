@@ -724,5 +724,5 @@
             (pool)
             (bye) ) ) )
    (test NIL
-      (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fail.l"))
-         (make (until (eof) (link (read)))) ) ) )
+      (in (list "sh" "-c" (pack "LD_PRELOAD=" (tmp "fail.so") " " *CMD " " (tmp "fail.l") " 2>&1"))
+         (till NIL T) ) ) )

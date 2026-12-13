@@ -151,7 +151,7 @@ pid_t fork(void) {
 
 pid_t waitpid(pid_t pid, int *stat, int opt) {
    REAL(waitpid);
-   return failing("waitpid", -1)? -1 : real(pid, stat, opt);
+   return failing(opt? "waitpidNb" : "waitpid", -1)? -1 : real(pid, stat, opt);
 }
 
 int openpty(int *amaster, int *aslave, char *name, const struct termios *tio, const struct winsize *win) {
