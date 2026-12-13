@@ -1982,7 +1982,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
    (if (setjmp SoRst)
       YES
-      (stack (ofs Stk Siz))
+      (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
       (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
       (init Ac Av)
       (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
