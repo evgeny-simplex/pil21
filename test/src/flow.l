@@ -984,11 +984,16 @@
 (test T (bool (out '("cat") (opid))))
 (out (tmp "coorg.l")
    (mapc println
-      '((println (catch '("Coroutine not found") (co 'tstB (co 'tstA (co 'tstB) 7))))
-         (println (catch '("Coroutine not found") (co 'tstD (co 'tstC (co 'tstD) (yield 1)))))
-         (println (co 'tstF (co 'tstE (catch '("Coroutine not found") (yield 1)) (yield 3 T)) 5))
+      '((println (co 'tstF (co 'tstE (catch '("Coroutine not found") (yield 1)) (yield 3 T)) 5))
          (println (yield 2 'tstE))
          (co 'tstE)
-         (bye) ) ) )
-(test '("Coroutine not found" "Coroutine not found" 5 3)
-   (in (list *CMD (tmp "coorg.l")) (make (while (skip) (link (read))))) )
+         (co 'tstC
+            (co 'tstA
+               (co 'tstD (yield 1 T) 2)
+               (println (catch '("Coroutine not found") (yield 3)))
+               4 ) )
+         (co 'tstC)
+         (yield 9 'tstD) ) ) )
+(test '("5" "3" "\"Coroutine not found\"" "tstC -- Coroutine not found")
+   (let L (in (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD (tmp "coorg.l")) (make (while (line T) (link @))))
+      (conc (head 3 L) (tail 1 L)) ) )
