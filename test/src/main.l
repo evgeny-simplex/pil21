@@ -707,3 +707,38 @@
       (in (list *CMD "-setq *Term '((prinl \"t\") 7)" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
          (make (while (line T) (link @))) ) ) )
 (test T (call *CMD "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait 4000" "-bye 1"))
+(test '("alive" "t")
+   (sort
+      (in (list *CMD "-setq *Term '((prinl \"t\") (= 1 1))" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
+         (make (while (line T) (link @))) ) ) )
+(test 1 (in (list *CMD "-setq *Bye '(7 (prinl 1))" "-bye") (read)))
+(test 1792 (prog (call *CMD "-bye 7") @@))
+(test 1792 (prog (call *CMD "-bye (+ 3 4)") @@))
+
+
+### arguments as numbers, symbols and expressions, rest ###
+(let (A 7  B NIL  L (1 2))
+   (test T (and (num? (heap 7)) T))
+   (test T (and (num? (usec 7)) T))
+   (test 7 (raw 7))
+   (test NIL (raw (= 1 2)))
+   (test T (and (trail 7) T))
+   (test NIL (env 7))
+   (test "tstQuit" (catch '("tstQuit") (quit "tstQuit" A)))
+   (test T (and (dir "." 7) T))
+   (test T (and (dir "." (= 1 1)) T))
+   (test T (and (info "." 7) T))
+   (test T (and (info "." (= 1 1)) T))
+   (test 7 (%@ (pack "abs") 'I -7))
+   (buf P 8
+      (let D (7 . 8)
+         (test 7 (struct P 'N D)) ) )
+   (test 0 (ctty (+ 0 0)))
+   (test L (history L))
+   (let A 1
+      (test 7 (let A 2 (up A 7)))
+      (test 7 A)
+      (test NIL (let A 2 (up A B)))
+      (test NIL A)
+      (test 3 (let A 2 (up A (+ 1 2))))
+      (test 3 A) ) )
