@@ -626,7 +626,7 @@
                   (consTree (val Y) (consTree (val 2 Y) $Nil))
                   $Nil ) ) )
          ((nil? (car X))  # Direct internal tree
-            (let Y (val (car (val $Intern)))
+            (let Y (cdar (car (val $Intern)))
                (if (nil? (cdr X))
                   (val Y)
                   (val 2 Y) ) ) )
