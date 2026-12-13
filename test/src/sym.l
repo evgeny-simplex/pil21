@@ -770,6 +770,9 @@
 (let A 1
    (test 1 (symbols '(pico) A)) )
 (test 3 (symbols '(pico) (+ 1 2)))
+(test 7 (symbols '(pico) (+ 1 2) 7))
+(let A 7
+   (test 7 (symbols '(pico) (+ 1 2) A)) )
 (let N 'pico
    (test '(tstNsT pico) (symbols (symbols 'tstNsT N))) )
 (out (tmp "nsT.l")

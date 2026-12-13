@@ -860,6 +860,11 @@
    (test 7 (loop (NIL F (+ 3 4) A)))
    (test 7 (loop (T 1 (+ 3 4) 7)))
    (test 7 (loop (T 1 (+ 3 4) A))) )
+(let S 'b
+   (test 7 (state 'S ((a b) 'c (+ 1 2) 7)))
+   (test 'c S)
+   (test 7 (state 'S ((a b) 'x) (T 'd 7)))
+   (test 'd S) )
 
 
 ### OS failures ###

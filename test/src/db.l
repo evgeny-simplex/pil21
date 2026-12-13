@@ -190,6 +190,13 @@
    (test 1 (pool2 (tmp "db3") 1))
    (gc)
    (test 2000 (length (val A)))
+   (for N 100
+      (id 2 N) )
+   (test 1 (val (do 2000000 (box 1))))
+   (test 500 (length (get A 'p)))
+   (test NIL (try 'tst> A))
+   (test NIL (try (car '(tst>)) A))
+   (test NIL (try 'tst> (id 1 777777)))
    (test 7 (pool2 (tmp "db3") (+ 1 2) 7))
    (let N 7
       (test 7 (pool2 (tmp "db3") (+ 1 2) N)) ) )
@@ -212,12 +219,28 @@
    (test 8 (val '{3})) )
 (let *Ext (list (cons 2 '((S) (list 9))))
    (test "Bad DB file" (catch '("Bad DB file") (val '{4}))) )
+(let *Ext (list (cons 1 '((S) (list 7))) (cons 2 '((S) (list 8))))
+   (test 8 (val '{A777})) )
+
+
+### commit with a log and a journal ###
+(test T (pool (tmp "db7") (1 2) (tmp "jnl7") (tmp "log7")))
+(let (A (new T)  B (new 2))
+   (set A (need 300 'x)  B (need 300 'y))
+   (commit)
+   (set A 1  B 2)
+   (commit)
+   (test NIL (dbck))
+   (test 1 (val A)) )
+(pool)
 
 
 ### properties, locks, zap file and commit in a family ###
 (test T (pool (tmp "db6") (2)))
 (off *TstLck *TstLckEnd *TstUpd)
+(setq *TstCnt 0)
 (de tstUpd Lst (setq *TstUpd (length Lst)))
+(de tstUpd2 Lst (inc '*TstCnt (length Lst)))
 (let (A (new T)  B (new T)  C (new T))
    (test C (def C 7))
    (put C 'a 1)
@@ -257,5 +280,16 @@
       (zap B)
       (test T (commit 'tstUpd))
       (test 2 (wait 4000 *TstUpd))
+      (test T (wait 4000 (not (kids)))) )
+   (let P (fork)
+      (unless P
+         (wait 8000 (>= *TstCnt 1200))
+         (tell 0 'setq '*TstCnt *TstCnt)
+         (bye) )
+      (let L (make (do 600 (link (new T))))
+         (test T (commit 'tstUpd2))
+         (mapc zap L)
+         (test T (commit 'tstUpd2)) )
+      (test 1200 (wait 4000 (and (>= *TstCnt 1200) *TstCnt)))
       (test T (wait 4000 (not (kids)))) ) )
 (pool)

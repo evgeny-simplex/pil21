@@ -491,6 +491,7 @@
 (co 'tstGc)
 (test 1 (val (do 2000000 (box 1))))
 (test "ab" (do 2000000 (pack "a" "b")))
+(test 1 (catch 'tstX (val (do 2000000 (box 1)))))
 
 
 ### date time ###
@@ -603,6 +604,7 @@
    (test 7 ((quote @ (+ 1 2) A) 1)) )
 (test NIL (catch 'tstX (gc)))
 (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))
+(test T (and (out "/dev/null" (prove (goal '((equal 3 3))) (list 'equal))) T))
 (test 'abc (native "@" "llabs" T (adr 'abc)))
 (test "Bad ffi" (catch '("Bad ffi") (native "@" "tstNoSuchFunction" 'I)))
 (test "A" (native "@" "toupper" 'C 97))
