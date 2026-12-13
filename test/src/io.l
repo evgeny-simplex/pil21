@@ -467,6 +467,8 @@
 (let P (fork)
    (unless P
       (wait 4000 *TstTel1)
+      (sync)
+      (sync)
       (tell 0 'setq '*TstTel2 (+ *TstTel1 1))
       (bye) )
    (tell P 'setq '*TstTel1 5)
@@ -491,21 +493,70 @@
 (test NIL (wait (+ 5 5) (= 1 2)))
 (test T (and (catch '(NIL) (poll -1)) T))
 (test T (and (catch '(NIL) (hear 99999)) T))
+(let (A 7  F NIL)
+   (test 7 (wait 10 7))
+   (test 7 (wait 10 A))
+   (test NIL (wait 10 F))
+   (test NIL (wait 10 1 F)) )
+(let F (pipe (wait 2000))
+   (test NIL (poll F))
+   (close F) )
+(let F (pipe (prin "x"))
+   (test F (wait 2000 T F))
+   (test F (poll F))
+   (close F) )
+(out (tmp "echo5") (prin "xaaab"))
+(in (tmp "echo5")
+   (test "aab" (out (tmp "echo6") (echo "aab"))) )
+(test "xa" (in (tmp "echo6") (line T)))
+(out (tmp "echo5") (prin "abd"))
+(in (tmp "echo5")
+   (test "bd" (out (tmp "echo6") (echo "abc" "bd"))) )
+(test "a" (in (tmp "echo6") (line T)))
+
+
+### descriptors and ctl ###
+(out (tmp "o1")
+   (out (tmp "o2")
+      (out -1 (prin "x")) ) )
+(test "x" (in (tmp "o1") (line T)))
+(in (tmp "o1")
+   (in (tmp "o2")
+      (test "x" (in -1 (line T))) ) )
+(let F (open (tmp "o1"))
+   (close F)
+   (for N (list -99 99999 F)
+      (test "Bad FD" (catch '("Bad FD") (in N (char))))
+      (test "Bad FD" (catch '("Bad FD") (out N (prin)))) ) )
+(test NIL (open "/nonexistent/x"))
+(test NIL (close 99999))
+(let F (open (tmp "o1") T)
+   (test "x" (in F (line T)))
+   (test F (close F)) )
+(test 7 (out NIL 7))
+(test 7 (out (tmp "ctl") (ctl T 7)))
+(test 7 (in (tmp "ctl") (ctl NIL 7)))
+(test 7 (ctl (pack "+" (tmp "ctl2")) 7))
+(err "/dev/null"
+   (test T (out '("/nonexistent/cmd") T)) )
 
 
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
-(test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3")
+(test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3" "-> T" "+ " "-> T")
    (pipe
       (call "sh" "-c"
-         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(call \"true\")\\n(call \"sh\" \"-c\" \"kill -STOP $$\")\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
          *CMD "-ctty" "+" )
       (list
          (from "foo -- Undefined")
          (from "-> 7")
          (from "-> 3")
          (from "-> 42")
-         (from "-> 3") ) ) )
+         (from "-> 3")
+         (from "-> T")
+         (from "+ ")
+         (from "-> T") ) ) )
 (alarm 0)
 
 

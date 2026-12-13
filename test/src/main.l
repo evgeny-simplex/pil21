@@ -552,3 +552,24 @@
    (test "ab" (struct P 'S))
    (let S 'B
       (test 97 (struct P S)) ) )
+(test T (call *CMD "-ctty \"/dev/null\"" "-bye"))
+(test 'b
+   (pipe
+      (call *CMD "-prin (if (ctty \"/nonexistent/tty\") 'a 'b)" "-bye")
+      (read) ) )
+(out (tmp "argv.l")
+   (prinl "(println (argv))")
+   (prinl "(argv A B . C)")
+   (prinl "(println A B C)")
+   (prinl "(argv A B C D E)")
+   (prinl "(println (list D E))")
+   (prinl "(bye)") )
+(test '(("a" "b" "c") "a" "b" ("c") (NIL NIL))
+   (pipe
+      (call *CMD (tmp "argv.l") "-" "a" "b" "c")
+      (make (while (read) (link @))) ) )
+(out (tmp "argv2.l")
+   (prinl "(println (list (argv) (argv . L) L))")
+   (prinl "(bye)") )
+(test '(NIL NIL NIL)
+   (pipe (call *CMD (tmp "argv2.l")) (read)) )
