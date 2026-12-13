@@ -843,7 +843,7 @@
 (test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))
 (test 0
    (prog
-      (call *CMD
+      (call "sh" "-c" "ulimit -t 5; exec \"$0\" \"$@\"" *CMD
          "-call \"sh\" \"-c\" (pack \"(sleep 0.3; kill -TERM \" *Pid \") &\")"
          "-native \"@\" \"sig\" NIL 13"
          "-+ 1 2"

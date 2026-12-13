@@ -1041,6 +1041,7 @@
    (do 24
       (setq A (list A A)  B (list B B)) )
    (call "sh" "-c" (pack "(sleep 0.05; kill -USR1 " *Pid ") &"))
-   (until (=1 N)
+   (do 50
+      (T (=1 N))
       (< A B) )
    (test 1 N) )

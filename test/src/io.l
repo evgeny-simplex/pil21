@@ -1171,6 +1171,8 @@
                   (println (catch '("Size overflow") (loop (tell P 'setq '*X S)))) )
                (kill P 9)
                (bye) ) ) ) )
-   (test "Size overflow" (in (list *CMD (tmp "wrcld.l")) (read))) )
+   (test "Size overflow"
+      (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
+         (read) ) ) )
 (out (tmp "ff") (wr 97 255))
 (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))
