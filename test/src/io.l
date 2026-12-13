@@ -104,6 +104,7 @@
    (str "a (1 2) # b") )
 (test "a \"Hello\" DEF"
    (str '(a "Hello" DEF)) )
+(test '(ab a\ b) (str "\\ab a\\ b" ""))
 
 
 ### load ###
@@ -135,6 +136,8 @@
 
 (test "(+ 2 (* 3 4))"
    (pack (make (output (link @@) (print '(+ 2 (* 3 4)))))) )
+(test '(("a" . "😀") ("😀"))
+   (make (output (link (cons @@ @@@)) (prin "a😀"))) )
 
 
 ### pipe ###
@@ -202,6 +205,21 @@
          (in (tmp "ext") (rd)) )
       (test L5
          (in (tmp "ext") (ext 5 (rd))) ) ) )
+(out (tmp "rd24") (wr 96 10) (do 23 (wr 0)) (wr 96 11) (do 23 (wr 0)))
+(in (tmp "rd24")
+   (test 5 (rd))
+   (test -5 (rd)) )
+(out (tmp "plio") (wr 3 2 1 3 3 1 4 14 2 2 1 4 14 2 4 14 1 4 14 2 3))
+(in (tmp "plio")
+   (test NIL (rd))
+   (test NIL (rd))
+   (test '(NIL) (rd))
+   (test (7) (rd))
+   (test (7 . 7) (rd))
+   (let L (rd)
+      (test 7 (car L))
+      (test T (== L (cdr L))) ) )
+(test NIL (buf P 1 (byte P 3) (plio P)))
 
 (pipe
    (for N 4096
@@ -277,6 +295,9 @@
    (pipe
       (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key 2000)" "-bye")
       (line T) ) )
+(test '(NIL)
+   (in (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD "-println (list (key))" "-bye")
+      (read) ) )
 
 
 ### pipe error ###

@@ -910,3 +910,14 @@
    (bool (gt0 (& @@ 127))) )
 (test T (tstCrash "intern \"tstX\" 7"))
 (test T (tstCrash "rank 2 7"))
+### shared library ###
+(when (= *OS "Linux")
+   (call "make" "-s" "-C" "src" "../lib/picolisp.so")
+   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (de tstSo (Exp)
+      (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
+         (line T) ) )
+   (test "-> 3" (tstSo "(+ 1 2)"))
+   (test "-> NIL"
+      (tstSo
+         (pack "(let F " (in "src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )

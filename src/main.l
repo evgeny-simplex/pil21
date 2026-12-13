@@ -104,7 +104,7 @@ _getStdin _putStdout)
                (unless (== Src Dst)
                   (stop Src)
                   (let Crt: (coroutine (set $Current Dst))
-                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
                      (set $At (Crt: at))
                      (Crt: at 0) ) ) )  # Running
             (getCaEnv (Ca:))
@@ -129,7 +129,7 @@ _getStdin _putStdout)
          (unless (== Src Dst)
             (stop Src)
             (let Crt: (coroutine (set $Current Dst))
-               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
                (getCrtEnv (Crt:))
                (set $At (Crt: at))
                (Crt: at 0) ) ) ) ) )  # Running
@@ -263,12 +263,14 @@ _getStdin _putStdout)
       (set $Protect 0) ) )
 
 # Error handling
-(local) (pushOutFile err stkErr argErr cntErr numErr symErr charErr extErr
+(local) (pushOutFile restoreTree err stkErr argErr cntErr numErr symErr charErr extErr
 atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 
 (de void pushOutFile (i8* i8* i32))
+(de void restoreTree ())
 
 (de NIL err (Exe X (i8* . Fmt) (i8* . Arg))
+   (restoreTree)
    (set $Up (if Exe @ $Nil))
    (when X
       (link (push X NIL)) )  # Save
@@ -286,7 +288,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                               (unless (val $StkLimit)
                                  (set $StkLimit
                                     (if (val $Current)
-                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 6))
+                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 4))
                                        (val $SysStkLimit) ) ) )
                               (unwind (Ca:))
                               (set $Ret
@@ -1980,7 +1982,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
    (if (setjmp SoRst)
       YES
-      (stack (ofs Stk Siz))
+      (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
       (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
       (init Ac Av)
       (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error

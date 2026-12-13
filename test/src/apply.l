@@ -264,3 +264,7 @@
 (test NIL (by abs sort 7))
 (let L (2 -1)
    (test (-1 2) (by abs sort L)) )
+(let F '(@ (and (not (cdr (rest))) (sort (next))))
+   (test '(b c a) (by '((X Y) Y) F '(a b c) (3 1 2)))
+   (test '(c b a) (by '((X Y) (or Y 0)) F '(a b c) (3 1)))
+   (test '(a b c) (by '((X Y) (if (= Y 7) X 0)) F '(b a c) 7)) )

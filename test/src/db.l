@@ -463,3 +463,44 @@
 (pool)
 (test T (pool (tmp "db19") (need 17 0)))
 (pool)
+### commit errors ###
+(pool (tmp "fsz") (12))
+(do 5 (new T))
+(commit)
+(pool)
+(out (tmp "fszJnl"))
+(%@ "truncate" 'I (tmp "fszJnl") 1048576)
+(de tstFsz (Tag Jnl Log Ids)
+   (out (tmp "fsz.l")
+      (println (list 'pool (tmp "fsz") (12) Jnl Log))
+      (println (list 'mapc 'touch (list 'mapcar ''id Ids)))
+      (println (list 'println (list 'catch (lit (list Tag)) '(commit))))
+      (println '(println (rollback)))
+      (println '(bye)) )
+   (in
+      (list "bash" "-c" "ulimit -f 1024; ulimit -t 20; trap '' XFSZ; exec \"$0\" \"$@\""
+         *CMD (tmp "fsz.l") )
+      (make (while (skip) (link (read)))) ) )
+(test '("Log write" T)
+   (tstFsz "Log write" NIL (tmp "fszLog") (2 3 4 5 6)) )
+(test '("DB write" T)
+   (tstFsz "DB write" NIL NIL (6)) )
+(test '("Journal write" T)
+   (tstFsz "Journal write" (tmp "fszJnl") NIL (3)) )
+
+
+### truncated block chain ###
+(pool (tmp "trunc") (0))
+(set (new T) (need 100 'x))
+(commit)
+(pool)
+(let F (open (tmp "trunc@"))
+   (%@ "pwrite" 'N F "^A" 1 128)
+   (close F) )
+(test "Bad DB file"
+   (in
+      (list "sh" "-c" "ulimit -t 3; exec \"$0\" \"$@\"" *CMD
+         (pack "-pool \"" (tmp "trunc") "\" (0)")
+         "-println (catch '(\"Bad DB file\") (val '{2}))"
+         "-bye" )
+      (read) ) )

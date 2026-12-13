@@ -272,7 +272,7 @@
    (let P (val $BlkPtr)
       (when (== P (val $BlkEnd))
          (unless (val $BlkLink)
-            (ret -1) )
+            (dbfErr 0) )
          (setq P (ofs (rdBlock @) BLK)) )
       (set $BlkPtr (inc P))
       (i32 (val P)) ) )
@@ -884,6 +884,22 @@
       (set (tail Sym) (shr 3 (shl Tail 2) 2))  # Set "deleted"
       (set Sym $Nil) ) )  # Clear value
 
+(local) ($ExtTos $ExtNode restoreTree)
+
+(var $ExtTos 0)
+(var $ExtNode 0)
+
+(de void restoreTree ()
+   (let (Tos (val $ExtTos)  P (val $ExtNode))
+      (while Tos
+         (let (X (& Tos -9)  Y (cdr X))
+            (if (& Tos 8)
+               (prog (setq Tos (cdr Y)) (set 2 Y P))
+               (setq Tos (car Y))
+               (set Y P) )
+            (setq P X) ) )
+      (set $ExtTos 0) ) )
+
 # (commit ['any] [exe1] [exe2]) -> T
 (de _Commit (Exe)
    (let (Args (cdr Exe)  Rpc (save (eval (++ Args)))  Notify NO)
@@ -909,6 +925,7 @@
                         (set X Tos)
                         (setq Tos Y) ) ) )
                (loop
+                  (set $ExtTos Tos  $ExtNode P)
                   (let
                      (Nm (name (& (val (tail (val P))) -9))  # Get external symbol name
                         N (add Nm Nm) )
@@ -947,6 +964,7 @@
                         (set 2 Y P)
                         (setq P X) ) ) ) ) )
          (: 1
+            (set $ExtTos 0)
             (let (P (val $DbFiles)  C (val $DBs))  # Iterate DB files
                (loop
                   (when ((dbFile P) flu)
@@ -985,6 +1003,7 @@
                      (set X Tos)
                      (setq Tos Y) ) ) )
             (loop
+               (set $ExtTos Tos  $ExtNode P)
                (let (Sym (val P)  Q (tail Sym)  Nm (val Q))  # Get external symbol
                   (unless (num? Nm)  # Any properties
                      (setq Nm (any (& Nm -9)))  # Clear 'extern' tag
@@ -1075,6 +1094,7 @@
                      (set 2 Y P)
                      (setq P X) ) ) ) ) )
       (: 2
+         (set $ExtTos 0)
          (when Notify
             (tellEnd -1)
             (set
