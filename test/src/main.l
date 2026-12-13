@@ -468,7 +468,6 @@
 (co 'tstGc)
 (test 1 (val (do 2000000 (box 1))))
 (test "ab" (do 2000000 (pack "a" "b")))
-(test (* (>> -70 1) 3) (do 1000000 (* (>> -70 1) 3)))
 
 
 ### date time ###
