@@ -444,8 +444,11 @@
    '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))" "(pipe (prinl 1) (read))" "(fork)")
    (test "Pipe error"
       (pipe
-         (call "bash" "-c" "ulimit -n 3; exec \"$0\" \"$@\" 2>&1" *CMD
-            (pack "-prin (catch '(\"Pipe error\") " C ")") "-bye" )
+         (call "bash" "-c" "ulimit -n 64; exec \"$0\" \"$@\" 2>&1" *CMD
+            (pack
+               "-let L (make (while (open \"/dev/null\") (link @))) "
+               "(prin (catch '(\"Pipe error\") " C "))" )
+            "-bye" )
          (line T) ) ) )
 (for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")
    (test "Can't fork"
