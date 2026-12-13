@@ -55,6 +55,14 @@
       (prog1
          (native "@" "strdup" 'S P)
          (native "@" "free" NIL P) ) ) )
+(test '(7 abc)
+   (pipe
+      (call *CMD
+         "-print (list (buf P 8 (byte P 7) (byte (- P 18446744073709551616))) (adr (- (adr 'abc) 18446744073709551616)))"
+         "-bye" )
+      (read) ) )
+(test (- (** 2 62))
+   (buf P 8 (struct P NIL (cons (- (** 2 62)) 8)) (struct P 'N)) )
 
 
 ### adr ###
@@ -233,6 +241,11 @@
 (test 2000 (%@ "sqrtf" -1000 (4000 . -1000)))
 (test "ä" (buf P 2 (byte P 195) (byte (inc P) 164) (struct P 'C)))
 (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
+(test (** 2 61) (%@ "llabs" 'N (- (** 2 61))))
+(for F
+   '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
+      "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
+   (test (** 2 70) (pipe (call *CMD F "-bye") (read))) )
 
 
 ### Stack overflow ###
@@ -317,3 +330,16 @@
 (test 4 (gc 4))
 (test 0 (gc 0))
 (test 300000 (length (need 300000)))
+
+
+### shared library ###
+(when (= *OS "Linux")
+   (call "make" "-s" "-C" "src" "../lib/picolisp.so")
+   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (de tstSo (Exp)
+      (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
+         (line T) ) )
+   (test "-> 3" (tstSo "(+ 1 2)"))
+   (test "-> NIL"
+      (tstSo
+         (pack "(let F " (in "src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )

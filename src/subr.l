@@ -913,7 +913,7 @@
                   (ret V) )
                (when (== Z (shift V))  # Hit head
                   (ret $Nil) ) )
-            (? (== U V) V) ) )
+            (when (== U V) (ret V)) ) )
       $Nil ) )
 
 # (sect 'lst 'lst) -> lst

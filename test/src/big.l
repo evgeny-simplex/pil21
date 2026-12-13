@@ -57,6 +57,9 @@
    (test 6 N)
    (test 3 (dec 'N 3))
    (test 3 N) )
+(let N NIL
+   (test -3 (dec 'N 3))
+   (test -3 N) )
 
 
 ### * ###
