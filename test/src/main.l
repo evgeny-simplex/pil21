@@ -902,3 +902,11 @@
       (%@ "truncate" 'I F (** 2 60))
       (test (** 2 60) (car (info F)))
       (%@ "unlink" 'I F) ) )
+
+
+### Crashes by design: unchecked arguments ###
+(de tstCrash (Exp)
+   (call *CMD (pack "-" Exp) "-bye")
+   (bool (gt0 (& @@ 127))) )
+(test T (tstCrash "intern \"tstX\" 7"))
+(test T (tstCrash "rank 2 7"))
