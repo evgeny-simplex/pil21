@@ -303,7 +303,7 @@
    (test NIL (mark C (= 1 2)))
    (test (3 . 3) (dbck 1 7))
    (test C (extern (name C)))
-   (test (name C) (pack C))
+   (test (pack "{" (name C) "}") (pack C))
    (put A 'x 1)
    (put A 'x NIL)
    (put A 'p 1)

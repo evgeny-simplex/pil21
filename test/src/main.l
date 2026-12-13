@@ -762,7 +762,7 @@
 (test 7 (native 0 "llabs" 'N -7))
 (test 7 (native 18446744073709551616 "llabs" 'N -7))
 (test 7 (native "@" `"llabs" 'N -7))
-(test 4611686018427387904 (%@ "llabs" 'P -4611686018427387904))
+(test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10))
 (test "A" (%@ "llabs" 'C 65))
 (test NIL (struct 7 NIL))
 (buf P 8
@@ -785,7 +785,7 @@
       (list 'err (tmp "quit.err")
          '(out 2 (prinl "y"))
          (list 'ctl (tmp "quit.ctl") '(quit)) ) ) )
-(test 0 (prog (call "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD (tmp "quit.l")) @@))
+(test 0 (prog (call "sh" "-c" "exec \"$0\" \"$@\" </dev/null 2>/dev/null" *CMD (tmp "quit.l")) @@))
 (test "y" (in (tmp "quit.err") (line T)))
 (test NIL (in (list *CMD "-println (time T)" "-bye") (read)))
 (test (list "Undefined" (pack *PWD "/lib.l"))
@@ -797,7 +797,7 @@
 (test '("usr1" "term")
    (in
       (list *CMD
-         "-setq *Sig1 '((prinl \"usr1\")) *Term '((prinl \"term\") (bye))"
+         "-setq *Sig1 '((prinl \"usr1\") (flush)) *Term '((prinl \"term\") (flush) (bye))"
          "-unless (setq P (fork)) (wait 4000) (bye)"
          "-ctty P"
          "-call \"kill\" \"-USR1\" *Pid"
@@ -815,6 +815,6 @@
 (test 64
    (in
       (list *CMD
-         "-let A (native \"@\" \"calloc\" 'N 1 256) (put 'tstCo 0 (/ A 16)) (catch '(\"Coroutine not found\") (co 'tstCo (yield))) (put 'tstCo 0 NIL) (println (stack 64))"
+         "-let A (native \"@\" \"calloc\" 'N 1 256) (putl 'tstCo (list (cons (/ A 16) 0))) (catch '(\"Coroutine not found\") (co 'tstCo (yield))) (putl 'tstCo NIL) (println (stack 64))"
          "-bye" )
       (read) ) )

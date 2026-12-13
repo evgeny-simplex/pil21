@@ -835,7 +835,7 @@
    (test B (box? B))
    (test S (intern S))
    (test NIL (chop B)) )
-(test T (num? (getd 'ext:Zval)))
+(test T (and (num? (getd 'ext:Zval)) T))
 (let Y (box)
    (set Y (7))
    (test (7) (meta (list Y) 0)) )

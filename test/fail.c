@@ -13,25 +13,35 @@
 #include <time.h>
 #include <unistd.h>
 
-static char Fun[16];
-static int Fd, Err, Skip, Cnt;
+static struct {
+   char fun[16];
+   int fd, err, skip, cnt;
+} Q[4];
+static int N, Err;
 
 void failNext(char *fun, int fd, int err, int skip, int cnt) {
-   strncpy(Fun, fun, sizeof(Fun) - 1);
-   Fd = fd;
-   Err = err;
-   Skip = skip;
-   Cnt = cnt;
+   if (!*fun)
+      N = 0;
+   else if (N < 4) {
+      strncpy(Q[N].fun, fun, sizeof(Q[N].fun) - 1);
+      Q[N].fd = fd;
+      Q[N].err = err;
+      Q[N].skip = skip;
+      Q[N].cnt = cnt;
+      ++N;
+   }
 }
 
 static int failing(const char *fun, int fd) {
-   if (Cnt <= 0 || strcmp(fun, Fun) || (Fd >= 0 && fd != Fd))
+   if (N == 0 || strcmp(fun, Q[0].fun) || (Q[0].fd >= 0 && fd != Q[0].fd))
       return 0;
-   if (Skip > 0) {
-      --Skip;
+   if (Q[0].skip > 0) {
+      --Q[0].skip;
       return 0;
    }
-   --Cnt;
+   Err = Q[0].err;
+   if (--Q[0].cnt == 0)
+      memmove(Q, Q + 1, --N * sizeof(Q[0]));
    if (Err < 0) {
       raise(-Err);
       errno = EINTR;
