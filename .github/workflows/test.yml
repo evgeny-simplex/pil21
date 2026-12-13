@@ -25,3 +25,42 @@ jobs:
             src/ext32.ll
             src/ht32.ll
             lib/map
+
+  armv7:
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [src/main, src/apply, src/flow, src/sym, src/subr, src/big, src/io, src/db, src/net, src/ext, src/ht, lib, lib/db, lib/misc, lib/lint, lib/math]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain and PicoLisp on x86-64
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          sudo dpkg --add-architecture armhf
+          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+          printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
+             'Components: main universe' 'Architectures: armhf' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' |
+             sudo tee /etc/apt/sources.list.d/armhf.sources
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
+          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
+             sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
+             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf
+          echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
+          git worktree add --detach host
+          PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
+      - name: Build for armv7
+        run: |
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
+             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          file bin/picolisp lib/ext.so lib/ht.so
+      - name: Test one file under qemu-arm, keeping going
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          ./pil .github/one.l ${{ matrix.file }} -bye + 2>&1 | tee out.txt
+          echo "seconds: $(( $(date +%s) - start ))"
+          ! grep -a FAILED out.txt | grep -av '(@@)) FAILED'

@@ -422,7 +422,7 @@ End Safe *Safe)
                "global [" Len " x " Typ "]" )
             (cond
                (*Shared (prinl))
-               ((atom Lst) (prinl " zeroinitializer"))
+               ((atom Lst) (prinl " zeroinitializer, align 16"))
                (T
                   (prinl *Shared " [")
                   (for (I . X) Lst
@@ -430,7 +430,7 @@ End Safe *Safe)
                         (const X)
                         (prin "  " Typ " " (eval X)) )
                      (prinl (unless (== I Len) ",")) )
-                  (prinl "]") ) ) ) ) ) )
+                  (prinl "], align 16") ) ) ) ) ) )
 
 (de table Args
    (let
