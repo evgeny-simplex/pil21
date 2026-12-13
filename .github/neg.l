@@ -1,0 +1,5 @@
+(let P (native "@" "malloc" 'P 8)
+   (byte P 7)
+   (msg 'malloc " " P " " (- P (** 2 64)))
+   (msg 'neg " " (byte (- P (** 2 64)))) )
+(bye)
