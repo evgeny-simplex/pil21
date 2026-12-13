@@ -1251,9 +1251,8 @@ selectErr)
 (de read0 (i1))
 
 (de i32 rlGetc ((i8* . F))
-   (if (waitFd 0 0 292MY)
-      (stdinByte)
-      -1 ) )
+   (waitFd 0 0 292MY)
+   (stdinByte) )
 
 (de i32 rlAvail ()
    (i32 (waitFd 0 0 60)) )
@@ -2632,7 +2631,7 @@ selectErr)
                   (binPrint Y)
                   (cnt (- (val $Ptr) P)) )
                (set $GetBin (fun (i32) getPlio))
-               (if (binRead) @ $Nil) )
+               (binRead) )
             (set $Ptr Ptr  $End End) ) ) ) )
 
 # (rd ['sym]) -> any

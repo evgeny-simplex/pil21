@@ -488,9 +488,7 @@
             (consNum N B) ) )
       ((big? B)  # Single cell
          (setq B (sub B (hex "10")))  # Subtract borrow
-         (if @@  # Again borrow
-            (sign (cnt (- N)))  # Lowest digit
-            (zapZero (consNum N B)) ) )
+         (zapZero (consNum N B)) )
       (NIL
          (let (P (boxNum N B)  R (save P))
             (loop
@@ -513,7 +511,7 @@
                (if @@
                   (+ (x| N -16) (hex "18"))  # 2-complement
                   N ) )
-            (neg (sub1 B A)) ) )
+            (any (x| (sub1 B A) 8)) ) )
       ((cnt? B)  # A is big
          (sub1 A B) )
       (T  # Both are big
@@ -636,9 +634,7 @@
                   (mulAddHiLo (int X) (val (dig B)) Q)
                   (set (dig Q) Lo)
                   (when Hi
-                     (if (cnt? (val (big Q)))
-                        (set (big Q) (boxNum Hi))
-                        (set (big @) Hi) ) ) )
+                     (set (big Q) (boxNum Hi)) ) )
                (setq P (val (big P)))
                (? (cnt? (setq B (val (big B))))) )
             (setq B (int B))
@@ -659,9 +655,7 @@
                (mulAddHiLo (int A) B P)
                (set (dig P) Lo)
                (when Hi
-                  (if (cnt? (val (big P)))
-                     (set (big P) (boxNum Hi))
-                     (set (big @) Hi) ) ) )
+                  (set (big P) (boxNum Hi)) ) )
             (zapZero R) ) ) ) )
 
 # Divide big number (Knuth Vol.2, p.257)
@@ -812,7 +806,7 @@
 # Decrement a (signed) number
 (de decs (A)
    (if (sign? A)
-      (neg (addu (pos A) ONE))
+      (any (x| (addu (pos A) ONE) 8))
       (subu A ONE) ) )
 
 # Add two (signed) numbers
@@ -871,7 +865,6 @@
                      (? (cnt? C)  # End of A
                         (cond
                            ((or (big? D) (> D C)) -1)
-                           ((== D C) 0)
                            (T +1) ) )
                      (? (cnt? D) +1)  # End of B
                      (set (big A) X)  # Reverse A
@@ -1605,6 +1598,4 @@
                            (shr (val $SeedH) (val $SeedL) 32)  # Get middle 64 bits
                            (- B A) )
                         A ) )
-                  (if (lt0 N)
-                     (sign (cnt (- N)))
-                     (cnt N) ) ) ) ) ) ) )
+                  (cnt N) ) ) ) ) ) )
