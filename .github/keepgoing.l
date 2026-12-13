@@ -1,5 +1,5 @@
 (de test ("Pat" . "Prg")
-   (out "+tests.log" (println "Prg"))
+   (out (pack "+" *PWD "/tests.log") (println "Prg"))
    (bind (fish pat? "Pat")
       (let "R" (catch '(NIL) (run "Prg"))
          (unless (match "Pat" "R")
