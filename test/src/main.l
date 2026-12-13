@@ -536,6 +536,29 @@
 (test 1 (co 'tstCoGc (catch 'tstX (yield 1))))
 (test NIL (gc))
 (test 'tstCoGc (co 'tstCoGc))
+(out (tmp "gc.l")
+   (mapc println
+      '((setq X (** 2 70))
+         (pool `(tmp "gcdb") (2 2))
+         (println (do 200000 (+ X 1)))
+         (println (and (ext? (for N 200000 (id 2 N))) T))
+         (co 'tstGc (yield))
+         (println (length (do 200000 (stack))))
+         (co 'tstGc)
+         (println (do 100000 (prove (goal '((equal (1 2) @X))))))
+         (id 9 50)
+         (let L (mapcar '((N) (id 9 N)) (25 75 60 55 70))
+            (id 10 40)
+            (push 'L (id 10 30) (id 10 45))
+            (let S (new 2)
+               (put S 'a 1)
+               (put S 'b 2) )
+            (gc)
+            (println (length L)) )
+         (bye) ) ) )
+(test
+   '(1180591620717411303425 T 2 ((@X 1 2)) 7)
+   (in (list *CMD (tmp "gc.l")) (make (while (skip) (link (read))))) )
 
 
 ### date time ###
