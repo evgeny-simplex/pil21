@@ -31,6 +31,9 @@ jobs:
           echo "== dbg"
           LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/dbg.l 2>&1
           echo "STATUS $?"
+          echo "== dbg bare"
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" bin/picolisp .github/dbg2.l 2>&1
+          echo "STATUS $?"
           echo "== tbi heap"
           LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
           echo "STATUS $?"
@@ -41,7 +44,7 @@ jobs:
         if: runner.arch == 'ARM64'
         run: |
           set +e
-          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/keepgoing.l lib/test.l -bye + > heap.txt 2>&1
+          gdb -batch -ex "set startup-with-shell off" -ex "set environment LD_PRELOAD $RUNNER_TEMP/tag.so" -ex "handle all nostop noprint pass" -ex "handle SIGSEGV stop print" -ex "handle SIGBUS stop print" -ex run -ex bt -ex "info registers" -ex "x/6i \$pc-12" --args bin/picolisp ./lib.l @ext.l .github/keepgoing.l lib/test.l -bye + > heap.txt 2>&1
           echo "STATUS $?"
           grep -a FAILED heap.txt | grep -av "(@@)) FAILED"
           tail -80 heap.txt
