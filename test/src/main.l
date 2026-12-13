@@ -291,6 +291,48 @@
 (test 64 (stack 64))
 (test 64 (stack 64 256))
 (test 64 (stack))
+(out (tmp "stk.l")
+   (mapc println
+      '((de tstOver Prg
+            (catch '("Stack overflow") (co 'tstStk (run Prg) NIL)) )
+         (de tstWait (N)
+            (if (=0 N) (wait 0) (tstWait (dec N))) )
+         (de tstTell (N)
+            (if (=0 N) (tell 'list 1) (tstTell (dec N))) )
+         (de tstLim (Tag)
+            (struct (+ (* 16 (caar (getl Tag))) 40) 'N) )
+         (setq A (pack (need 100000 "a")))
+         (println (tstOver (call A)))
+         (println (tstOver (call "true" A)))
+         (println (tstOver (exec A)))
+         (println (tstOver (exec "true" A)))
+         (pool `(tmp "stk") (10))
+         (println (tstOver (journal `(tmp "stk.jnl"))))
+         (pool)
+         (println (for N 4000 (T (tstOver (tstWait N)) N)))
+         (let P (fork)
+            (unless P
+               (wait 20000)
+               (bye) )
+            (println (for N 4000 (T (tstOver (tstTell N)) N)))
+            (kill P) )
+         (println
+            (catch '("Stack overwritten")
+               (co 'tstOw (byte (tstLim 'tstOw) 0) 2) ) )
+         (co 'tstOw (byte (tstLim 'tstOw) 0) (yield 1)) ) ) )
+(let L (in (list "sh" "-c" (pack *CMD " " (tmp "stk.l") " 2>&1")) (make (until (eof) (link (line T)))))
+   (test (need 5 "\"Stack overflow\"") (head 5 L))
+   (test 2 (cnt format L))
+   (test "\"Stack overwritten\"" (get L 8))
+   (test T (and (sub? "tstOw -- Stack overwritten" (last L)) T)) )
+(alarm 30 (quit "pty timeout"))
+(test '("tstOw -- Stack overwritten" "No stack")
+   (pipe
+      (call "sh" "-c"
+         "(printf '(co (quote . tstOw) (byte (struct (+ (* 16 (caar (getl (quote . tstOw)))) 40) (quote . N)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         *CMD "-ctty" )
+      (list (from "tstOw -- Stack overwritten") (from "No stack")) ) )
+(alarm 0)
 
 
 ### version ###
