@@ -135,6 +135,8 @@
 
 (test "(+ 2 (* 3 4))"
    (pack (make (output (link @@) (print '(+ 2 (* 3 4)))))) )
+(test '(("a" . "😀") ("😀"))
+   (make (output (link (cons @@ @@@)) (prin "a😀"))) )
 
 
 ### pipe ###
