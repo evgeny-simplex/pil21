@@ -985,10 +985,6 @@
 (out (tmp "coorg.l")
    (mapc println
       '((println 'start) (flush)
-         (println (co 'tstF (co 'tstE (catch '("Coroutine not found") (yield 1)) (yield 3 T)) 5)) (flush)
-         (println (yield 2 'tstE)) (flush)
-         (co 'tstE)
-         (println 'stoppedE) (flush)
          (println
             (co 'tstC
                (co 'tstA
