@@ -718,14 +718,13 @@
 (test 1
    (co 'tstCoI
       (ctl (tmp "coctl")
-         (err (tmp "coerr")
-            (out (tmp "coout")
-               (in (tmp "co")
-                  (catch 'x
-                     (let A 1
-                        (yield A)
-                        (yield (+ A 1))
-                        (line T) ) ) ) ) ) ) ) )
+         (out (tmp "coout")
+            (in (tmp "co")
+               (catch 'x
+                  (let A 1
+                     (yield A)
+                     (yield (+ A 1))
+                     (line T) ) ) ) ) ) ) )
 (test 2 (co 'tstCoI))
 (test "abc" (co 'tstCoI))
 (test 1 (co 'tstCoJ (out (tmp "coout2") (yield 1))))
