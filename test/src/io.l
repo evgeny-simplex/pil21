@@ -446,6 +446,8 @@
 (test NIL (char 0))
 (out (tmp "tok") (prin "a_b.c d"))
 (test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))
+(test '(a_b "+" c) (str "a_b+c" "_"))
+(test NIL (str '{A1}))
 
 
 ### key tell ###
@@ -492,14 +494,16 @@
 
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
-(test '("foo -- Undefined" "-> 7" "-> 3")
+(test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3")
    (pipe
       (call "sh" "-c"
-         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
          *CMD "-ctty" )
       (list
          (from "foo -- Undefined")
          (from "-> 7")
+         (from "-> 3")
+         (from "-> 42")
          (from "-> 3") ) ) )
 (alarm 0)
 

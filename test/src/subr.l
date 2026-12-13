@@ -587,6 +587,9 @@
 ### unify ###
 (test '((@A ((NIL . @C) 0 . @C) ((NIL . @B) 0 . @B) T))
    (prove (goal '((^ @A (unify '(@B @C)))))) )
+(be tstUnify (@X) (^ @ (unify 2)))
+(test '((@A . 3))
+   (prove (goal '(@A 3 (tstUnify @A)))) )
 
 
 ### not/1 call/1 or/2 nil/1 uniq/2 ###
@@ -915,6 +918,11 @@
 (test (5 4 3 2 1) (sort (1 2 3 4 5) >))
 (test (5 4 3 2 1) (sort (5 4 3 2 1) >))
 (test (1 2 3 4 5 6 7 8 9) (sort (3 1 2 5 4 7 6 9 8)))
+(test (1 2 3 4 5 6 7 8 9) (sort (3 1 2 5 4 7 6 9 8) <))
+(test (1 2 3 4 5) (sort (5 4 3 2 1) <))
+(test
+   (sort '(a 3 1 (1 2 3) d b 4 T NIL (a b c) (x y z) c 2))
+   (sort '(a 3 1 (1 2 3) d b 4 T NIL (a b c) (x y z) c 2) <) )
 (test NIL (group 7))
 (test '((1 a b) (2 c)) (group '((1 . a) (1 . b) (2 . c)) 7))
 (test '((1 a) (2 b) (1 c)) (group '((1 . a) (2 . b) (1 . c)) (= 1 1)))

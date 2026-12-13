@@ -685,6 +685,23 @@
    (test 1 (get S 'k))
    (test S (def S 0 2))
    (test 2 (val S)) )
+(err "/dev/null"
+   (let S (box)
+      (def S 'k 1)
+      (test S (def S 'k 2))
+      (test 2 (get S 'k))
+      (def S 1)
+      (test S (def S 1))
+      (test S (def S 2))
+      (test 2 (val S)) ) )
+(class "+TstC")
+(dm "t3>" ((A B . C) D) (list A B C D))
+(dm "t4>" @ (rest))
+(dm "t5>" L L)
+(let X (new '("+TstC"))
+   (test '(1 2 (3) 4) ("t3>" X (1 2 3) 4))
+   (test NIL ("t4>" X))
+   (test '(a (+ 1 2)) ("t5>" X a (+ 1 2))) )
 
 
 ### coroutines ###
@@ -761,6 +778,32 @@
          (let N 70
             (recur (N)
                (if (=0 N) 7 ($ tstT5 (N) (recurse (dec N)))) ) ) ) ) )
+(err "/dev/null"
+   (let A 7
+      (test 7 ($ tstT6 NIL 1 A)) ) )
+(let (*Dbg NIL  A 7)
+   (test 7 ($ tstT7 NIL 7))
+   (test 7 ($ tstT7 NIL A))
+   (test 7 ($ tstT7 NIL 1 (+ 3 4))) )
+(let (N 3  M 1  A 7)
+   (test 7 (setq @@ T) (if@@ 7 7 8))
+   (test 3 (setq @@ T) (if@@ N N 8))
+   (test 8 (setq @@ NIL) (if@@ 7 7 8))
+   (test 3 (setq @@ NIL) (if@@ 7 7 N))
+   (test 8 (setq @@ NIL) (if@@ 7 7 (+ 1 1) 8))
+   (test 1 (for (I M (> 3 I) N) I))
+   (test 1 (for (I M (> 3 I) (+ 1 1) 3) I))
+   (test 'done (for (I 1 7) (T I 'done)))
+   (test (1 . 1) (for ((K . I) M (> 3 I) N) (cons K I)))
+   (test (1 . 1) (for ((K . I) M (> 3 I) (+ 1 1) 3) (cons K I)))
+   (test 'done (for ((K . I) 1 7) (T I 'done)))
+   (test 7 (bind NIL (+ 1 2) 7))
+   (test 7 (bind NIL 1 A))
+   (test 3 (bind NIL (+ 1 2)))
+   (test 7 (bind 'B (+ 1 2) 7))
+   (test 7 (bind 'B 1 A))
+   (test 7 (bind '(B) (+ 1 2) 7))
+   (test 7 (bind '(B) 1 A)) )
 
 
 ### OS failures ###
