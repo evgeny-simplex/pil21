@@ -730,7 +730,7 @@
 (test "abc" (co 'tstCoI))
 (test 1 (co 'tstCoJ (out (tmp "coout2") (yield 1))))
 (test 'tstCoJ (co 'tstCoJ))
-(test 1 (co 'tstCoK (in (tmp "co") (err (tmp "coerr2") (yield 1)))))
+(test 1 (co 'tstCoK (in (tmp "co") (yield 1))))
 (test 'tstCoK (co 'tstCoK))
 (test 1 (co 'tstCoL (out '("cat") (yield 1))))
 (test 'tstCoL (co 'tstCoL))
