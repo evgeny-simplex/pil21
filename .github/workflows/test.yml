@@ -47,6 +47,7 @@ jobs:
           gdb -batch -ex "set startup-with-shell off" -ex "set environment LD_PRELOAD $RUNNER_TEMP/tag.so" -ex "handle all nostop noprint pass" -ex "handle SIGSEGV stop print" -ex "handle SIGBUS stop print" -ex run -ex bt -ex "info registers" -ex "x/6i \$pc-12" --args bin/picolisp ./lib.l @ext.l .github/keepgoing.l lib/test.l -bye + > heap.txt 2>&1
           echo "STATUS $?"
           grep -a FAILED heap.txt | grep -av "(@@)) FAILED"
+          tail -5 tests.log
           tail -80 heap.txt
       - name: Suite on a tagged heap and stack
         if: runner.arch == 'ARM64'
