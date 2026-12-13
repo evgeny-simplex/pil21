@@ -39,6 +39,8 @@
 ### all ###
 (test '(test)
    (filter '((S) (= S "test")) (all)) )
+(test T (== (cadr (val (car (symbols)))) (all '(NIL))))
+(test T (== (cddr (val (car (symbols)))) (all '(NIL . T))))
 
 
 ### symbols nsp ###
