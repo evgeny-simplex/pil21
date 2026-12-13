@@ -472,3 +472,72 @@
       (pack 'a)
       (* (>> -70 1) 3)
       (list 1 2 3) ) )
+
+
+### date time ###
+(for L '((2024 2 29) (2000 2 29) (2023 1 31))
+   (test L (date (date L))) )
+(for L '((2023 2 29) (1900 2 29) (2023 13 1) (2023 0 1) (2023 1 0) (2023 4 31) (0 1 1))
+   (test NIL (date L)) )
+(test NIL (date -1))
+(test NIL (date NIL))
+(test T (num? (date T)))
+(let Y 2024
+   (test (date 2024 2 29) (date Y 2 29)) )
+(test (date 2024 2 29) (date (+ 2000 24) 2 29))
+(test 45000 (time (12 30)))
+(test 45015 (time (12 30 15)))
+(test NIL (time (12 60)))
+(test NIL (time 12 30 60))
+(test NIL (time -1))
+(test NIL (time NIL))
+(test T (num? (time T)))
+(test (12 30 15) (time (time 12 30 15)))
+(let H 12
+   (test 45000 (time H 30)) )
+
+
+### env up trail ###
+(test '((B . 2) (A . 1)) (env 'A 1 'B (+ 1 1)))
+(let A 1
+   (test '((B . 7) (A . 1)) (env '(A (B . 7))))
+   (test 1 (cdr (assoc 'A (env)))) )
+(let A 1
+   (let A 2
+      (test 1 (up A))
+      (let A 3
+         (test 1 (up 2 A)) )
+      (up A 7) )
+   (test 7 A) )
+(test T (pair ((quote @ (up)) 1)))
+(test T (lst? (trail)))
+(test T (lst? (let A 1 (trail T))))
+
+
+### more built-ins ###
+(let A 7
+   (test 7 (protect 7))
+   (test 7 (protect A))
+   (test 7 (prompt "x" A))
+   (test 7 (prompt "x" 7))
+   (test 7 (err "/dev/null" (tty A)))
+   (test 7 (rt 0 7))
+   (test 7 (rt 0 A)) )
+(test T (num? (heap)))
+(test T (num? (heap T)))
+(test T (num? (usec T)))
+(test "7" (sys "PIL_TST_VAR" 7))
+(test "7" (sys "PIL_TST_VAR"))
+(test NIL ((quote @ (arg 7)) 1 2))
+(test 2 ((quote @ (arg 2)) 1 2))
+(test (1 2) ((quote @ (rest)) 1 2))
+(test (version T) (out "/dev/null" (version 0)))
+(test (version T) (out "/dev/null" (version)))
+(test "tstQuit" (catch '("tstQuit") (quit "tstQuit" 7)))
+(test "tstQuit" (catch '("tstQuit") (quit "tstQuit" (list 1))))
+(test "[DLL]" (catch '("[DLL]") (native "/nonexistent.so" "f")))
+(buf P 8
+   (struct P NIL '("ab" . 3))
+   (test "ab" (struct P 'S))
+   (let S 'B
+      (test 97 (struct P S)) ) )
