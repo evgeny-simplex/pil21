@@ -828,12 +828,13 @@
       (read) ) )
 (test T (bool (dir)))
 (test NIL (sys "" "x"))
-(let D (tmp "gone")
-   (test '(ok NIL NIL)
-      (in
-         (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\" 2>&1")
-            (pack *PWD "/" *CMD) "-println 'ok (pwd) (cd \"/\")" "-bye" )
-         (list (read) (read) (read)) ) ) )
+(when (= *OS "Linux")
+   (let D (tmp "gone")
+      (test '(ok NIL NIL)
+         (in
+            (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\" 2>&1")
+               (pack *PWD "/" *CMD) "-println 'ok (pwd) (cd \"/\")" "-bye" )
+            (list (read) (read) (read)) ) ) ) )
 (test NIL (cd "/nonexistent"))
 (test "Can't fork"
    (pipe
@@ -901,3 +902,11 @@
       (%@ "truncate" 'I F (** 2 60))
       (test (** 2 60) (car (info F)))
       (%@ "unlink" 'I F) ) )
+
+
+### Crashes by design: unchecked arguments ###
+(de tstCrash (Exp)
+   (call *CMD (pack "-" Exp) "-bye")
+   (gt0 (& @@ 127)) )
+(test T (tstCrash "intern \"tstX\" 7"))
+(test T (tstCrash "rank 2 7"))

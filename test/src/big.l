@@ -397,3 +397,13 @@
 (test (- (** 2 128)) (- (+ (** 2 128) 5) (+ (* 2 (** 2 128)) 5)))
 (out (tmp "nc") (wr 96 10) (do 23 (wr 0)))
 (test 'x (in (tmp "nc") (let X (rd) (list (format X) (= X 5) (format (- X 7)) (num? X) (= (+ X 0) 5)))))
+(out (tmp "endb") (wr 3))
+(out (tmp "endb.l")
+   (println
+      (list 'println
+         (list 'in (tmp "endb")
+            '(let X (rd) (list (num? X) (format X) (= X 0) (+ X 1) (* X 2) (sym X))) ) ) )
+   (println
+      '(buf P 1 (byte P 3) (println (let X (plio P) (list (num? X) (format X) (= X 0) (+ X 1) (sym X))))) )
+   (println '(bye)) )
+(test 'x (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (tmp "endb.l")) (till NIL T)))
