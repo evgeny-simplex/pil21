@@ -1,5 +1,5 @@
 diff --git a/src/flow.l b/src/flow.l
-index 45efab5..7595c34 100644
+index ade83a3..7c7482a 100644
 --- a/src/flow.l
 +++ b/src/flow.l
 @@ -1477,10 +1477,16 @@

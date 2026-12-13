@@ -1,9 +1,9 @@
 diff --git a/test/src/flow.l b/test/src/flow.l
-index 7d581cb..8bef187 100644
+index 62e777c..41a633e 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
-@@ -547,6 +547,15 @@
-    (co 'tstL (ctl (tmp "ctl") (yield 1)))
+@@ -551,6 +551,15 @@
+    (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
     (co 'tstL)
     (test N (let F (open "/dev/null") (close F) F)) )
 +(out (tmp "nsA.l")

@@ -1,5 +1,5 @@
 diff --git a/src/main.l b/src/main.l
-index d4125df..191b670 100644
+index 11d3aac..9cfe2f7 100644
 --- a/src/main.l
 +++ b/src/main.l
 @@ -1448,8 +1448,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)

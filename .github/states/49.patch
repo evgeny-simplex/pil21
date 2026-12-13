@@ -1,8 +1,8 @@
 diff --git a/test/src/flow.l b/test/src/flow.l
-index 8bef187..fdefdda 100644
+index 41a633e..51e7346 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
-@@ -586,10 +586,25 @@
+@@ -590,10 +590,25 @@
                    (need 10000 "x")
                    (list (pack (need 100000 "x")))
                    (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
