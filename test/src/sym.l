@@ -860,3 +860,21 @@
       (for N 400
          (zap (get L (inc (% (* N 7) 400)))) ) )
    (test NIL (all 'tstNsL)) )
+(symbols (symbols 'tstNsA 'pico))
+(symbols (symbols 'tstNsB 'pico))
+(symbols (symbols 'tstNsC 'pico))
+(symbols '(tstNsA)
+   (for N 30
+      (intern (pack "tstLongA" (% (* N 37) 101))) ) )
+(let L
+   (symbols '(tstNsB)
+      (make
+         (for N 30
+            (link (intern (pack "tstLongB" (% (* N 53) 103)))) ) ) )
+   (test T
+      (fully '((S) (== S (symbols '(tstNsA tstNsB pico) (any (name S))))) L) )
+   (test T (== (car L) (symbols '(tstNsC tstNsB pico) (any (name (car L)))))) )
+(test T (bool (memq 'car (symbols '(tstNsA pico) (all)))))
+(test "Symbol expected" (catch '("Symbol expected") (symbols 'tstNsQ 7)))
+(test '(pico) (symbols '(pico) (let V 'pico (symbols 'tstNsQ V))))
+(test (char T) (lowc (char T)))

@@ -22,6 +22,23 @@
 (rollback)
 
 
+### external symbols with properties ###
+(put *DB 'tstF T)
+(test "1" (text *DB))
+(test '("1") (chop *DB))
+(test "{1}" (pipe (print *DB) (line T)))
+(test "{1}" (pipe (prin *DB) (line T)))
+(test NIL (put *DB 'tstF NIL))
+(test NIL (get *DB 'tstF))
+(test '(NIL) (prop *DB NIL))
+(test 7 (with *DB (=: NIL 7)))
+(test (7) (with *DB (:: NIL)))
+(put *DB T '(((@X))))
+(test T (prove (goal (list (list *DB 1)))))
+(rollback)
+(test NIL (lieu 'tstNoExt))
+
+
 ### id ###
 (test *DB (id 1))
 (test 1 (id *DB))
@@ -425,4 +442,24 @@
 (let F (open (tmp "db8@"))
    (test NIL (blk F 2 1))
    (close F) )
+(pool)
+
+
+### seq, life and many objects ###
+(test T (pool (tmp "db18")))
+(let (X (new T)  Y NIL)
+   (set X (need 200 'x))
+   (commit)
+   (setq Y (new T))
+   (commit)
+   (put X 'a 1)
+   (test Y (seq X))
+   (test NIL (seq Y))
+   (test NIL (ext? (id 1 (inc (id X))) T))
+   (rollback) )
+(let L (make (do 1000 (let Z (new T) (put Z 'a 1) (link Z))))
+   (test 1000 (length L))
+   (rollback) )
+(pool)
+(test T (pool (tmp "db19") (need 17 0)))
 (pool)

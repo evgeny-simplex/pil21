@@ -1016,3 +1016,31 @@
 (test NIL (= (circ 1 2) (circ 1 2 1)))
 (test NIL (= (cons 1 (circ 2)) (circ 1 2)))
 (test NIL (= (circ 1 2) (cons 1 (circ 2))))
+(test (2 1 3) (make (link 3) (yoke 1 2)))
+(test '((b c)) (mix '(a b c) -1))
+(test '(a (b c)) (mix '(a b c) 1 -1))
+(test NIL (prior (list 9) (1 2)))
+(let N 2
+   (test '(1 . a) (rank N '((1 . a) (3 . b)))) )
+(test (range 1 100) (sort (make (for I 100 (link (% (* I 41) 101)))) <))
+(test (range 100 1) (sort (make (for I 100 (link (% (* I 41) 101)))) >))
+(test T (< "aaaaaaa" "aaaaaaa\0\b"))
+(test T (> "aaaaaaa\0\b" "aaaaaaa"))
+(test T (out "/dev/null" (prove (goal '((member 2 (1 2)))) '(true member))))
+(be tstUnif (@A) (^ @ (unify '(@A))))
+(test NIL (prove (goal '((equal @A 2) (tstUnif 1)))))
+(let D1 NIL
+   (do 3000
+      (setq D1 (list D1)) )
+   (test "Stack overflow"
+      (catch '("Stack overflow")
+         (co 'tstV
+            (out "/dev/null"
+               (prove (goal (list (list 'equal D1 '@X))) '(equal)) ) ) ) ) )
+(let (N 0  *Sig1 '((inc 'N))  A NIL  B NIL)
+   (do 24
+      (setq A (list A A)  B (list B B)) )
+   (call "sh" "-c" (pack "(sleep 0.05; kill -USR1 " *Pid ") &"))
+   (until (=1 N)
+      (< A B) )
+   (test 1 N) )

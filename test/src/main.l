@@ -257,6 +257,11 @@
       (list "sh" "-c"
          (pack "printf '(kill *Pid 2)\\n(wait 200)\\n(prinl (quote ok))\\n' | " *CMD) )
       (from "ok") ) )
+(test "ok"
+   (in
+      (list "sh" "-c"
+         (pack "printf '(prog (kill *Pid 2) (+ 1 2))\\n(prinl (quote ok))\\n' | " *CMD) )
+      (from "ok") ) )
 
 
 ### No memory ###
@@ -541,6 +546,7 @@
       '((setq X (** 2 70))
          (pool `(tmp "gcdb") (2 2))
          (println (do 200000 (+ X 1)))
+         (println (do 400000 (* X X)))
          (println (and (ext? (for N 80000 (id 2 (inc (% (* N 40503) 65537))))) T))
          (stack 4)
          (for N 100
@@ -562,7 +568,7 @@
             (println (length L)) )
          (bye) ) ) )
 (test
-   '(1180591620717411303425 T 101 ((@X 1 2)) T 7)
+   '(1180591620717411303425 1393796574908163946345982392040522594123776 T 101 ((@X 1 2)) T 7)
    (in (list *CMD (pack *PWD "/lib.l") (pack *PWD "/lib/pilog.l") (tmp "gc.l"))
       (make (while (skip) (link (read)))) ) )
 
@@ -823,11 +829,11 @@
 (test T (bool (dir)))
 (test NIL (sys "" "x"))
 (let D (tmp "gone")
-   (test '(NIL NIL)
+   (test '(ok NIL NIL)
       (in
-         (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\"")
-            *CMD "-println (pwd) (cd \"/\")" "-bye" )
-         (list (read) (read)) ) ) )
+         (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\" 2>&1")
+            *CMD "-println 'ok (pwd) (cd \"/\")" "-bye" )
+         (list (read) (read) (read)) ) ) )
 (test NIL (cd "/nonexistent"))
 (test "Can't fork"
    (pipe
@@ -835,3 +841,57 @@
          "-prin (catch '(\"Can't fork\") (ctty))" "-bye" )
       (line T) ) )
 (test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))
+(test 0
+   (prog
+      (call *CMD
+         "-call \"sh\" \"-c\" (pack \"(sleep 0.3; kill -TERM \" *Pid \") &\")"
+         "-native \"@\" \"sig\" NIL 13"
+         "-+ 1 2"
+         "-bye 7" )
+      @@ ) )
+(let S "abc"
+   (put S 'a 1)
+   (buf P 4
+      (struct P NIL (cons S 4))
+      (test '("a" "b" "c") (struct P '(C . 3))) ) )
+(buf P 4
+   (struct P NIL (-1 . 4))
+   (struct P NIL ((1) . 4))
+   (test -1 (struct P 'I)) )
+(buf P 2
+   (struct P NIL (7 . 2))
+   (test 7 (struct P 'W)) )
+(buf P 8
+   (struct P NIL (0 . 8))
+   (test NIL (struct P '(C . 4))) )
+(buf P 4
+   (struct P NIL (65 . 1) (0 . 1))
+   (test '("A") (struct P '(C C C))) )
+(test 1000000000000000019884624838656 (%@ "strtod" 1.0 "1e30" 0))
+(test 0 (%@ "strtod" 1.0 "-0.0" 0))
+(test 1000000015047466219876688855040 (%@ "strtof" -1.0 "1e30" 0))
+(test 0 (%@ "strtof" -1.0 "-0.0" 0))
+(test NIL (%@ "abs" 'C 0))
+(test NIL (env NIL))
+(test NIL (up 0))
+(test NIL (up 1000))
+(test '(NIL NIL)
+   (in (list *CMD "-println (history)" "-history NIL" "-println (history)" "-bye")
+      (list (read) (read)) ) )
+(test T (bool (version (1))))
+(test "Inadequate PicoLisp version"
+   (catch '("Inadequate PicoLisp version") (version (999))) )
+(test NIL (in (list *CMD "-println (opt) (bye)" "-") (read)))
+(test "-x" (in (list *CMD "-println (opt) (bye)" "-x") (read)))
+(test '("b" "c") (in (list *CMD "-println (argv A . B) (bye)" "a" "b" "c") (read)))
+(out (tmp "file.l") (prinl "(println (file))"))
+(test '(NIL "file.l" . 1)
+   (in (list "sh" "-c" (pack "cd " (tmp) " && exec \"$0\" \"$@\"") *CMD "file.l" "-bye")
+      (read) ) )
+(test NIL (dir "/nonexistent"))
+(when (= *OS "Linux")
+   (let F "/dev/shm/tstBigInfo"
+      (out F)
+      (%@ "truncate" 'I F (** 2 60))
+      (test (** 2 60) (car (info F)))
+      (%@ "unlink" 'I F) ) )

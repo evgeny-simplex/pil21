@@ -139,6 +139,11 @@ int open(const char *nm, int flg, ...) {
    return failing("open", -1)? -1 : real(nm, flg, mode);
 }
 
+int poll(struct pollfd *fds, nfds_t n, int tmo) {
+   REAL(poll);
+   return failing("poll", -1)? -1 : real(fds, n, tmo);
+}
+
 int ppoll(struct pollfd *fds, nfds_t n, const struct timespec *tmo, const sigset_t *mask) {
    REAL(ppoll);
    return failing("poll", -1)? -1 : real(fds, n, tmo, mask);

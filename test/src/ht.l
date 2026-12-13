@@ -21,6 +21,9 @@
    (ht:Pack '("a" "&" "#" "8" "3" "6" "4" ";" "z")) )
 (test "äöü"
    (ht:Pack '("%" "C" "3" "%" "A" "4" "%" "C" "3" "%" "B" "6" "%" "C" "3" "%" "B" "C") T) )
+(let S "abc"
+   (put S 'a 1)
+   (test "abc" (ht:Pack (list S))) )
 
 
 ### ht:Read ###

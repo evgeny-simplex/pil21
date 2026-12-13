@@ -260,3 +260,7 @@
 (test (1) (fish `num? '(a (1))))
 (test (-1 2) (by `abs sort (2 -1)))
 (test (-1 2) (by abs `sort (2 -1)))
+(test (-1 2) (by abs 'sort (2 -1)))
+(test NIL (by abs sort 7))
+(let L (2 -1)
+   (test (-1 2) (by abs sort L)) )

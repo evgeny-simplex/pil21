@@ -60,6 +60,8 @@
 (let N NIL
    (test -3 (dec 'N 3))
    (test -3 N) )
+(let N NIL
+   (test 0 (dec 'N 0)) )
 
 
 ### * ###
@@ -392,3 +394,6 @@
    (put S 'a 1)
    (test 123 (format S)) )
 (test (char T) (pack (char T)))
+(test (- (** 2 128)) (- (+ (** 2 128) 5) (+ (* 2 (** 2 128)) 5)))
+(out (tmp "nc") (wr 96 10) (do 23 (wr 0)))
+(test 'x (in (tmp "nc") (let X (rd) (list (format X) (= X 5) (format (- X 7)) (num? X) (= (+ X 0) 5)))))
