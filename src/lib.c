@@ -502,7 +502,7 @@ any name(any x) {
 }
 
 any number(any x) {
-   any n = cnt(x)? x >> 4 : val(dig(x));
+   any n = cnt(x)? x >> 4 : val(dig(x & ~8));
    return sign(x)? -n : n;
 }
 
@@ -589,7 +589,7 @@ void bufFloat(uint64_t value, int64_t scl, float *p) {
    if (cnt(value))
       f = (float)(value >> 4);
    else {
-      f = (float)val(dig(x = value)),  m = FMAX;
+      f = (float)val(dig(x = value & ~8)),  m = FMAX;
       while (!cnt(x = val(big(x))))
          f += m * (float)val(dig(x)),  m *= FMAX;
       f += m * (float)(x >> 4);
@@ -605,7 +605,7 @@ void bufDouble(uint64_t value, int64_t scl, double *p) {
    if (cnt(value))
       d = (double)(value >> 4);
    else {
-      d = (double)val(dig(x = value)),  m = DMAX;
+      d = (double)val(dig(x = value & ~8)),  m = DMAX;
       while (!cnt(x = val(big(x))))
          d += m * (double)val(dig(x)),  m *= DMAX;
       d += m * (double)(x >> 4);
