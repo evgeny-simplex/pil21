@@ -497,6 +497,29 @@
 (test NIL (call "test" "-f" (path "@test")))
 
 
+### stack buffers ###
+(test "Stack overflow"
+   (in
+      (list "sh" "-c" "ulimit -s 8192; exec \"$0\" \"$@\"" *CMD
+         "-println (catch '(\"Stack overflow\") (buf B 10000000 1))"
+         "-bye" )
+      (read) ) )
+(out (tmp "bufs.l")
+   (println
+      '(de tstBufs (F)
+         (co 'tstBufs
+            (mapcar
+               '((L) (catch '("Stack overflow") (eval (cons F L))))
+               (list
+                  (need 10000 "x")
+                  (list (pack (need 100000 "x")))
+                  (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
+(for F '(call exec)
+   (test '("Stack overflow" "Stack overflow" "Stack overflow")
+      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" F ")") "-bye")
+         (read) ) ) )
+
+
 ### kill ###
 (test T (kill *Pid 0))
 
