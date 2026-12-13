@@ -910,6 +910,8 @@
    (bool (gt0 (& @@ 127))) )
 (test T (tstCrash "intern \"tstX\" 7"))
 (test T (tstCrash "rank 2 7"))
+
+
 ### shared library ###
 (when (= *OS "Linux")
    (call "make" "-s" "-C" "src" "../lib/picolisp.so")

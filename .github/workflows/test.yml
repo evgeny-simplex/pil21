@@ -18,6 +18,14 @@ jobs:
           make -C src
           make -C src -B base.ll ext.ll ht.ll
           make -C src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-${{ matrix.os }}
+          path: |
+            src/base.ll
+            src/ext.ll
+            src/ht.ll
+            lib/map
       - name: Test
         run: |
           set -o pipefail

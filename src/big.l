@@ -488,9 +488,7 @@
             (consNum N B) ) )
       ((big? B)  # Single cell
          (setq B (sub B (hex "10")))  # Subtract borrow
-         (if @@  # Again borrow
-            (sign (cnt (- N)))  # Lowest digit
-            (zapZero (consNum N B)) ) )
+         (zapZero (consNum N B)) )
       (NIL
          (let (P (boxNum N B)  R (save P))
             (loop
@@ -513,7 +511,7 @@
                (if @@
                   (+ (x| N -16) (hex "18"))  # 2-complement
                   N ) )
-            (neg (sub1 B A)) ) )
+            (any (x| (sub1 B A) 8)) ) )
       ((cnt? B)  # A is big
          (sub1 A B) )
       (T  # Both are big
