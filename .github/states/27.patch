@@ -1,0 +1,53 @@
+diff --git a/src/flow.l b/src/flow.l
+index 502a8bb..c0d169d 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1168,7 +1168,7 @@
+ (de loadCoEnv ((i8* . Crt) Ret2)
+    (let Crt: (coroutine (set $Current Crt))
+       (memcpy (env) (Crt: (env)) (env T) T)
+-      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
++      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+       (getCrtEnv (Crt:))
+       (set $At (Crt: at))
+       (Crt: at 0)  # Running
+@@ -1202,7 +1202,7 @@
+          $Make 0
+          $Yoke 0
+          $Current (Dst:)
+-         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 6)) )
++         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 4)) )
+       (when (symb? Tag)
+          (put Tag ZERO (| (i64 (Dst:)) 2)) )
+       (set $Ret (run X)  $Ret2 0)
+diff --git a/src/main.l b/src/main.l
+index 65b3015..7dd33b1 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -104,7 +104,7 @@ _getStdin _putStdout)
+                (unless (== Src Dst)
+                   (stop Src)
+                   (let Crt: (coroutine (set $Current Dst))
+-                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
++                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+                      (set $At (Crt: at))
+                      (Crt: at 0) ) ) )  # Running
+             (getCaEnv (Ca:))
+@@ -129,7 +129,7 @@ _getStdin _putStdout)
+          (unless (== Src Dst)
+             (stop Src)
+             (let Crt: (coroutine (set $Current Dst))
+-               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
++               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+                (getCrtEnv (Crt:))
+                (set $At (Crt: at))
+                (Crt: at 0) ) ) ) ) )  # Running
+@@ -288,7 +288,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                               (unless (val $StkLimit)
+                                  (set $StkLimit
+                                     (if (val $Current)
+-                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 6))
++                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 4))
+                                        (val $SysStkLimit) ) ) )
+                               (unwind (Ca:))
+                               (set $Ret

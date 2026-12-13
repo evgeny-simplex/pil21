@@ -1,0 +1,17 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 54ee7f8..053fa5d 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -616,6 +616,12 @@
+ (test "Coroutine not found"
+    (co 'tstCoErr
+       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
++(test 'done
++   (in
++      (list *CMD
++         "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
++         "-bye" )
++      (read) ) )
+ 
+ 
+ ### this ###
