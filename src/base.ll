@@ -72104,7 +72104,7 @@ $1:
 ; # (let P (val $BlkPtr) (when (== P (val $BlkEnd)) (unless (val $Blk...
 ; # (val $BlkPtr)
   %0 = load i8*, i8** @$BlkPtr
-; # (when (== P (val $BlkEnd)) (unless (val $BlkLink) (ret -1)) (setq...
+; # (when (== P (val $BlkEnd)) (unless (val $BlkLink) (dbfErr 0)) (se...
 ; # (val $BlkEnd)
   %1 = load i8*, i8** @$BlkEnd
 ; # (== P (val $BlkEnd))
@@ -72112,15 +72112,16 @@ $1:
   br i1 %2, label %$2, label %$3
 $2:
   %3 = phi i8* [%0, %$1] ; # P
-; # (unless (val $BlkLink) (ret -1))
+; # (unless (val $BlkLink) (dbfErr 0))
 ; # (val $BlkLink)
   %4 = load i64, i64* @$BlkLink
   %5 = icmp ne i64 %4, 0
   br i1 %5, label %$5, label %$4
 $4:
   %6 = phi i8* [%3, %$2] ; # P
-; # (ret -1)
-  ret i32 -1
+; # (dbfErr 0)
+  call void @dbfErr(i64 0)
+  unreachable
 $5:
   %7 = phi i8* [%3, %$2] ; # P
 ; # (rdBlock @)
