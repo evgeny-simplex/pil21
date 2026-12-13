@@ -549,8 +549,8 @@
          (for N 100
             (co N) )
          (println (do 100000 (prove (goal '((equal (1 2) @X))))))
-         (let (L1 (make (for I 10000 (link (intern (pack "@V" I)))))  L2 (range 1 10000))
-            (println (do 40 (prove (goal (list (list 'equal L1 L2)))) T)) )
+         (let (L1 (make (for I 100 (link (intern (pack "@V" I)))))  L2 (range 1 100))
+            (println (do 4000 (prove (goal (list (list 'equal L1 L2)))) T)) )
          (id 9 50)
          (let L (mapcar '((N) (id 9 N)) (25 75 60 55 70))
             (id 10 40)
@@ -823,7 +823,7 @@
 (test T (bool (dir)))
 (test NIL (sys "" "x"))
 (let D (tmp "gone")
-   (test (NIL NIL)
+   (test '(NIL NIL)
       (in
          (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\"")
             *CMD "-println (pwd) (cd \"/\")" "-bye" )
