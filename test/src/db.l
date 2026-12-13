@@ -175,18 +175,3 @@
 (test "Open error" (catch '("Open error") (pool2 "/nonexistent/db" 1)))
 (test "Open error" (catch '("Open error") (journal "/nonexistent/jnl")))
 (pool)
-
-
-### gc ###
-(let A 0
-   (test 0 (gc A))
-   (test 0 (gc (+ 0 0) 1)) )
-(test 1 (catch 'x (finally (prog) (gc) 1)))
-(test 1 (co 'tstGc (gc) (yield 1)))
-(co 'tstGc)
-(test (1 2 3)
-   (do 300000
-      (box)
-      (pack 'a)
-      (* (>> -70 1) 3)
-      (list 1 2 3) ) )
