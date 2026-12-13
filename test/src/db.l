@@ -192,7 +192,7 @@
    (test 2000 (length (val A)))
    (for N 100
       (id 2 N) )
-   (test 1 (val (do 2000000 (box 1))))
+   (test 1 (val (do (* (heap) 65536) (box 1))))
    (test 500 (length (get A 'p)))
    (test NIL (try 'tst> A))
    (test NIL (try (car '(tst>)) A))
