@@ -91,6 +91,11 @@ int fsync(int fd) {
    return failing("fsync", fd)? -1 : real(fd);
 }
 
+size_t fread(void *buf, size_t siz, size_t n, FILE *fp) {
+   REAL(fread);
+   return failing("fread", -1)? 0 : real(buf, siz, n, fp);
+}
+
 size_t fwrite(const void *buf, size_t siz, size_t n, FILE *fp) {
    REAL(fwrite);
    return failing("fwrite", -1)? 0 : real(buf, siz, n, fp);
