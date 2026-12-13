@@ -1050,8 +1050,8 @@
          Y (needChkVar Exe (++ X))
          Z (needCnt Exe (eval (++ X)))
          P (set $Bind (push (val Y) Y (val $Bind))) )  # [[sym] sym LINK]
+      (bufChk Exe (int Z))
       (set Y (box64 (i64 (b8+ (int Z)))))
-      (stkChk Exe)
       (prog1
          (run X)
          (set Y (val P)  $Bind (val 3 P)) ) ) )
@@ -1640,18 +1640,19 @@
 
 # (exec 'any ..)
 (de _Exec (Exe)
+   (bufChk Exe (* 8 (length Exe)))
    (let
       (X (cdr Exe)
          Av (b8* (inc (length X)))
          Cmd (xName (evSym X)) )
+      (bufChk Exe (pathSize Cmd))
       (set Av (pathString Cmd (b8 (pathSize Cmd))))
-      (stkChk Exe)
       (let A Av
          (while (pair (shift X))
             (let Nm (xName (evSym X))
+               (bufChk Exe (bufSize Nm))
                (set (inc 'A)
-                  (bufString Nm (b8 (bufSize Nm))) ) )
-            (stkChk Exe) )
+                  (bufString Nm (b8 (bufSize Nm))) ) ) )
          (set (inc 'A) null) )
       (flushAll)
       (execvp (val Av) Av)  # Execute program
@@ -1659,18 +1660,19 @@
 
 # (call 'any ..) -> flg
 (de _Call (Exe)
+   (bufChk Exe (* 8 (length Exe)))
    (let
       (X (cdr Exe)
          Av (b8* (inc (length X)))
          Cmd (xName (evSym X)) )
+      (bufChk Exe (pathSize Cmd))
       (set Av (pathString Cmd (b8 (pathSize Cmd))))
-      (stkChk Exe)
       (let A Av
          (while (pair (shift X))
             (let Nm (xName (evSym X))
+               (bufChk Exe (bufSize Nm))
                (set (inc 'A)
-                  (bufString Nm (b8 (bufSize Nm))) ) )
-            (stkChk Exe) )
+                  (bufString Nm (b8 (bufSize Nm))) ) ) )
          (set (inc 'A) null) )
       (flushAll)
       (let
