@@ -1,0 +1,19 @@
+diff --git a/src/main.l b/src/main.l
+index 7dd33b1..e1af66b 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -411,9 +411,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+    (xCnt Exe (eval (car X))) )
+ 
+ (de i64 xCnt64 (Exe X)
+-   (if (cnt? (needNum Exe X))
+-      (int @)
+-      (val (dig @)) ) )
++   (let N
++      (if (cnt? (needNum Exe X))
++         (int @)
++         (val (dig (& @ -9))) )
++      (if (sign? X) (- N) N) ) )
+ 
+ (de evLst (Exe)
+    (let X (eval (car Exe))

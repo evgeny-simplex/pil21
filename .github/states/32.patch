@@ -1,0 +1,15 @@
+diff --git a/test/src/main.l b/test/src/main.l
+index 8592db7..354a566 100644
+--- a/test/src/main.l
++++ b/test/src/main.l
+@@ -55,6 +55,10 @@
+       (prog1
+          (native "@" "strdup" 'S P)
+          (native "@" "free" NIL P) ) ) )
++(test 7
++   (pipe
++      (call *CMD "-prin (buf P 8 (byte P 7) (byte (- P (** 2 64))))" "-bye")
++      (read) ) )
+ 
+ 
+ ### adr ###
