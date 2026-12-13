@@ -12,9 +12,9 @@
    (msg 'buf " " B " " (> B (** 2 60))) )
 (let C (native "@" "dlsym" 'P 0 "cbFuns")
    (msg 'cbFuns " " C " " (struct C 'P))
-   (byte (+ C 7) (hex "B4"))
+   (for I 24 (byte (+ C (* 8 I) -1) (hex "B4")))
    (msg 'lisp " " (lisp 'tstLisp '((A) A)))
-   (byte (+ C 7) 0) )
+   (for I 24 (byte (+ C (* 8 I) -1) 0)) )
 (msg 'code " " (native "@" "dlsym" 'P 0 "abs"))
 (in "/proc/self/maps"
    (while (line T)
