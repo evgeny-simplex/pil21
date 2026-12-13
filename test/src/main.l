@@ -294,7 +294,7 @@
 (out (tmp "stk.l")
    (mapc println
       '((de tstOver Prg
-            (catch '("Stack overflow") (co 'tstStk (run Prg))) )
+            (catch '("Stack overflow") (co 'tstStk (run Prg) NIL)) )
          (de tstWait (N)
             (if (=0 N) (wait 0) (tstWait (dec N))) )
          (de tstTell (N)
@@ -313,6 +313,7 @@
                (bye) )
             (println (for N 4000 (T (tstOver (tstTell N)) N)))
             (kill P) )
+         (co 'tstOwX (println (getl 'tstOwX) (tstLim 'tstOwX) (struct (tstLim 'tstOwX) 'N)) NIL)
          (println
             (catch '("Stack overwritten")
                (co 'tstOw (byte (tstLim 'tstOw) 0) (yield 1)) ) )
@@ -320,8 +321,8 @@
             (catch '("Stack overwritten")
                (co 'tstOw2 (byte (tstLim 'tstOw2) 0) 2) ) )
          (bye) ) ) )
+(test NIL (in (list "sh" "-c" (pack *CMD " " (tmp "stk.l") " 2>&1")) (till NIL T)))
 (let L (in (list *CMD (tmp "stk.l")) (make (until (eof) (link (read)))))
-   (test NIL L)
    (test
       '("Stack overflow" "Stack overflow" "Stack overflow" "Stack overwritten" "Stack overwritten")
       (filter str? L) )
