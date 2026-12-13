@@ -372,7 +372,7 @@
    (let X (new T)
       (set X (need 40 'x))
       (commit) )
-   (let F (open (tmp Nm))
+   (let F (open (tmp Nm "@"))
       (run Prg)
       (close F) )
    (prog1 (dbck) (pool)) )
@@ -386,16 +386,16 @@
 (test (3 . 2)
    (tstDbck "db12"
       (let N (* 64 (car (blk F 0)))
-         (out (pack "+" (tmp "db12")) (do 64 (wr 0)))
+         (out (pack "+" (tmp "db12@")) (do 64 (wr 0)))
          (tstAdr F 6 (+ N 64)) ) ) )
 (test "Bad count"
    (tstDbck "db13"
       (let N (* 64 (car (blk F 0)))
-         (out (pack "+" (tmp "db13")) (wr 2) (do 63 (wr 0)))
+         (out (pack "+" (tmp "db13@")) (wr 2) (do 63 (wr 0)))
          (tstAdr F 6 (+ N 64)) ) ) )
 (pool (tmp "db14") (0))
 (pool)
-(let F (open (tmp "db14"))
+(let F (open (tmp "db14@"))
    (tstAdr F 6 (hex "FFFFFFFFFFC0"))
    (close F) )
 (test "DB Oversize"
@@ -424,7 +424,7 @@
    (rollback)
    (test 2000 (length (val X)))
    (test "Bad ID" (catch '("Bad ID") (val (id 1 3)))) )
-(let F (open (tmp "db8"))
+(let F (open (tmp "db8@"))
    (test NIL (blk F 2 1))
    (close F) )
 (pool)
