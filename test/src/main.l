@@ -491,7 +491,9 @@
 (co 'tstGc)
 (test 1 (val (do 2000000 (box 1))))
 (test "ab" (do 2000000 (pack "a" "b")))
-(test 1 (catch 'tstX (val (do (* (heap) 65536) (box 1)))))
+(test 1 (co 'tstCoGc (catch 'tstX (yield 1))))
+(test NIL (gc))
+(test 'tstCoGc (co 'tstCoGc))
 
 
 ### date time ###
