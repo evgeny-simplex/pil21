@@ -313,20 +313,25 @@
                (bye) )
             (println (for N 4000 (T (tstOver (tstTell N)) N)))
             (kill P) )
-         (co 'tstOwX (println (getl 'tstOwX) (tstLim 'tstOwX) (struct (tstLim 'tstOwX) 'N)) NIL)
          (println
             (catch '("Stack overwritten")
-               (co 'tstOw (byte (tstLim 'tstOw) 0) (yield 1)) ) )
-         (println
-            (catch '("Stack overwritten")
-               (co 'tstOw2 (byte (tstLim 'tstOw2) 0) 2) ) )
-         (bye) ) ) )
-(test NIL (in (list "sh" "-c" (pack *CMD " " (tmp "stk.l") " 2>&1")) (till NIL T)))
-(let L (in (list *CMD (tmp "stk.l")) (make (until (eof) (link (read)))))
+               (co 'tstOw (byte (tstLim 'tstOw) 0) 2) ) )
+         (co 'tstOw (byte (tstLim 'tstOw) 0) (yield 1)) ) ) )
+(let L (in (list "sh" "-c" (pack *CMD " " (tmp "stk.l") " 2>&1")) (make (until (eof) (link (line T)))))
+   (test NIL L)
    (test
-      '("Stack overflow" "Stack overflow" "Stack overflow" "Stack overwritten" "Stack overwritten")
-      (filter str? L) )
-   (test 2 (cnt num? L)) )
+      '("\"Stack overflow\"" "\"Stack overflow\"" "\"Stack overflow\"" "\"Stack overwritten\"")
+      (filter '((S) (pre? "\"" S)) L) )
+   (test 2 (cnt format L))
+   (test T (and (sub? "tstOw -- Stack overwritten" (last L)) T)) )
+(alarm 30 (quit "pty timeout"))
+(test '("tstOw -- Stack overwritten" "No stack")
+   (pipe
+      (call "sh" "-c"
+         "(printf '(co (quote tstOw) (byte (struct (+ (* 16 (caar (getl (quote tstOw)))) 40) (quote N)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         *CMD "-ctty" )
+      (list (from "tstOw -- Stack overwritten") (from "No stack")) ) )
+(alarm 0)
 
 
 ### version ###
