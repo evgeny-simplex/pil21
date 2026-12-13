@@ -301,5 +301,5 @@
    (test NIL (lieu 7))
    (test C (touch (car (list C))))
    (test NIL (mark C (= 1 2)))
-   (test NIL (dbck 1 7)) )
+   (test (3 . 3) (dbck 1 7)) )
 (pool)
