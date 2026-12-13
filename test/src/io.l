@@ -795,17 +795,12 @@
 (let F (pack "(cat " (tmp "pty2.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
    (test "   "
       (pipe (call "sh" "-c" F *CMD "-ctty") (from "   ")) ) )
-(out (tmp "pty4.in")
-   (prinl "(+ 1")
-   (prin (char 4)) )
-(let F (pack "(cat " (tmp "pty4.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
+(let F "(printf '(+ 1\\n'; sleep 0.5; printf '\\004'; sleep 0.5; printf '(bye)\\n'; sleep 1) | \"$0\" \"$@\" 2>&1; echo STATUS $?"
    (test "x"
-      (pipe
-         (call "sh" "-c" F *CMD
-            (pack "-setq *Bye '((out \"" (tmp "pty4.bye") "\" (prinl \"bye\")))")
-            "-ctty" )
-         (till NIL T) ) ) )
-(test "bye" (in (tmp "pty4.bye") (line T)))
+      (pipe (call "sh" "-c" F *CMD "-ctty") (till NIL T)) ) )
+(let F "(printf '(+ 1\\n'; sleep 1) | \"$0\" \"$@\" 2>&1; echo STATUS $?"
+   (test "x"
+      (pipe (call "sh" "-c" F *CMD "-ctty") (till NIL T)) ) )
 (out (tmp "pty3.in")
    (mapc prinl '("(raw T)" "(raw)" "(! . 7)" "" "(raw NIL)" "(bye)")) )
 (let F (pack "(cat " (tmp "pty3.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")

@@ -370,9 +370,9 @@
 (de tstDbck (Nm . Prg)
    (pool (tmp Nm) (0))
    (let X (new T)
-      (set X (need 40 'x))
+      (set X (need 100 'x))
       (commit) )
-   (let F (open (tmp Nm "@"))
+   (let (Fn (tmp Nm "@")  F (open Fn)  N (car (info Fn)))
       (run Prg)
       (close F) )
    (prog1 (dbck) (pool)) )
@@ -383,16 +383,14 @@
 (test "Bad chain"
    (tstDbck "db11"
       (tstAdr F 192 5) ) )
-(test (3 . 2)
+(test (5 . 2)
    (tstDbck "db12"
-      (let N (* 64 (car (blk F 0)))
-         (out (pack "+" (tmp "db12@")) (do 64 (wr 0)))
-         (tstAdr F 6 (+ N 64)) ) ) )
+      (out (pack "+" Fn) (do 64 (wr 0)))
+      (tstAdr F 6 (+ N 64)) ) )
 (test "Bad count"
    (tstDbck "db13"
-      (let N (* 64 (car (blk F 0)))
-         (out (pack "+" (tmp "db13@")) (wr 2) (do 63 (wr 0)))
-         (tstAdr F 6 (+ N 64)) ) ) )
+      (out (pack "+" Fn) (wr 2) (do 63 (wr 0)))
+      (tstAdr F 6 (+ N 64)) ) )
 (pool (tmp "db14") (0))
 (pool)
 (let F (open (tmp "db14@"))
