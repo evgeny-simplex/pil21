@@ -111,3 +111,29 @@
 (out (tmp "tdb2") (wr 0))
 (test "DB read" (catch '("DB read") (pool (tmp "tdb2"))))
 (pool)
+
+
+### commit errors ###
+(pool (tmp "fsz") (12))
+(do 5 (new T))
+(commit)
+(pool)
+(out (tmp "fszJnl"))
+(%@ "truncate" 'I (tmp "fszJnl") 1048576)
+(de tstFsz (Tag Jnl Log Ids)
+   (out (tmp "fsz.l")
+      (println (list 'pool (tmp "fsz") (12) Jnl Log))
+      (println (list 'mapc 'touch (list 'mapcar ''id Ids)))
+      (println (list 'println (list 'catch (lit (list Tag)) '(commit))))
+      (println '(println (rollback)))
+      (println '(bye)) )
+   (in
+      (list "bash" "-c" "ulimit -f 1024; ulimit -t 20; trap '' XFSZ; exec \"$0\" \"$@\""
+         *CMD (tmp "fsz.l") )
+      (make (while (skip) (link (read)))) ) )
+(test '("Log write" T)
+   (tstFsz "Log write" NIL (tmp "fszLog") (2 3 4 5 6)) )
+(test '("DB write" T)
+   (tstFsz "DB write" NIL NIL (6)) )
+(test '("Journal write" T)
+   (tstFsz "Journal write" (tmp "fszJnl") NIL (3)) )
