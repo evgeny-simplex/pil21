@@ -736,6 +736,33 @@
 (test T (co T))
 
 
+### loop clauses and trace ###
+(let (A 7  F NIL)
+   (for E
+      '((do 1 1 A) (do 1 1 7) (do 1 1 (+ 3 4))
+         (do 2 (NIL F 7)) (do 2 (NIL F A)) (do 2 (NIL F (+ 3 4)))
+         (do 2 (T 1 7)) (do 2 (T A A)) (do 2 (T (= 1 1) (+ 3 4)))
+         (do 1 (NIL 1 1) 7) (do 1 (NIL A 1) A) (do 1 (NIL (= 1 1) 1) (+ 3 4))
+         (do 1 (T F 1) 7) (do 1 (T NIL 1) A) (do 1 (T (= 1 2) 1) (+ 3 4))
+         (do T (NIL 1) (NIL A) (NIL (= 1 1)) (T 1 7))
+         (do T (T F) (T NIL) (T (= 1 2)) (NIL F A))
+         (loop 1 A (NIL F (+ 3 4)))
+         (for B 1 1 A)
+         (for B (1) (NIL F 7)) )
+      (test 7 (eval E)) ) )
+(err "/dev/null"
+   (let (A 7  B 1)
+      (test 7 ($ tstT1 A 7))
+      (test 7 ($ tstT2 (A B) A))
+      (test 7 ($ tstT3 NIL (+ 3 4)))
+      (test 7 ((quote @ ($ tstT4 @ 7)) 1 2))
+      (test 7 (let This (box) ($ ("t1>" . "+TstA") (A) 7)))
+      (test 7
+         (let N 70
+            (recur (N)
+               (if (=0 N) 7 ($ tstT5 (N) (recurse (dec N)))) ) ) ) ) )
+
+
 ### OS failures ###
 (test "Can't fork"
    (pipe
