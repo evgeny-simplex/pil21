@@ -1,0 +1,44 @@
+diff --git a/src/flow.l b/src/flow.l
+index a17b431..502a8bb 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1454,6 +1454,24 @@
+                         (== (Org: tag) (Src: otg)) )
+                      (Org:)
+                      (val $Coroutines) ) ) )
++            (let P (Org: (env $Catch i8*))  # Restore CaFrames
++               (Src: ca P)
++               (while Ca
++                  (let Ca: (caFrame Ca)
++                     (when (== (Ca: (env $Link any)) (Src: lnk))
++                        (Ca: (env $Link any) (Org: (env $Link any))) )
++                     (when (== (Ca: (env $InFrames i8*)) (Src: in))
++                        (Ca: (env $InFrames i8*) (Org: (env $InFrames i8*))) )
++                     (when (== (Ca: (env $OutFrames i8*)) (Src: out))
++                        (Ca: (env $OutFrames i8*) (Org: (env $OutFrames i8*))) )
++                     (when (== (Ca: (env $ErrFrames i8*)) (Src: err))
++                        (Ca: (env $ErrFrames i8*) (Org: (env $ErrFrames i8*))) )
++                     (when (== (Ca: (env $CtlFrames i8*)) (Src: ctl))
++                        (Ca: (env $CtlFrames i8*) (Org: (env $CtlFrames i8*))) )
++                     (setq Ca (Ca: link))
++                     (Ca: link P)
++                     (setq P (Ca:)) ) )
++               (Src: (env $Catch i8*) P) )
+             (let P (Org: (env $CtlFrames i8*))  # Restore CtlFrames
+                (Src: ctl P)
+                (while Ctl
+@@ -1486,14 +1504,6 @@
+                      (In: link P)
+                      (setq P (In:)) ) )
+                (Src: (env $InFrames i8*) P) )
+-            (let P (Org: (env $Catch i8*))  # Restore CaFrames
+-               (Src: ca P)
+-               (while Ca
+-                  (let Ca: (caFrame Ca)
+-                     (setq Ca (Ca: link))
+-                     (Ca: link P)
+-                     (setq P (Ca:)) ) )
+-               (Src: (env $Catch i8*) P) )
+             (let P (Src: bnd)  # Restore bindings
+                (set 3 P (Org: (env $Bind any)))
+                (while Bnd

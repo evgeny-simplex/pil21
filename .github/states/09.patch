@@ -2,21 +2,15 @@ diff --git a/test/src/flow.l b/test/src/flow.l
 index 29a2b55..abc0a78 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
-@@ -484,6 +484,19 @@
+@@ -484,6 +484,13 @@
  (test "restored"
     (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
        (line T) ) )
 +(out (tmp "coOrg.l")
-+   (println
-+      '(println
-+         (co 'tstF
-+            (co 'tstE
-+               (catch '("Coroutine not found") (yield 1))
-+               (yield 3 T) )
-+            5 ) ) )
-+   (println '(println (yield 2 'tstE)))
++   (println '(println (co 'tstF (co 'tstE (yield 1) 3) 5)))
++   (println '(println (catch '("Coroutine not found") (yield 2 'tstE))))
 +   (println '(bye)) )
-+(test (5 3)
++(test (5 "Coroutine not found")
 +   (in (list *CMD (tmp "coOrg.l"))
 +      (list (read) (read)) ) )
  

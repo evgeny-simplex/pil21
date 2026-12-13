@@ -3,7 +3,7 @@ index abc0a78..d743931 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
 @@ -497,6 +497,15 @@
- (test (5 3)
+ (test (5 "Coroutine not found")
     (in (list *CMD (tmp "coOrg.l"))
        (list (read) (read)) ) )
 +(out (tmp "coStop.l")

@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [9, 10]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -35,59 +35,6 @@ jobs:
             src/ext.ll
             src/ht.ll
             lib/map
-      - name: Yield diagnostics
-        if: matrix.n == 9 || matrix.n == 10
-        run: |
-          sudo apt-get install -y gdb
-          cat > "$RUNNER_TEMP/y1.l" <<'EOF'
-          (msg 'start)
-          (setq R
-             (co 'tstF
-                (msg 'F0)
-                (msg 'F1
-                   (co 'tstE
-                      (msg 'E0)
-                      (msg 'E1 (catch '("Coroutine not found") (msg 'E2 (yield 1))))
-                      (msg 'E3 (yield 3 T)) ) )
-                (msg 'F2)
-                5 ) )
-          (msg 'R R)
-          (msg 'Y (yield 2 'tstE))
-          (msg 'end)
-          (bye)
-          EOF
-          gdb -batch -ex run -ex bt --args bin/picolisp lib.l "$RUNNER_TEMP/y1.l" 2>&1 | tail -30
-          cat > "$RUNNER_TEMP/y2.l" <<'EOF'
-          (msg 'start)
-          (setq R (co 'tstF (msg 'F1 (co 'tstE (msg 'E1 (yield 1)) (msg 'E2 (yield 3 T)))) 5))
-          (msg 'R R)
-          (msg 'Y (catch '("Coroutine not found") (yield 2 'tstE)))
-          (msg 'end)
-          (bye)
-          EOF
-          gdb -batch -ex run -ex bt --args bin/picolisp lib.l "$RUNNER_TEMP/y2.l" 2>&1 | tail -30
-      - name: Coroutine overflow diagnostics
-        if: matrix.n == 22
-        run: |
-          cat > "$RUNNER_TEMP/d1.l" <<'EOF'
-          (println (co 'tstA (catch '("Stack overflow") (let F '(() (F)) (F))) 'done))
-          (bye)
-          EOF
-          ./pil "$RUNNER_TEMP/d1.l" 2>&1 || echo "STATUS $?"
-          cat > "$RUNNER_TEMP/d2.l" <<'EOF'
-          (co 'tstA (yield) (catch '("Stack overflow") (let F '(() (F)) (F))) 'a)
-          (co 'tstB (yield) 'b)
-          (println (co 'tstA T))
-          (println (co 'tstB T))
-          (bye)
-          EOF
-          ./pil "$RUNNER_TEMP/d2.l" 2>&1 || echo "STATUS $?"
-          cat > "$RUNNER_TEMP/d3.l" <<'EOF'
-          (stack 256)
-          (println (co 'tstA (catch '("Stack overflow") (let F '(() (F)) (F))) 'done))
-          (bye)
-          EOF
-          ./pil "$RUNNER_TEMP/d3.l" 2>&1 || echo "STATUS $?"
       - name: Test
         run: |
           set -o pipefail
