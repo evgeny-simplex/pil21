@@ -1020,10 +1020,13 @@
 (test '((b c)) (mix '(a b c) -1))
 (test '(a (b c)) (mix '(a b c) 1 -1))
 (test NIL (prior (list 9) (1 2)))
-(let N 2
-   (test '(1 . a) (rank N '((1 . a) (3 . b)))) )
+(test NIL (rank 2 7))
 (test (range 1 100) (sort (make (for I 100 (link (% (* I 41) 101)))) <))
 (test (range 100 1) (sort (make (for I 100 (link (% (* I 41) 101)))) >))
+(seed 7)
+(do 40
+   (let L (make (do 30 (link (rand 1 50))))
+      (test (sort (copy L)) (sort L <)) ) )
 (test T (< "aaaaaaa" "aaaaaaa\0\b"))
 (test T (> "aaaaaaa\0\b" "aaaaaaa"))
 (test T (out "/dev/null" (prove (goal '((true) (member 2 (1 2)))) '(member))))

@@ -760,19 +760,15 @@
 (test NIL (out (tmp "cls") (prin "abc") (close (fd)) (flush)))
 (test NIL (in (tmp "cls") (line T)))
 (test NIL
-   (in (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD "-println (key)" "-bye")
-      (read) ) )
-(test NIL
    (in (list "sh" "-c" "sleep 0.3 | exec \"$0\" \"$@\"" *CMD "-println (key 10)" "-bye")
       (read) ) )
-(test T (num? (in (list *CMD "-println (out \"/dev/null\" (fd))" "-bye") (read))))
 (test NIL (pipe (prin "ab") (char) (eol)))
 (test NIL (pipe (prin "ab") (char) (eof)))
-(test NIL (pipe (prin "abce") (out (tmp "echo3") (echo "abcd" "bcx" "cy"))))
+(test NIL (pipe (prin "abce") (out (tmp "echo3") (echo "cy" "bcx" "abcd"))))
 (test "abce" (in (tmp "echo3") (line T)))
 (test "12" (pipe (prin (1 2)) (line T)))
 (test "ok"
-   (in (list "sh" "-c" "echo \"7 T (prinl 'ok)\" | exec \"$0\" \"$@\"" *CMD)
+   (in (list "sh" "-c" "echo \"7 T (prinl 'ok)\" | exec \"$0\" \"$@\"" *CMD "-load NIL" "-bye")
       (from "ok") ) )
 (out (tmp "num.l") (prinl 7))
 (test 7 (load (tmp "num.l")))
@@ -845,12 +841,12 @@
    (mapc prinl
       '(".5" "(! . 7)" "(e (setq *TstE 1) *TstE)" "(e *TstE (+ 1 2))"
          "(output NIL (e))" "(input NIL (e))" "(cons 'u (up 1))" ""
-         "(call \"/nonexistent/cmd\")" "(bye)" ) ) )
+         "(let X 5 (! . X))" "(e)" "" "(call \"/nonexistent/cmd\")" "(bye)" ) ) )
 (let F (pack "(cat " (tmp "pty4.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
-   (test '("-> 1" "-> 3" "-> 7" "-> 7" "-> (u)" "-> 7" "-> NIL")
+   (test '("-> 1" "-> 3" "-> 7" "-> 7" "-> (u)" "-> 7" "-> 5" "-> 5" "-> NIL")
       (pipe
          (call "sh" "-c" F *CMD "-ctty" "+")
-         (mapcar from '("-> 1" "-> 3" "-> 7" "-> 7" "-> (u)" "-> 7" "-> NIL")) ) ) )
+         (mapcar from '("-> 1" "-> 3" "-> 7" "-> 7" "-> (u)" "-> 7" "-> 5" "-> 5" "-> NIL")) ) ) )
 (alarm 0)
 (out (tmp "brk.l")
    (mapc println
@@ -1146,9 +1142,10 @@
          (make (while (skip) (link (read)))) ) )
    (out (tmp "fail2.l")
       (println *TstFail)
+      (println *TstFails)
       (mapc println
          '((println (tstFail "waitpidNb" -1 5 0 1 (call "true")))
-            (out `(tmp "ctty2") (println (tstFail "poll" -1 5 0 1 (ctty))))
+            (out `(tmp "ctty2") (println (tstFails '(("poll" -1 -10 0 1) ("poll" -1 5 0 1)) (ctty))))
             (bye) ) ) )
    (test "wait pid"
       (in (list "env" (pack "LD_PRELOAD=" (tmp "fail.so")) *CMD (tmp "fail2.l"))

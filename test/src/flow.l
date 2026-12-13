@@ -1027,9 +1027,12 @@
 (test (1 4) (tstg> (new '(+TstG2 +TstG3 +TstG4))))
 (test "Bad extra" (catch '("Bad extra") (tstg> (new '(+TstG2)))))
 (test 3 (bind 'A (+ 1 2)))
-(let (N 0  W (list 'wait 10 NIL NIL))
-   (set (cddr W) (list 'when '(= 2 (inc 'N)) (list 'set (lit (cdddr W)) 7)))
-   (test 7 (eval W)) )
+(test 7
+   (in
+      (list *CMD
+         "-let W (list 'wait 200 NIL) (setq *Sig1 (list (list 'set (lit (cddr W)) 7))) (call \"sh\" \"-c\" (pack \"(sleep 0.05; kill -USR1 \" *Pid \") &\")) (println (eval W))"
+         "-bye" )
+      (read) ) )
 (test NIL (in (tmp "coorg.l") (ipid)))
 (test NIL (out (tmp "opid") (opid)))
 (setq *TstYN 0)
@@ -1038,8 +1041,13 @@
 (test 1 (co 'tstY3 (yield 1 NIL *TstYN)))
 (co 'tstY2)
 (co 'tstY3)
-(test 7 (err "/dev/null" ($ tstTr NIL 7)))
-(test 1 (err "/dev/null" ($ tstTr NIL *TstYN)))
+(test 7 (err "/dev/null" ($ tstTr NIL (inc '*TstYN) 7)))
 (let *Dbg NIL
-   (test 7 ($ tstTr NIL 7))
-   (test 1 ($ tstTr NIL *TstYN)) )
+   (test 7 ($ tstTr NIL (inc '*TstYN) 7)) )
+(test T
+   (in
+      (list *CMD
+         "-co 'tstB (yield) (yield (out \"/dev/null\" (fd)))"
+         "-println (bool (co 'tstA (in \"/dev/null\" (co 'tstB))))"
+         "-bye" )
+      (read) ) )
