@@ -638,7 +638,34 @@
          (from "-> T")
          (from "+ ")
          (from "-> T") ) ) )
+(out (tmp "pty.in")
+   (mapc prinl
+      '("7" "tstUnbound" "(! . 7)" "(e)" "(e 1 8)" ""
+         "(output NIL (! + 1 2))" "(e)" "" "(input NIL (! + 1 2))" "(e)" ""
+         "(raw)" "(raw T)" "(raw NIL)" "(history (quote (\"a\" \"b\")))" "(tty 1 7)" "(bye)" ) ) )
+(let F (pack "(cat " (tmp "pty.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
+   (test
+      '("-> 7" "-> NIL" "-> 7" "-> 8" "-> 7" "-> 3" "-> 3" "-> 3" "-> 3"
+         "-> NIL" "-> T" "-> NIL" "-> ((\"a\" \"b\"))" "-> 7" )
+      (pipe
+         (call "sh" "-c" F *CMD "-ctty" "+")
+         (mapcar from
+            '("-> 7" "-> NIL" "-> 7" "-> 8" "-> 7" "-> 3" "-> 3" "-> 3" "-> 3"
+               "-> NIL" "-> T" "-> NIL" "-> ((\"a\" \"b\"))" "-> 7" ) ) ) ) )
+(out (tmp "pty2.in")
+   (prinl "(+ 1")
+   (prin (char 4)) )
+(let F (pack "(cat " (tmp "pty2.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
+   (test "   "
+      (pipe (call "sh" "-c" F *CMD "-ctty") (from "   ")) ) )
 (alarm 0)
+(out (tmp "brk.l")
+   (mapc println
+      '((let A 7
+            (println (! . 7) (! . A) (!! 1 . 8) (!! A . A) (!! (= 1 2) . 9)) )
+         (bye) ) ) )
+(test (7 7 8 7 9)
+   (in (list *CMD (tmp "brk.l") "+") (make (while (skip) (link (read))))) )
 
 
 ### OS failures ###
