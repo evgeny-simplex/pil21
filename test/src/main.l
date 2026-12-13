@@ -55,6 +55,14 @@
       (prog1
          (native "@" "strdup" 'S P)
          (native "@" "free" NIL P) ) ) )
+(test '(7 abc)
+   (pipe
+      (call *CMD
+         "-print (list (buf P 8 (byte P 7) (byte (- P 18446744073709551616))) (adr (- (adr 'abc) 18446744073709551616)))"
+         "-bye" )
+      (read) ) )
+(test (- (** 2 62))
+   (buf P 8 (struct P NIL (cons (- (** 2 62)) 8)) (struct P 'N)) )
 
 
 ### adr ###
