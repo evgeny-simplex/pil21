@@ -263,12 +263,14 @@ _getStdin _putStdout)
       (set $Protect 0) ) )
 
 # Error handling
-(local) (pushOutFile err stkErr argErr cntErr numErr symErr charErr extErr
+(local) (pushOutFile restoreTree err stkErr argErr cntErr numErr symErr charErr extErr
 atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 
 (de void pushOutFile (i8* i8* i32))
+(de void restoreTree ())
 
 (de NIL err (Exe X (i8* . Fmt) (i8* . Arg))
+   (restoreTree)
    (set $Up (if Exe @ $Nil))
    (when X
       (link (push X NIL)) )  # Save

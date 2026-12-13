@@ -13,6 +13,8 @@
 (var $Extern 0)                        # External symbol tree
 (var $ExtCnt i64 1)                    # External symbol count
 (var $ExtSkip i64 0)                   # External tree skip
+(var $ExtTos 0)
+(var $ExtNode 0)
 (var $Coroutines i8* null)             # Coroutines
 (var $Current i8* null)                # Current coroutine
 (var $CrtLast i8* null)                # Last Coroutine
