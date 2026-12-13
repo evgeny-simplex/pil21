@@ -1,0 +1,14 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 83812a1..fccee33 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -169,6 +169,9 @@
+ (test (1 8)
+    (let (((A . NIL) NIL NIL D) '((1 2 3) (4 5 6) 7 8 9))
+       (list A D) ) )
++(let E '(let ((A (B . T)) (1 2)) A)
++   (test "Protected" (catch '("Protected") (eval E)))
++   (test '(let ((A (B . T)) (1 2)) A) E) )
+ 
+ ### and ###
+ (test 7 (and T 123 7))

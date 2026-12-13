@@ -1,0 +1,20 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 7d581cb..8bef187 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -547,6 +547,15 @@
+    (co 'tstL (ctl (tmp "ctl") (yield 1)))
+    (co 'tstL)
+    (test N (let F (open "/dev/null") (close F) F)) )
++(out (tmp "nsA.l")
++   (println '(co 'tstN (yield) (symbols T 'tstNs 'pico)))
++   (println '(co 'tstM (catch 'x (yield) (throw 'x)) (symbols T 'tstMs 'pico))) )
++(for X '((tstN tstNs pico) (tstM tstMs pico))
++   (out (tmp "nsB.l") (println (list 'co (lit (car X)) T)))
++   (test (cdr X)
++      (pipe
++         (call *CMD (pack "-load \"" (tmp "nsA.l") "\"") (tmp "nsB.l") "-println (symbols)" "-bye")
++         (read) ) ) )
+ 
+ 
+ ### exec ###
