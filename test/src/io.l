@@ -543,17 +543,20 @@
 
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
-(test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3")
+(test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3" "-> T" "+ " "-> T")
    (pipe
       (call "sh" "-c"
-         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(call \"true\")\\n(call \"sh\" \"-c\" \"kill -STOP $$\")\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
          *CMD "-ctty" "+" )
       (list
          (from "foo -- Undefined")
          (from "-> 7")
          (from "-> 3")
          (from "-> 42")
-         (from "-> 3") ) ) )
+         (from "-> 3")
+         (from "-> T")
+         (from "+ ")
+         (from "-> T") ) ) )
 (alarm 0)
 
 
