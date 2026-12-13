@@ -226,7 +226,8 @@
          (bye) )
       (test T (wait 4000 *TstLck))
       (test P (lock B))
-      (tell P 'setq '*TstLckEnd T) )
+      (tell P 'setq '*TstLckEnd T)
+      (test T (wait 4000 (not (kids)))) )
    (let P (fork)
       (unless P
          (wait 4000 *TstUpd)
@@ -235,5 +236,6 @@
       (put A 'a 1)
       (zap B)
       (test T (commit 'tstUpd))
-      (test 2 (wait 4000 *TstUpd)) ) )
+      (test 2 (wait 4000 *TstUpd))
+      (test T (wait 4000 (not (kids)))) ) )
 (pool)
