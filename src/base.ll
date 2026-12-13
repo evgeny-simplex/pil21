@@ -12863,516 +12863,506 @@ $6:
   %27 = phi i64 [%5, %$4] ; # B
 ; # (sub1 B A)
   %28 = call i64 @sub1(i64 %27, i64 %26)
-; # (neg (sub1 B A))
-  %29 = icmp eq i64 %28, 2
-  br i1 %29, label %$11, label %$12
-$11:
-  %30 = phi i64 [%28, %$6] ; # N
-  br label %$13
-$12:
-  %31 = phi i64 [%28, %$6] ; # N
-  %32 = xor i64 %31, 8
-  br label %$13
-$13:
-  %33 = phi i64 [%30, %$11], [%31, %$12] ; # N
-  %34 = phi i64 [%30, %$11], [%32, %$12] ; # ->
+; # (x| (sub1 B A) 8)
+  %29 = xor i64 %28, 8
+; # (any (x| (sub1 B A) 8))
   br label %$7
 $7:
-  %35 = phi i64 [%22, %$10], [%26, %$13] ; # A
-  %36 = phi i64 [%23, %$10], [%27, %$13] ; # B
-  %37 = phi i64 [%25, %$10], [%34, %$13] ; # ->
+  %30 = phi i64 [%22, %$10], [%26, %$6] ; # A
+  %31 = phi i64 [%23, %$10], [%27, %$6] ; # B
+  %32 = phi i64 [%25, %$10], [%29, %$6] ; # ->
   br label %$2
 $3:
-  %38 = phi i64 [%0, %$1] ; # A
-  %39 = phi i64 [%1, %$1] ; # B
+  %33 = phi i64 [%0, %$1] ; # A
+  %34 = phi i64 [%1, %$1] ; # B
 ; # (cnt? B)
-  %40 = and i64 %39, 2
-  %41 = icmp ne i64 %40, 0
-  br i1 %41, label %$15, label %$14
-$15:
-  %42 = phi i64 [%38, %$3] ; # A
-  %43 = phi i64 [%39, %$3] ; # B
+  %35 = and i64 %34, 2
+  %36 = icmp ne i64 %35, 0
+  br i1 %36, label %$12, label %$11
+$12:
+  %37 = phi i64 [%33, %$3] ; # A
+  %38 = phi i64 [%34, %$3] ; # B
 ; # (sub1 A B)
-  %44 = call i64 @sub1(i64 %42, i64 %43)
+  %39 = call i64 @sub1(i64 %37, i64 %38)
   br label %$2
-$14:
-  %45 = phi i64 [%38, %$3] ; # A
-  %46 = phi i64 [%39, %$3] ; # B
+$11:
+  %40 = phi i64 [%33, %$3] ; # A
+  %41 = phi i64 [%34, %$3] ; # B
 ; # (let (N (sub (val (dig A)) (val (dig B))) C @@ P (boxNum N) R (sa...
 ; # (dig A)
-  %47 = add i64 %45, -4
+  %42 = add i64 %40, -4
 ; # (val (dig A))
-  %48 = inttoptr i64 %47 to i64*
-  %49 = load i64, i64* %48
+  %43 = inttoptr i64 %42 to i64*
+  %44 = load i64, i64* %43
 ; # (dig B)
-  %50 = add i64 %46, -4
+  %45 = add i64 %41, -4
 ; # (val (dig B))
-  %51 = inttoptr i64 %50 to i64*
-  %52 = load i64, i64* %51
+  %46 = inttoptr i64 %45 to i64*
+  %47 = load i64, i64* %46
 ; # (sub (val (dig A)) (val (dig B)))
-  %53 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %49, i64 %52)
-  %54 = extractvalue {i64, i1} %53, 1
-  %55 = extractvalue {i64, i1} %53, 0
+  %48 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %44, i64 %47)
+  %49 = extractvalue {i64, i1} %48, 1
+  %50 = extractvalue {i64, i1} %48, 0
 ; # (boxNum N)
-  %56 = call i64 @boxNum(i64 %55)
+  %51 = call i64 @boxNum(i64 %50)
 ; # (save P)
-  %57 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  %58 = load i64, i64* %57
-  %59 = alloca i64, i64 2, align 16
-  %60 = ptrtoint i64* %59 to i64
-  %61 = inttoptr i64 %60 to i64*
-  store i64 %56, i64* %61
-  %62 = add i64 %60, 8
-  %63 = inttoptr i64 %62 to i64*
-  store i64 %58, i64* %63
-  %64 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %60, i64* %64
+  %52 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  %53 = load i64, i64* %52
+  %54 = alloca i64, i64 2, align 16
+  %55 = ptrtoint i64* %54 to i64
+  %56 = inttoptr i64 %55 to i64*
+  store i64 %51, i64* %56
+  %57 = add i64 %55, 8
+  %58 = inttoptr i64 %57 to i64*
+  store i64 %53, i64* %58
+  %59 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %55, i64* %59
 ; # (loop (setq A (val (big A)) B (val (big B))) (? (cnt? B) (setq B ...
-  br label %$16
-$16:
-  %65 = phi i64 [%45, %$14], [%195, %$25] ; # A
-  %66 = phi i64 [%46, %$14], [%196, %$25] ; # B
-  %67 = phi i64 [%55, %$14], [%214, %$25] ; # N
-  %68 = phi i1 [%54, %$14], [%213, %$25] ; # C
-  %69 = phi i64 [%56, %$14], [%216, %$25] ; # P
-  %70 = phi i64 [%56, %$14], [%200, %$25] ; # R
+  br label %$13
+$13:
+  %60 = phi i64 [%40, %$11], [%190, %$22] ; # A
+  %61 = phi i64 [%41, %$11], [%191, %$22] ; # B
+  %62 = phi i64 [%50, %$11], [%209, %$22] ; # N
+  %63 = phi i1 [%49, %$11], [%208, %$22] ; # C
+  %64 = phi i64 [%51, %$11], [%211, %$22] ; # P
+  %65 = phi i64 [%51, %$11], [%195, %$22] ; # R
 ; # (big A)
-  %71 = add i64 %65, 4
+  %66 = add i64 %60, 4
 ; # (val (big A))
-  %72 = inttoptr i64 %71 to i64*
-  %73 = load i64, i64* %72
+  %67 = inttoptr i64 %66 to i64*
+  %68 = load i64, i64* %67
 ; # (big B)
-  %74 = add i64 %66, 4
+  %69 = add i64 %61, 4
 ; # (val (big B))
-  %75 = inttoptr i64 %74 to i64*
-  %76 = load i64, i64* %75
+  %70 = inttoptr i64 %69 to i64*
+  %71 = load i64, i64* %70
 ; # (? (cnt? B) (setq B (int B)) (until (cnt? A) (setq N (sub (val (d...
 ; # (cnt? B)
-  %77 = and i64 %76, 2
-  %78 = icmp ne i64 %77, 0
-  br i1 %78, label %$19, label %$17
-$19:
-  %79 = phi i64 [%73, %$16] ; # A
-  %80 = phi i64 [%76, %$16] ; # B
-  %81 = phi i64 [%67, %$16] ; # N
-  %82 = phi i1 [%68, %$16] ; # C
-  %83 = phi i64 [%69, %$16] ; # P
-  %84 = phi i64 [%70, %$16] ; # R
+  %72 = and i64 %71, 2
+  %73 = icmp ne i64 %72, 0
+  br i1 %73, label %$16, label %$14
+$16:
+  %74 = phi i64 [%68, %$13] ; # A
+  %75 = phi i64 [%71, %$13] ; # B
+  %76 = phi i64 [%62, %$13] ; # N
+  %77 = phi i1 [%63, %$13] ; # C
+  %78 = phi i64 [%64, %$13] ; # P
+  %79 = phi i64 [%65, %$13] ; # R
 ; # (int B)
-  %85 = lshr i64 %80, 4
+  %80 = lshr i64 %75, 4
 ; # (until (cnt? A) (setq N (sub (val (dig A)) B C) C @@ A (val (big ...
-  br label %$20
-$20:
-  %86 = phi i64 [%79, %$19], [%128, %$24] ; # A
-  %87 = phi i64 [%85, %$19], [0, %$24] ; # B
-  %88 = phi i64 [%81, %$19], [%130, %$24] ; # N
-  %89 = phi i1 [%82, %$19], [%131, %$24] ; # C
-  %90 = phi i64 [%83, %$19], [%132, %$24] ; # P
-  %91 = phi i64 [%84, %$19], [%133, %$24] ; # R
+  br label %$17
+$17:
+  %81 = phi i64 [%74, %$16], [%123, %$21] ; # A
+  %82 = phi i64 [%80, %$16], [0, %$21] ; # B
+  %83 = phi i64 [%76, %$16], [%125, %$21] ; # N
+  %84 = phi i1 [%77, %$16], [%126, %$21] ; # C
+  %85 = phi i64 [%78, %$16], [%127, %$21] ; # P
+  %86 = phi i64 [%79, %$16], [%128, %$21] ; # R
 ; # (cnt? A)
-  %92 = and i64 %86, 2
-  %93 = icmp ne i64 %92, 0
-  br i1 %93, label %$22, label %$21
-$21:
-  %94 = phi i64 [%86, %$20] ; # A
-  %95 = phi i64 [%87, %$20] ; # B
-  %96 = phi i64 [%88, %$20] ; # N
-  %97 = phi i1 [%89, %$20] ; # C
-  %98 = phi i64 [%90, %$20] ; # P
-  %99 = phi i64 [%91, %$20] ; # R
+  %87 = and i64 %81, 2
+  %88 = icmp ne i64 %87, 0
+  br i1 %88, label %$19, label %$18
+$18:
+  %89 = phi i64 [%81, %$17] ; # A
+  %90 = phi i64 [%82, %$17] ; # B
+  %91 = phi i64 [%83, %$17] ; # N
+  %92 = phi i1 [%84, %$17] ; # C
+  %93 = phi i64 [%85, %$17] ; # P
+  %94 = phi i64 [%86, %$17] ; # R
 ; # (dig A)
-  %100 = add i64 %94, -4
+  %95 = add i64 %89, -4
 ; # (val (dig A))
-  %101 = inttoptr i64 %100 to i64*
-  %102 = load i64, i64* %101
+  %96 = inttoptr i64 %95 to i64*
+  %97 = load i64, i64* %96
 ; # (sub (val (dig A)) B C)
-  %103 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %102, i64 %95)
-  %104 = extractvalue {i64, i1} %103, 1
-  %105 = extractvalue {i64, i1} %103, 0
-  %106 = zext i1 %97 to i64
-  %107 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %105, i64 %106)
-  %108 = extractvalue {i64, i1} %107, 1
-  %109 = or i1 %104, %108
-  %110 = extractvalue {i64, i1} %107, 0
+  %98 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %97, i64 %90)
+  %99 = extractvalue {i64, i1} %98, 1
+  %100 = extractvalue {i64, i1} %98, 0
+  %101 = zext i1 %92 to i64
+  %102 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %100, i64 %101)
+  %103 = extractvalue {i64, i1} %102, 1
+  %104 = or i1 %99, %103
+  %105 = extractvalue {i64, i1} %102, 0
 ; # (big A)
-  %111 = add i64 %94, 4
+  %106 = add i64 %89, 4
 ; # (val (big A))
-  %112 = inttoptr i64 %111 to i64*
-  %113 = load i64, i64* %112
+  %107 = inttoptr i64 %106 to i64*
+  %108 = load i64, i64* %107
 ; # (set (big P) (consNum N A))
 ; # (big P)
-  %114 = add i64 %98, 4
+  %109 = add i64 %93, 4
 ; # (consNum N A)
-  %115 = call i64 @consNum(i64 %110, i64 %113)
-  %116 = inttoptr i64 %114 to i64*
-  store i64 %115, i64* %116
+  %110 = call i64 @consNum(i64 %105, i64 %108)
+  %111 = inttoptr i64 %109 to i64*
+  store i64 %110, i64* %111
 ; # (unless C (ret (zapZero R)))
-  br i1 %109, label %$24, label %$23
-$23:
-  %117 = phi i64 [%113, %$21] ; # A
-  %118 = phi i64 [%95, %$21] ; # B
-  %119 = phi i64 [%110, %$21] ; # N
-  %120 = phi i1 [%109, %$21] ; # C
-  %121 = phi i64 [%115, %$21] ; # P
-  %122 = phi i64 [%99, %$21] ; # R
+  br i1 %104, label %$21, label %$20
+$20:
+  %112 = phi i64 [%108, %$18] ; # A
+  %113 = phi i64 [%90, %$18] ; # B
+  %114 = phi i64 [%105, %$18] ; # N
+  %115 = phi i1 [%104, %$18] ; # C
+  %116 = phi i64 [%110, %$18] ; # P
+  %117 = phi i64 [%94, %$18] ; # R
 ; # (zapZero R)
-  %123 = call i64 @zapZero(i64 %122)
+  %118 = call i64 @zapZero(i64 %117)
 ; # (ret (zapZero R))
 ; # (drop *Safe)
-  %124 = inttoptr i64 %60 to i64*
-  %125 = getelementptr i64, i64* %124, i32 1
-  %126 = load i64, i64* %125
-  %127 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %126, i64* %127
-  ret i64 %123
-$24:
-  %128 = phi i64 [%113, %$21] ; # A
-  %129 = phi i64 [%95, %$21] ; # B
-  %130 = phi i64 [%110, %$21] ; # N
-  %131 = phi i1 [%109, %$21] ; # C
-  %132 = phi i64 [%115, %$21] ; # P
-  %133 = phi i64 [%99, %$21] ; # R
-  br label %$20
-$22:
-  %134 = phi i64 [%86, %$20] ; # A
-  %135 = phi i64 [%87, %$20] ; # B
-  %136 = phi i64 [%88, %$20] ; # N
-  %137 = phi i1 [%89, %$20] ; # C
-  %138 = phi i64 [%90, %$20] ; # P
-  %139 = phi i64 [%91, %$20] ; # R
+  %119 = inttoptr i64 %55 to i64*
+  %120 = getelementptr i64, i64* %119, i32 1
+  %121 = load i64, i64* %120
+  %122 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %121, i64* %122
+  ret i64 %118
+$21:
+  %123 = phi i64 [%108, %$18] ; # A
+  %124 = phi i64 [%90, %$18] ; # B
+  %125 = phi i64 [%105, %$18] ; # N
+  %126 = phi i1 [%104, %$18] ; # C
+  %127 = phi i64 [%110, %$18] ; # P
+  %128 = phi i64 [%94, %$18] ; # R
+  br label %$17
+$19:
+  %129 = phi i64 [%81, %$17] ; # A
+  %130 = phi i64 [%82, %$17] ; # B
+  %131 = phi i64 [%83, %$17] ; # N
+  %132 = phi i1 [%84, %$17] ; # C
+  %133 = phi i64 [%85, %$17] ; # P
+  %134 = phi i64 [%86, %$17] ; # R
 ; # (int A)
-  %140 = lshr i64 %134, 4
-  br label %$18
-$17:
-  %141 = phi i64 [%73, %$16] ; # A
-  %142 = phi i64 [%76, %$16] ; # B
-  %143 = phi i64 [%67, %$16] ; # N
-  %144 = phi i1 [%68, %$16] ; # C
-  %145 = phi i64 [%69, %$16] ; # P
-  %146 = phi i64 [%70, %$16] ; # R
+  %135 = lshr i64 %129, 4
+  br label %$15
+$14:
+  %136 = phi i64 [%68, %$13] ; # A
+  %137 = phi i64 [%71, %$13] ; # B
+  %138 = phi i64 [%62, %$13] ; # N
+  %139 = phi i1 [%63, %$13] ; # C
+  %140 = phi i64 [%64, %$13] ; # P
+  %141 = phi i64 [%65, %$13] ; # R
 ; # (? (cnt? A) (setq A (int A)) (loop (setq N (sub A (val (dig B)) C...
 ; # (cnt? A)
-  %147 = and i64 %141, 2
-  %148 = icmp ne i64 %147, 0
-  br i1 %148, label %$26, label %$25
-$26:
-  %149 = phi i64 [%141, %$17] ; # A
-  %150 = phi i64 [%142, %$17] ; # B
-  %151 = phi i64 [%143, %$17] ; # N
-  %152 = phi i1 [%144, %$17] ; # C
-  %153 = phi i64 [%145, %$17] ; # P
-  %154 = phi i64 [%146, %$17] ; # R
+  %142 = and i64 %136, 2
+  %143 = icmp ne i64 %142, 0
+  br i1 %143, label %$23, label %$22
+$23:
+  %144 = phi i64 [%136, %$14] ; # A
+  %145 = phi i64 [%137, %$14] ; # B
+  %146 = phi i64 [%138, %$14] ; # N
+  %147 = phi i1 [%139, %$14] ; # C
+  %148 = phi i64 [%140, %$14] ; # P
+  %149 = phi i64 [%141, %$14] ; # R
 ; # (int A)
-  %155 = lshr i64 %149, 4
+  %150 = lshr i64 %144, 4
 ; # (loop (setq N (sub A (val (dig B)) C) C @@ P (set (big P) (boxNum...
-  br label %$27
-$27:
-  %156 = phi i64 [%155, %$26], [%181, %$28] ; # A
-  %157 = phi i64 [%150, %$26], [%182, %$28] ; # B
-  %158 = phi i64 [%151, %$26], [%183, %$28] ; # N
-  %159 = phi i1 [%152, %$26], [%184, %$28] ; # C
-  %160 = phi i64 [%153, %$26], [%185, %$28] ; # P
-  %161 = phi i64 [%154, %$26], [%186, %$28] ; # R
+  br label %$24
+$24:
+  %151 = phi i64 [%150, %$23], [%176, %$25] ; # A
+  %152 = phi i64 [%145, %$23], [%177, %$25] ; # B
+  %153 = phi i64 [%146, %$23], [%178, %$25] ; # N
+  %154 = phi i1 [%147, %$23], [%179, %$25] ; # C
+  %155 = phi i64 [%148, %$23], [%180, %$25] ; # P
+  %156 = phi i64 [%149, %$23], [%181, %$25] ; # R
 ; # (dig B)
-  %162 = add i64 %157, -4
+  %157 = add i64 %152, -4
 ; # (val (dig B))
-  %163 = inttoptr i64 %162 to i64*
-  %164 = load i64, i64* %163
+  %158 = inttoptr i64 %157 to i64*
+  %159 = load i64, i64* %158
 ; # (sub A (val (dig B)) C)
-  %165 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %156, i64 %164)
-  %166 = extractvalue {i64, i1} %165, 1
-  %167 = extractvalue {i64, i1} %165, 0
-  %168 = zext i1 %159 to i64
-  %169 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %167, i64 %168)
-  %170 = extractvalue {i64, i1} %169, 1
-  %171 = or i1 %166, %170
-  %172 = extractvalue {i64, i1} %169, 0
+  %160 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %151, i64 %159)
+  %161 = extractvalue {i64, i1} %160, 1
+  %162 = extractvalue {i64, i1} %160, 0
+  %163 = zext i1 %154 to i64
+  %164 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %162, i64 %163)
+  %165 = extractvalue {i64, i1} %164, 1
+  %166 = or i1 %161, %165
+  %167 = extractvalue {i64, i1} %164, 0
 ; # (set (big P) (boxNum N))
 ; # (big P)
-  %173 = add i64 %160, 4
+  %168 = add i64 %155, 4
 ; # (boxNum N)
-  %174 = call i64 @boxNum(i64 %172)
-  %175 = inttoptr i64 %173 to i64*
-  store i64 %174, i64* %175
+  %169 = call i64 @boxNum(i64 %167)
+  %170 = inttoptr i64 %168 to i64*
+  store i64 %169, i64* %170
 ; # (? (cnt? (setq B (val (big B)))))
 ; # (big B)
-  %176 = add i64 %157, 4
+  %171 = add i64 %152, 4
 ; # (val (big B))
-  %177 = inttoptr i64 %176 to i64*
-  %178 = load i64, i64* %177
+  %172 = inttoptr i64 %171 to i64*
+  %173 = load i64, i64* %172
 ; # (cnt? (setq B (val (big B))))
-  %179 = and i64 %178, 2
-  %180 = icmp ne i64 %179, 0
-  br i1 %180, label %$29, label %$28
-$28:
-  %181 = phi i64 [0, %$27] ; # A
-  %182 = phi i64 [%178, %$27] ; # B
-  %183 = phi i64 [%172, %$27] ; # N
-  %184 = phi i1 [%171, %$27] ; # C
-  %185 = phi i64 [%174, %$27] ; # P
-  %186 = phi i64 [%161, %$27] ; # R
-  br label %$27
-$29:
-  %187 = phi i64 [0, %$27] ; # A
-  %188 = phi i64 [%178, %$27] ; # B
-  %189 = phi i64 [%172, %$27] ; # N
-  %190 = phi i1 [%171, %$27] ; # C
-  %191 = phi i64 [%174, %$27] ; # P
-  %192 = phi i64 [%161, %$27] ; # R
-  %193 = phi i64 [0, %$27] ; # ->
-; # (int B)
-  %194 = lshr i64 %188, 4
-  br label %$18
+  %174 = and i64 %173, 2
+  %175 = icmp ne i64 %174, 0
+  br i1 %175, label %$26, label %$25
 $25:
-  %195 = phi i64 [%141, %$17] ; # A
-  %196 = phi i64 [%142, %$17] ; # B
-  %197 = phi i64 [%143, %$17] ; # N
-  %198 = phi i1 [%144, %$17] ; # C
-  %199 = phi i64 [%145, %$17] ; # P
-  %200 = phi i64 [%146, %$17] ; # R
+  %176 = phi i64 [0, %$24] ; # A
+  %177 = phi i64 [%173, %$24] ; # B
+  %178 = phi i64 [%167, %$24] ; # N
+  %179 = phi i1 [%166, %$24] ; # C
+  %180 = phi i64 [%169, %$24] ; # P
+  %181 = phi i64 [%156, %$24] ; # R
+  br label %$24
+$26:
+  %182 = phi i64 [0, %$24] ; # A
+  %183 = phi i64 [%173, %$24] ; # B
+  %184 = phi i64 [%167, %$24] ; # N
+  %185 = phi i1 [%166, %$24] ; # C
+  %186 = phi i64 [%169, %$24] ; # P
+  %187 = phi i64 [%156, %$24] ; # R
+  %188 = phi i64 [0, %$24] ; # ->
+; # (int B)
+  %189 = lshr i64 %183, 4
+  br label %$15
+$22:
+  %190 = phi i64 [%136, %$14] ; # A
+  %191 = phi i64 [%137, %$14] ; # B
+  %192 = phi i64 [%138, %$14] ; # N
+  %193 = phi i1 [%139, %$14] ; # C
+  %194 = phi i64 [%140, %$14] ; # P
+  %195 = phi i64 [%141, %$14] ; # R
 ; # (dig A)
-  %201 = add i64 %195, -4
+  %196 = add i64 %190, -4
 ; # (val (dig A))
-  %202 = inttoptr i64 %201 to i64*
-  %203 = load i64, i64* %202
+  %197 = inttoptr i64 %196 to i64*
+  %198 = load i64, i64* %197
 ; # (dig B)
-  %204 = add i64 %196, -4
+  %199 = add i64 %191, -4
 ; # (val (dig B))
-  %205 = inttoptr i64 %204 to i64*
-  %206 = load i64, i64* %205
+  %200 = inttoptr i64 %199 to i64*
+  %201 = load i64, i64* %200
 ; # (sub (val (dig A)) (val (dig B)) C)
-  %207 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %203, i64 %206)
-  %208 = extractvalue {i64, i1} %207, 1
-  %209 = extractvalue {i64, i1} %207, 0
-  %210 = zext i1 %198 to i64
-  %211 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %209, i64 %210)
-  %212 = extractvalue {i64, i1} %211, 1
-  %213 = or i1 %208, %212
-  %214 = extractvalue {i64, i1} %211, 0
+  %202 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %198, i64 %201)
+  %203 = extractvalue {i64, i1} %202, 1
+  %204 = extractvalue {i64, i1} %202, 0
+  %205 = zext i1 %193 to i64
+  %206 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %204, i64 %205)
+  %207 = extractvalue {i64, i1} %206, 1
+  %208 = or i1 %203, %207
+  %209 = extractvalue {i64, i1} %206, 0
 ; # (set (big P) (boxNum N))
 ; # (big P)
-  %215 = add i64 %199, 4
+  %210 = add i64 %194, 4
 ; # (boxNum N)
-  %216 = call i64 @boxNum(i64 %214)
-  %217 = inttoptr i64 %215 to i64*
-  store i64 %216, i64* %217
-  br label %$16
-$18:
-  %218 = phi i64 [%140, %$22], [%187, %$29] ; # A
-  %219 = phi i64 [%135, %$22], [%194, %$29] ; # B
-  %220 = phi i64 [%136, %$22], [%189, %$29] ; # N
-  %221 = phi i1 [%137, %$22], [%190, %$29] ; # C
-  %222 = phi i64 [%138, %$22], [%191, %$29] ; # P
-  %223 = phi i64 [%139, %$22], [%192, %$29] ; # R
-  %224 = phi i64 [%140, %$22], [%194, %$29] ; # ->
+  %211 = call i64 @boxNum(i64 %209)
+  %212 = inttoptr i64 %210 to i64*
+  store i64 %211, i64* %212
+  br label %$13
+$15:
+  %213 = phi i64 [%135, %$19], [%182, %$26] ; # A
+  %214 = phi i64 [%130, %$19], [%189, %$26] ; # B
+  %215 = phi i64 [%131, %$19], [%184, %$26] ; # N
+  %216 = phi i1 [%132, %$19], [%185, %$26] ; # C
+  %217 = phi i64 [%133, %$19], [%186, %$26] ; # P
+  %218 = phi i64 [%134, %$19], [%187, %$26] ; # R
+  %219 = phi i64 [%135, %$19], [%189, %$26] ; # ->
 ; # (set (big P) (cnt (sub A B C)))
 ; # (big P)
-  %225 = add i64 %222, 4
+  %220 = add i64 %217, 4
 ; # (sub A B C)
-  %226 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %218, i64 %219)
-  %227 = extractvalue {i64, i1} %226, 1
-  %228 = extractvalue {i64, i1} %226, 0
-  %229 = zext i1 %221 to i64
-  %230 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %228, i64 %229)
-  %231 = extractvalue {i64, i1} %230, 1
-  %232 = or i1 %227, %231
-  %233 = extractvalue {i64, i1} %230, 0
+  %221 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %213, i64 %214)
+  %222 = extractvalue {i64, i1} %221, 1
+  %223 = extractvalue {i64, i1} %221, 0
+  %224 = zext i1 %216 to i64
+  %225 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %223, i64 %224)
+  %226 = extractvalue {i64, i1} %225, 1
+  %227 = or i1 %222, %226
+  %228 = extractvalue {i64, i1} %225, 0
 ; # (cnt (sub A B C))
-  %234 = shl i64 %233, 4
-  %235 = or i64 %234, 2
-  %236 = inttoptr i64 %225 to i64*
-  store i64 %235, i64* %236
+  %229 = shl i64 %228, 4
+  %230 = or i64 %229, 2
+  %231 = inttoptr i64 %220 to i64*
+  store i64 %230, i64* %231
 ; # (ifn @@ (zapZero R) (let Q R (loop (set (dig Q) (x| (val (dig Q))...
-  br i1 %232, label %$31, label %$30
-$30:
-  %237 = phi i64 [%218, %$18] ; # A
-  %238 = phi i64 [%219, %$18] ; # B
-  %239 = phi i64 [%220, %$18] ; # N
-  %240 = phi i1 [%221, %$18] ; # C
-  %241 = phi i64 [%222, %$18] ; # P
-  %242 = phi i64 [%223, %$18] ; # R
+  br i1 %227, label %$28, label %$27
+$27:
+  %232 = phi i64 [%213, %$15] ; # A
+  %233 = phi i64 [%214, %$15] ; # B
+  %234 = phi i64 [%215, %$15] ; # N
+  %235 = phi i1 [%216, %$15] ; # C
+  %236 = phi i64 [%217, %$15] ; # P
+  %237 = phi i64 [%218, %$15] ; # R
 ; # (zapZero R)
-  %243 = call i64 @zapZero(i64 %242)
-  br label %$32
-$31:
-  %244 = phi i64 [%218, %$18] ; # A
-  %245 = phi i64 [%219, %$18] ; # B
-  %246 = phi i64 [%220, %$18] ; # N
-  %247 = phi i1 [%221, %$18] ; # C
-  %248 = phi i64 [%222, %$18] ; # P
-  %249 = phi i64 [%223, %$18] ; # R
+  %238 = call i64 @zapZero(i64 %237)
+  br label %$29
+$28:
+  %239 = phi i64 [%213, %$15] ; # A
+  %240 = phi i64 [%214, %$15] ; # B
+  %241 = phi i64 [%215, %$15] ; # N
+  %242 = phi i1 [%216, %$15] ; # C
+  %243 = phi i64 [%217, %$15] ; # P
+  %244 = phi i64 [%218, %$15] ; # R
 ; # (let Q R (loop (set (dig Q) (x| (val (dig Q)) -1)) (? (cnt? (setq...
 ; # (loop (set (dig Q) (x| (val (dig Q)) -1)) (? (cnt? (setq N (val (...
-  br label %$33
-$33:
-  %250 = phi i64 [%244, %$31], [%268, %$34] ; # A
-  %251 = phi i64 [%245, %$31], [%269, %$34] ; # B
-  %252 = phi i64 [%246, %$31], [%270, %$34] ; # N
-  %253 = phi i1 [%247, %$31], [%271, %$34] ; # C
-  %254 = phi i64 [%248, %$31], [%272, %$34] ; # P
-  %255 = phi i64 [%249, %$31], [%273, %$34] ; # R
-  %256 = phi i64 [%249, %$31], [%270, %$34] ; # Q
+  br label %$30
+$30:
+  %245 = phi i64 [%239, %$28], [%263, %$31] ; # A
+  %246 = phi i64 [%240, %$28], [%264, %$31] ; # B
+  %247 = phi i64 [%241, %$28], [%265, %$31] ; # N
+  %248 = phi i1 [%242, %$28], [%266, %$31] ; # C
+  %249 = phi i64 [%243, %$28], [%267, %$31] ; # P
+  %250 = phi i64 [%244, %$28], [%268, %$31] ; # R
+  %251 = phi i64 [%244, %$28], [%265, %$31] ; # Q
 ; # (set (dig Q) (x| (val (dig Q)) -1))
 ; # (dig Q)
-  %257 = add i64 %256, -4
+  %252 = add i64 %251, -4
 ; # (dig Q)
-  %258 = add i64 %256, -4
+  %253 = add i64 %251, -4
 ; # (val (dig Q))
+  %254 = inttoptr i64 %253 to i64*
+  %255 = load i64, i64* %254
+; # (x| (val (dig Q)) -1)
+  %256 = xor i64 %255, -1
+  %257 = inttoptr i64 %252 to i64*
+  store i64 %256, i64* %257
+; # (? (cnt? (setq N (val (big Q)))))
+; # (big Q)
+  %258 = add i64 %251, 4
+; # (val (big Q))
   %259 = inttoptr i64 %258 to i64*
   %260 = load i64, i64* %259
-; # (x| (val (dig Q)) -1)
-  %261 = xor i64 %260, -1
-  %262 = inttoptr i64 %257 to i64*
-  store i64 %261, i64* %262
-; # (? (cnt? (setq N (val (big Q)))))
-; # (big Q)
-  %263 = add i64 %256, 4
-; # (val (big Q))
-  %264 = inttoptr i64 %263 to i64*
-  %265 = load i64, i64* %264
 ; # (cnt? (setq N (val (big Q))))
-  %266 = and i64 %265, 2
-  %267 = icmp ne i64 %266, 0
-  br i1 %267, label %$35, label %$34
-$34:
-  %268 = phi i64 [%250, %$33] ; # A
-  %269 = phi i64 [%251, %$33] ; # B
-  %270 = phi i64 [%265, %$33] ; # N
-  %271 = phi i1 [%253, %$33] ; # C
-  %272 = phi i64 [%254, %$33] ; # P
-  %273 = phi i64 [%255, %$33] ; # R
-  %274 = phi i64 [%256, %$33] ; # Q
-  br label %$33
-$35:
-  %275 = phi i64 [%250, %$33] ; # A
-  %276 = phi i64 [%251, %$33] ; # B
-  %277 = phi i64 [%265, %$33] ; # N
-  %278 = phi i1 [%253, %$33] ; # C
-  %279 = phi i64 [%254, %$33] ; # P
-  %280 = phi i64 [%255, %$33] ; # R
-  %281 = phi i64 [%256, %$33] ; # Q
-  %282 = phi i64 [0, %$33] ; # ->
+  %261 = and i64 %260, 2
+  %262 = icmp ne i64 %261, 0
+  br i1 %262, label %$32, label %$31
+$31:
+  %263 = phi i64 [%245, %$30] ; # A
+  %264 = phi i64 [%246, %$30] ; # B
+  %265 = phi i64 [%260, %$30] ; # N
+  %266 = phi i1 [%248, %$30] ; # C
+  %267 = phi i64 [%249, %$30] ; # P
+  %268 = phi i64 [%250, %$30] ; # R
+  %269 = phi i64 [%251, %$30] ; # Q
+  br label %$30
+$32:
+  %270 = phi i64 [%245, %$30] ; # A
+  %271 = phi i64 [%246, %$30] ; # B
+  %272 = phi i64 [%260, %$30] ; # N
+  %273 = phi i1 [%248, %$30] ; # C
+  %274 = phi i64 [%249, %$30] ; # P
+  %275 = phi i64 [%250, %$30] ; # R
+  %276 = phi i64 [%251, %$30] ; # Q
+  %277 = phi i64 [0, %$30] ; # ->
 ; # (set (big Q) (x| N -16))
 ; # (big Q)
-  %283 = add i64 %281, 4
+  %278 = add i64 %276, 4
 ; # (x| N -16)
-  %284 = xor i64 %277, -16
-  %285 = inttoptr i64 %283 to i64*
-  store i64 %284, i64* %285
+  %279 = xor i64 %272, -16
+  %280 = inttoptr i64 %278 to i64*
+  store i64 %279, i64* %280
 ; # (let Q R (loop (set (dig Q) (add (val (dig Q)) 1)) (unless @@ (go...
 ; # (loop (set (dig Q) (add (val (dig Q)) 1)) (unless @@ (goto 9)) (?...
-  br label %$36
-$36:
-  %286 = phi i64 [%275, %$35], [%320, %$39] ; # A
-  %287 = phi i64 [%276, %$35], [%321, %$39] ; # B
-  %288 = phi i64 [%277, %$35], [%322, %$39] ; # N
-  %289 = phi i1 [%278, %$35], [%323, %$39] ; # C
-  %290 = phi i64 [%279, %$35], [%324, %$39] ; # P
-  %291 = phi i64 [%280, %$35], [%325, %$39] ; # R
-  %292 = phi i64 [%280, %$35], [%322, %$39] ; # Q
+  br label %$33
+$33:
+  %281 = phi i64 [%270, %$32], [%315, %$36] ; # A
+  %282 = phi i64 [%271, %$32], [%316, %$36] ; # B
+  %283 = phi i64 [%272, %$32], [%317, %$36] ; # N
+  %284 = phi i1 [%273, %$32], [%318, %$36] ; # C
+  %285 = phi i64 [%274, %$32], [%319, %$36] ; # P
+  %286 = phi i64 [%275, %$32], [%320, %$36] ; # R
+  %287 = phi i64 [%275, %$32], [%317, %$36] ; # Q
 ; # (set (dig Q) (add (val (dig Q)) 1))
 ; # (dig Q)
-  %293 = add i64 %292, -4
+  %288 = add i64 %287, -4
 ; # (dig Q)
-  %294 = add i64 %292, -4
+  %289 = add i64 %287, -4
 ; # (val (dig Q))
-  %295 = inttoptr i64 %294 to i64*
-  %296 = load i64, i64* %295
+  %290 = inttoptr i64 %289 to i64*
+  %291 = load i64, i64* %290
 ; # (add (val (dig Q)) 1)
-  %297 = call {i64, i1} @llvm.uadd.with.overflow.i64(i64 %296, i64 1)
-  %298 = extractvalue {i64, i1} %297, 1
-  %299 = extractvalue {i64, i1} %297, 0
-  %300 = inttoptr i64 %293 to i64*
-  store i64 %299, i64* %300
+  %292 = call {i64, i1} @llvm.uadd.with.overflow.i64(i64 %291, i64 1)
+  %293 = extractvalue {i64, i1} %292, 1
+  %294 = extractvalue {i64, i1} %292, 0
+  %295 = inttoptr i64 %288 to i64*
+  store i64 %294, i64* %295
 ; # (unless @@ (goto 9))
-  br i1 %298, label %$38, label %$37
-$37:
-  %301 = phi i64 [%286, %$36] ; # A
-  %302 = phi i64 [%287, %$36] ; # B
-  %303 = phi i64 [%288, %$36] ; # N
-  %304 = phi i1 [%289, %$36] ; # C
-  %305 = phi i64 [%290, %$36] ; # P
-  %306 = phi i64 [%291, %$36] ; # R
-  %307 = phi i64 [%292, %$36] ; # Q
+  br i1 %293, label %$35, label %$34
+$34:
+  %296 = phi i64 [%281, %$33] ; # A
+  %297 = phi i64 [%282, %$33] ; # B
+  %298 = phi i64 [%283, %$33] ; # N
+  %299 = phi i1 [%284, %$33] ; # C
+  %300 = phi i64 [%285, %$33] ; # P
+  %301 = phi i64 [%286, %$33] ; # R
+  %302 = phi i64 [%287, %$33] ; # Q
 ; # (goto 9)
   br label %$-9
-$38:
-  %308 = phi i64 [%286, %$36] ; # A
-  %309 = phi i64 [%287, %$36] ; # B
-  %310 = phi i64 [%288, %$36] ; # N
-  %311 = phi i1 [%289, %$36] ; # C
-  %312 = phi i64 [%290, %$36] ; # P
-  %313 = phi i64 [%291, %$36] ; # R
-  %314 = phi i64 [%292, %$36] ; # Q
+$35:
+  %303 = phi i64 [%281, %$33] ; # A
+  %304 = phi i64 [%282, %$33] ; # B
+  %305 = phi i64 [%283, %$33] ; # N
+  %306 = phi i1 [%284, %$33] ; # C
+  %307 = phi i64 [%285, %$33] ; # P
+  %308 = phi i64 [%286, %$33] ; # R
+  %309 = phi i64 [%287, %$33] ; # Q
 ; # (? (cnt? (setq N (val (big Q)))))
 ; # (big Q)
-  %315 = add i64 %314, 4
+  %310 = add i64 %309, 4
 ; # (val (big Q))
-  %316 = inttoptr i64 %315 to i64*
-  %317 = load i64, i64* %316
+  %311 = inttoptr i64 %310 to i64*
+  %312 = load i64, i64* %311
 ; # (cnt? (setq N (val (big Q))))
-  %318 = and i64 %317, 2
-  %319 = icmp ne i64 %318, 0
-  br i1 %319, label %$40, label %$39
-$39:
-  %320 = phi i64 [%308, %$38] ; # A
-  %321 = phi i64 [%309, %$38] ; # B
-  %322 = phi i64 [%317, %$38] ; # N
-  %323 = phi i1 [%311, %$38] ; # C
-  %324 = phi i64 [%312, %$38] ; # P
-  %325 = phi i64 [%313, %$38] ; # R
-  %326 = phi i64 [%314, %$38] ; # Q
-  br label %$36
-$40:
-  %327 = phi i64 [%308, %$38] ; # A
-  %328 = phi i64 [%309, %$38] ; # B
-  %329 = phi i64 [%317, %$38] ; # N
-  %330 = phi i1 [%311, %$38] ; # C
-  %331 = phi i64 [%312, %$38] ; # P
-  %332 = phi i64 [%313, %$38] ; # R
-  %333 = phi i64 [%314, %$38] ; # Q
-  %334 = phi i64 [0, %$38] ; # ->
+  %313 = and i64 %312, 2
+  %314 = icmp ne i64 %313, 0
+  br i1 %314, label %$37, label %$36
+$36:
+  %315 = phi i64 [%303, %$35] ; # A
+  %316 = phi i64 [%304, %$35] ; # B
+  %317 = phi i64 [%312, %$35] ; # N
+  %318 = phi i1 [%306, %$35] ; # C
+  %319 = phi i64 [%307, %$35] ; # P
+  %320 = phi i64 [%308, %$35] ; # R
+  %321 = phi i64 [%309, %$35] ; # Q
+  br label %$33
+$37:
+  %322 = phi i64 [%303, %$35] ; # A
+  %323 = phi i64 [%304, %$35] ; # B
+  %324 = phi i64 [%312, %$35] ; # N
+  %325 = phi i1 [%306, %$35] ; # C
+  %326 = phi i64 [%307, %$35] ; # P
+  %327 = phi i64 [%308, %$35] ; # R
+  %328 = phi i64 [%309, %$35] ; # Q
+  %329 = phi i64 [0, %$35] ; # ->
 ; # (set (big Q) (+ N (hex "10")))
 ; # (big Q)
-  %335 = add i64 %333, 4
+  %330 = add i64 %328, 4
 ; # (+ N (hex "10"))
-  %336 = add i64 %329, 16
-  %337 = inttoptr i64 %335 to i64*
-  store i64 %336, i64* %337
+  %331 = add i64 %324, 16
+  %332 = inttoptr i64 %330 to i64*
+  store i64 %331, i64* %332
 ; # (: 9 (sign (zapZero R)))
   br label %$-9
 $-9:
-  %338 = phi i64 [%301, %$37], [%327, %$40] ; # A
-  %339 = phi i64 [%302, %$37], [%328, %$40] ; # B
-  %340 = phi i64 [%303, %$37], [%329, %$40] ; # N
-  %341 = phi i1 [%304, %$37], [%330, %$40] ; # C
-  %342 = phi i64 [%305, %$37], [%331, %$40] ; # P
-  %343 = phi i64 [%306, %$37], [%332, %$40] ; # R
+  %333 = phi i64 [%296, %$34], [%322, %$37] ; # A
+  %334 = phi i64 [%297, %$34], [%323, %$37] ; # B
+  %335 = phi i64 [%298, %$34], [%324, %$37] ; # N
+  %336 = phi i1 [%299, %$34], [%325, %$37] ; # C
+  %337 = phi i64 [%300, %$34], [%326, %$37] ; # P
+  %338 = phi i64 [%301, %$34], [%327, %$37] ; # R
 ; # (zapZero R)
-  %344 = call i64 @zapZero(i64 %343)
+  %339 = call i64 @zapZero(i64 %338)
 ; # (sign (zapZero R))
-  %345 = or i64 %344, 8
-  br label %$32
-$32:
-  %346 = phi i64 [%237, %$30], [%338, %$-9] ; # A
-  %347 = phi i64 [%238, %$30], [%339, %$-9] ; # B
-  %348 = phi i64 [%239, %$30], [%340, %$-9] ; # N
-  %349 = phi i1 [%240, %$30], [%341, %$-9] ; # C
-  %350 = phi i64 [%241, %$30], [%342, %$-9] ; # P
-  %351 = phi i64 [%242, %$30], [%343, %$-9] ; # R
-  %352 = phi i64 [%243, %$30], [%345, %$-9] ; # ->
+  %340 = or i64 %339, 8
+  br label %$29
+$29:
+  %341 = phi i64 [%232, %$27], [%333, %$-9] ; # A
+  %342 = phi i64 [%233, %$27], [%334, %$-9] ; # B
+  %343 = phi i64 [%234, %$27], [%335, %$-9] ; # N
+  %344 = phi i1 [%235, %$27], [%336, %$-9] ; # C
+  %345 = phi i64 [%236, %$27], [%337, %$-9] ; # P
+  %346 = phi i64 [%237, %$27], [%338, %$-9] ; # R
+  %347 = phi i64 [%238, %$27], [%340, %$-9] ; # ->
 ; # (drop *Safe)
-  %353 = inttoptr i64 %60 to i64*
-  %354 = getelementptr i64, i64* %353, i32 1
-  %355 = load i64, i64* %354
-  %356 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %355, i64* %356
+  %348 = inttoptr i64 %55 to i64*
+  %349 = getelementptr i64, i64* %348, i32 1
+  %350 = load i64, i64* %349
+  %351 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %350, i64* %351
   br label %$2
 $2:
-  %357 = phi i64 [%35, %$7], [%42, %$15], [%346, %$32] ; # A
-  %358 = phi i64 [%36, %$7], [%43, %$15], [%347, %$32] ; # B
-  %359 = phi i64 [%37, %$7], [%44, %$15], [%352, %$32] ; # ->
-  ret i64 %359
+  %352 = phi i64 [%30, %$7], [%37, %$12], [%341, %$29] ; # A
+  %353 = phi i64 [%31, %$7], [%38, %$12], [%342, %$29] ; # B
+  %354 = phi i64 [%32, %$7], [%39, %$12], [%347, %$29] ; # ->
+  ret i64 %354
 }
 
 define i64 @mulu(i64, i64) align 8 {
