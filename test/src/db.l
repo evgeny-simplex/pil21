@@ -5,6 +5,9 @@
 ### extern ###
 (test NIL (extern (box)))
 (test *DB (extern "1"))
+(let S "1"
+   (put S 'a 1)
+   (test *DB (extern S)) )
 
 
 ### ext? ###
@@ -161,6 +164,16 @@
    (zap A)
    (test NIL (lieu A))
    (rollback)
+   (test NIL (lieu B))
+   (val B)
+   (test B (lieu B))
+   (test B (ext? B T))
+   (set B 7)
+   (test B (ext? B T))
+   (rollback)
+   (test NIL (lock B))
+   (rollback)
+   (test C (seq A))
    (test (2 . 1) (id B T))
    (test B (id 2 1))
    (test 1 (id B (= 1 2)))
@@ -234,8 +247,18 @@
    (set A 1  B 2)
    (commit)
    (test NIL (dbck))
-   (test 1 (val A)) )
+   (test 1 (val A))
+   (let (X (new T)  Y (new T))
+      (put X NIL T)
+      (put X 'a 1)
+      (put Y NIL 7)
+      (put Y 'a 2)
+      (commit)
+      (rollback)
+      (test '((1 . a)) (getl X))
+      (test '((2 . a)) (getl Y)) ) )
 (pool)
+(test NIL (rollback))
 
 
 ### properties, locks, zap file and commit in a family ###
@@ -286,14 +309,14 @@
       (test T (wait 4000 (not (kids)))) )
    (let P (fork)
       (unless P
-         (wait 8000 (>= *TstCnt 1200))
+         (wait 8000 (>= *TstCnt 4000))
          (tell 0 'setq '*TstCnt *TstCnt)
          (bye) )
-      (let L (make (do 600 (link (new T))))
+      (let L (make (do 2000 (link (new T))))
          (test T (commit 'tstUpd2))
          (mapc zap L)
          (test T (commit 'tstUpd2)) )
-      (test 1200 (wait 4000 (and (>= *TstCnt 1200) *TstCnt)))
+      (test 4000 (wait 4000 (and (>= *TstCnt 4000) *TstCnt)))
       (test T (wait 4000 (not (kids)))) )
    (test C (ext? C 7))
    (test C (ext? C (= 1 1)))
@@ -301,5 +324,105 @@
    (test NIL (lieu 7))
    (test C (touch (car (list C))))
    (test NIL (mark C (= 1 2)))
-   (test (3 . 3) (dbck 1 7)) )
+   (test (3 . 3) (dbck 1 7))
+   (test C (extern (name C)))
+   (test (pack "{" (name C) "}") (pack C))
+   (put A 'x 1)
+   (put A 'x NIL)
+   (put A 'p 1)
+   (put A 'q T)
+   (put A 'r 2)
+   (test 'q (prop A 'q))
+   (test '(1 . p) (prop A 'p))
+   (test 6 (dec C))
+   (rollback)
+   (test T (and (make (maps '((P) (link P)) C)) T))
+   (rollback)
+   (test '(1 . a) (prop C 'a))
+   (rollback)
+   (put C 'x 1)
+   (rollback)
+   (with C (=: x 2))
+   (rollback)
+   (test '(1 . a) (with C (:: a)))
+   (rollback)
+   (test NIL (isa '+TstX C))
+   (rollback)
+   (test NIL (method 'tst> C))
+   (rollback)
+   (test "Bad message" (catch '("Bad message") (send 'tst> C)))
+   (rollback) )
+(pool)
+(test T (pool (tmp "db6")))
+(test T (mark (id 99 1)))
+(let S (id 17 1)
+   (test S (any (sym S)))
+   (test (sym S) (pack "{" (name S) "}")) )
+(pool)
+
+
+### crafted database files ###
+(de tstAdr (F Pos N)
+   (buf P 6
+      (for I 6
+         (byte (+ P (dec I)) (& (>> (* 8 (dec I)) N) 255)) )
+      (%@ "pwrite" 'N F P 6 Pos) ) )
+(de tstDbck (Nm . Prg)
+   (pool (tmp Nm) (0))
+   (let X (new T)
+      (set X (need 100 'x))
+      (commit) )
+   (let (Fn (tmp Nm "@")  F (open Fn)  N (car (info Fn)))
+      (run Prg)
+      (close F) )
+   (prog1 (dbck T) (pool)) )
+(test "Circular free list"
+   (tstDbck "db10"
+      (tstAdr F 192 192)
+      (tstAdr F 0 192) ) )
+(test "Bad chain"
+   (tstDbck "db11"
+      (tstAdr F 192 5) ) )
+(test (5 . 2)
+   (tstDbck "db12"
+      (out (pack "+" Fn) (do 64 (wr 0)))
+      (tstAdr F 6 (+ N 64)) ) )
+(test "Bad count"
+   (tstDbck "db13"
+      (out (pack "+" Fn) (wr 2) (do 63 (wr 0)))
+      (tstAdr F 6 (+ N 64)) ) )
+(pool (tmp "db14") (0))
+(pool)
+(let F (open (tmp "db14@"))
+   (tstAdr F 6 (hex "FFFFFFFFFFC0"))
+   (close F) )
+(test "DB Oversize"
+   (in
+      (list *CMD
+         (pack "-pool \"" (tmp "db14") "\" (0)")
+         "-println (catch '(\"DB Oversize\") (new T))"
+         "-bye" )
+      (read) ) )
+(test "Open error"
+   (in
+      (list *CMD
+         (pack "-pool \"" (tmp "db15") "\"")
+         "-setq *Zap (cons (list (new T)) \"/nonexistent/zap\")"
+         "-println (catch '(\"Open error\") (commit))"
+         "-bye" )
+      (read) ) )
+(out (tmp "db16"))
+(let F (open (tmp "db16"))
+   (test "DB read" (catch '("DB read") (blk F 0)))
+   (close F) )
+(test T (pool (tmp "db8") (0)))
+(let X (new T)
+   (set X (need 2000 'x))
+   (commit)
+   (rollback)
+   (test 2000 (length (val X)))
+   (test "Bad ID" (catch '("Bad ID") (val (id 1 3)))) )
+(let F (open (tmp "db8@"))
+   (test NIL (blk F 2 1))
+   (close F) )
 (pool)
