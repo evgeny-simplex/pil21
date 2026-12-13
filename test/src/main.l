@@ -312,4 +312,7 @@
    (de tstSo (Exp)
       (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
          (line T) ) )
-   (test "-> 3" (tstSo "(+ 1 2)")) )
+   (test "-> 3" (tstSo "(+ 1 2)"))
+   (test "-> NIL"
+      (tstSo
+         (pack "(let F " (in "src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )
