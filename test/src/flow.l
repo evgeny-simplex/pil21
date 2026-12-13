@@ -742,4 +742,4 @@
       (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD
          "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" )
       (line T) ) )
-(test 127 (err "/dev/null" (call "/nonexistent/cmd") @@))
+(test 32512 (err "/dev/null" (call "/nonexistent/cmd") @@))
