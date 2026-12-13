@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [10]
+        n: [9, 10]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -36,17 +36,36 @@ jobs:
             src/ht.ll
             lib/map
       - name: Yield diagnostics
-        if: matrix.n == 10
+        if: matrix.n == 9 || matrix.n == 10
         run: |
           sudo apt-get install -y gdb
           cat > "$RUNNER_TEMP/y1.l" <<'EOF'
-          (println (co 'tstF (co 'tstE (println 'E1 (catch '("Coroutine not found") (yield 1))) (flush) (yield 3 T)) 5))
-          (flush)
-          (println 'main (yield 2 'tstE))
-          (flush)
+          (msg 'start)
+          (setq R
+             (co 'tstF
+                (msg 'F0)
+                (msg 'F1
+                   (co 'tstE
+                      (msg 'E0)
+                      (msg 'E1 (catch '("Coroutine not found") (msg 'E2 (yield 1))))
+                      (msg 'E3 (yield 3 T)) ) )
+                (msg 'F2)
+                5 ) )
+          (msg 'R R)
+          (msg 'Y (yield 2 'tstE))
+          (msg 'end)
           (bye)
           EOF
           gdb -batch -ex run -ex bt --args bin/picolisp "$RUNNER_TEMP/y1.l" 2>&1 | tail -30
+          cat > "$RUNNER_TEMP/y2.l" <<'EOF'
+          (msg 'start)
+          (setq R (co 'tstF (msg 'F1 (co 'tstE (msg 'E1 (yield 1)) (msg 'E2 (yield 3 T)))) 5))
+          (msg 'R R)
+          (msg 'Y (catch '("Coroutine not found") (yield 2 'tstE)))
+          (msg 'end)
+          (bye)
+          EOF
+          gdb -batch -ex run -ex bt --args bin/picolisp "$RUNNER_TEMP/y2.l" 2>&1 | tail -30
       - name: Coroutine overflow diagnostics
         if: matrix.n == 22
         run: |
