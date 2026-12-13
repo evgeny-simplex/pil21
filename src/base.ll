@@ -134231,14 +134231,14 @@ $1:
 ; # (let R (boxFloat Val Scl) (unless R (let X (setq R (save (boxNum ...
 ; # (boxFloat Val Scl)
   %2 = call i64 @boxFloat(i32 %0, i64 %1)
-; # (unless R (let X (setq R (save (boxNum (val Fdigit)))) (until (bo...
+; # (unless R (let X (setq R (save (boxNum (val Fdigit)))) (set (big ...
   %3 = icmp ne i64 %2, 0
   br i1 %3, label %$3, label %$2
 $2:
   %4 = phi i32 [%0, %$1] ; # Val
   %5 = phi i64 [%1, %$1] ; # Scl
   %6 = phi i64 [%2, %$1] ; # R
-; # (let X (setq R (save (boxNum (val Fdigit)))) (until (boxFlt) (set...
+; # (let X (setq R (save (boxNum (val Fdigit)))) (set (big X) (boxFlt...
 ; # (val Fdigit)
   %7 = load i64, i64* @Fdigit
 ; # (boxNum (val Fdigit))
@@ -134255,86 +134255,57 @@ $2:
   store i64 %10, i64* %15
   %16 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
   store i64 %12, i64* %16
-; # (until (boxFlt) (setq X (set (big X) (boxNum (val Fdigit)))))
-  br label %$4
-$4:
-  %17 = phi i32 [%4, %$2], [%23, %$5] ; # Val
-  %18 = phi i64 [%5, %$2], [%24, %$5] ; # Scl
-  %19 = phi i64 [%8, %$2], [%25, %$5] ; # R
-  %20 = phi i64 [%8, %$2], [%29, %$5] ; # X
+; # (set (big X) (boxFlt))
+; # (big X)
+  %17 = add i64 %8, 4
 ; # (boxFlt)
-  %21 = call i64 @boxFlt()
-  %22 = icmp ne i64 %21, 0
-  br i1 %22, label %$6, label %$5
-$5:
-  %23 = phi i32 [%17, %$4] ; # Val
-  %24 = phi i64 [%18, %$4] ; # Scl
-  %25 = phi i64 [%19, %$4] ; # R
-  %26 = phi i64 [%20, %$4] ; # X
-; # (set (big X) (boxNum (val Fdigit)))
-; # (big X)
-  %27 = add i64 %26, 4
-; # (val Fdigit)
-  %28 = load i64, i64* @Fdigit
-; # (boxNum (val Fdigit))
-  %29 = call i64 @boxNum(i64 %28)
-  %30 = inttoptr i64 %27 to i64*
-  store i64 %29, i64* %30
-  br label %$4
-$6:
-  %31 = phi i32 [%17, %$4] ; # Val
-  %32 = phi i64 [%18, %$4] ; # Scl
-  %33 = phi i64 [%19, %$4] ; # R
-  %34 = phi i64 [%20, %$4] ; # X
-; # (set (big X) @)
-; # (big X)
-  %35 = add i64 %34, 4
-  %36 = inttoptr i64 %35 to i64*
-  store i64 %21, i64* %36
+  %18 = call i64 @boxFlt()
+  %19 = inttoptr i64 %17 to i64*
+  store i64 %18, i64* %19
 ; # (drop *Safe)
-  %37 = inttoptr i64 %12 to i64*
-  %38 = getelementptr i64, i64* %37, i32 1
-  %39 = load i64, i64* %38
-  %40 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %39, i64* %40
+  %20 = inttoptr i64 %12 to i64*
+  %21 = getelementptr i64, i64* %20, i32 1
+  %22 = load i64, i64* %21
+  %23 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %22, i64* %23
   br label %$3
 $3:
-  %41 = phi i32 [%0, %$1], [%31, %$6] ; # Val
-  %42 = phi i64 [%1, %$1], [%32, %$6] ; # Scl
-  %43 = phi i64 [%2, %$1], [%33, %$6] ; # R
+  %24 = phi i32 [%0, %$1], [%4, %$2] ; # Val
+  %25 = phi i64 [%1, %$1], [%5, %$2] ; # Scl
+  %26 = phi i64 [%2, %$1], [%8, %$2] ; # R
 ; # (if (val Fsign) (neg R) R)
 ; # (val Fsign)
-  %44 = load i1, i1* @Fsign
-  br i1 %44, label %$7, label %$8
-$7:
-  %45 = phi i32 [%41, %$3] ; # Val
-  %46 = phi i64 [%42, %$3] ; # Scl
-  %47 = phi i64 [%43, %$3] ; # R
+  %27 = load i1, i1* @Fsign
+  br i1 %27, label %$4, label %$5
+$4:
+  %28 = phi i32 [%24, %$3] ; # Val
+  %29 = phi i64 [%25, %$3] ; # Scl
+  %30 = phi i64 [%26, %$3] ; # R
 ; # (neg R)
-  %48 = icmp eq i64 %47, 2
-  br i1 %48, label %$10, label %$11
-$10:
-  %49 = phi i64 [%47, %$7] ; # N
-  br label %$12
-$11:
-  %50 = phi i64 [%47, %$7] ; # N
-  %51 = xor i64 %50, 8
-  br label %$12
-$12:
-  %52 = phi i64 [%49, %$10], [%50, %$11] ; # N
-  %53 = phi i64 [%49, %$10], [%51, %$11] ; # ->
+  %31 = icmp eq i64 %30, 2
+  br i1 %31, label %$7, label %$8
+$7:
+  %32 = phi i64 [%30, %$4] ; # N
   br label %$9
 $8:
-  %54 = phi i32 [%41, %$3] ; # Val
-  %55 = phi i64 [%42, %$3] ; # Scl
-  %56 = phi i64 [%43, %$3] ; # R
+  %33 = phi i64 [%30, %$4] ; # N
+  %34 = xor i64 %33, 8
   br label %$9
 $9:
-  %57 = phi i32 [%45, %$12], [%54, %$8] ; # Val
-  %58 = phi i64 [%46, %$12], [%55, %$8] ; # Scl
-  %59 = phi i64 [%47, %$12], [%56, %$8] ; # R
-  %60 = phi i64 [%53, %$12], [%56, %$8] ; # ->
-  ret i64 %60
+  %35 = phi i64 [%32, %$7], [%33, %$8] ; # N
+  %36 = phi i64 [%32, %$7], [%34, %$8] ; # ->
+  br label %$6
+$5:
+  %37 = phi i32 [%24, %$3] ; # Val
+  %38 = phi i64 [%25, %$3] ; # Scl
+  %39 = phi i64 [%26, %$3] ; # R
+  br label %$6
+$6:
+  %40 = phi i32 [%28, %$9], [%37, %$5] ; # Val
+  %41 = phi i64 [%29, %$9], [%38, %$5] ; # Scl
+  %42 = phi i64 [%30, %$9], [%39, %$5] ; # R
+  %43 = phi i64 [%36, %$9], [%39, %$5] ; # ->
+  ret i64 %43
 }
 
 define i64 @natRetDouble(i64, i64) align 8 {

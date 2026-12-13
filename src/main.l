@@ -1350,9 +1350,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (let R (boxFloat Val Scl)
       (unless R
          (let X (setq R (save (boxNum (val Fdigit))))
-            (until (boxFlt)
-               (setq X (set (big X) (boxNum (val Fdigit)))) )
-            (set (big X) @) ) )
+            (set (big X) (boxFlt)) ) )
       (if (val Fsign) (neg R) R) ) )
 
 (de natRetDouble ((i64 . Val) (i64 . Scl))
