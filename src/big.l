@@ -808,7 +808,7 @@
 # Decrement a (signed) number
 (de decs (A)
    (if (sign? A)
-      (neg (addu (pos A) ONE))
+      (any (x| (addu (pos A) ONE) 8))
       (subu A ONE) ) )
 
 # Add two (signed) numbers

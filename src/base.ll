@@ -15933,7 +15933,7 @@ $4:
 
 define i64 @decs(i64) align 8 {
 $1:
-; # (if (sign? A) (neg (addu (pos A) ONE)) (subu A ONE))
+; # (if (sign? A) (any (x| (addu (pos A) ONE) 8)) (subu A ONE))
 ; # (sign? A)
   %1 = and i64 %0, 8
   %2 = icmp ne i64 %1, 0
@@ -15944,29 +15944,19 @@ $2:
   %4 = and i64 %3, -9
 ; # (addu (pos A) ONE)
   %5 = call i64 @addu(i64 %4, i64 18)
-; # (neg (addu (pos A) ONE))
-  %6 = icmp eq i64 %5, 2
-  br i1 %6, label %$5, label %$6
-$5:
-  %7 = phi i64 [%5, %$2] ; # N
-  br label %$7
-$6:
-  %8 = phi i64 [%5, %$2] ; # N
-  %9 = xor i64 %8, 8
-  br label %$7
-$7:
-  %10 = phi i64 [%7, %$5], [%8, %$6] ; # N
-  %11 = phi i64 [%7, %$5], [%9, %$6] ; # ->
+; # (x| (addu (pos A) ONE) 8)
+  %6 = xor i64 %5, 8
+; # (any (x| (addu (pos A) ONE) 8))
   br label %$4
 $3:
-  %12 = phi i64 [%0, %$1] ; # A
+  %7 = phi i64 [%0, %$1] ; # A
 ; # (subu A ONE)
-  %13 = call i64 @subu(i64 %12, i64 18)
+  %8 = call i64 @subu(i64 %7, i64 18)
   br label %$4
 $4:
-  %14 = phi i64 [%3, %$7], [%12, %$3] ; # A
-  %15 = phi i64 [%11, %$7], [%13, %$3] ; # ->
-  ret i64 %15
+  %9 = phi i64 [%3, %$2], [%7, %$3] ; # A
+  %10 = phi i64 [%6, %$2], [%8, %$3] ; # ->
+  ret i64 %10
 }
 
 define i64 @adds(i64, i64) align 8 {
