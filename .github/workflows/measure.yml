@@ -4,6 +4,10 @@ on: [push]
 
 jobs:
   measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +25,8 @@ jobs:
              echo "MEASURED $sha $(cat cov/functions) $(cat cov/blocks)"
              cp cov/missed.txt "$RUNNER_TEMP/missed.txt"
           done
+          grep -m1 "model name" /proc/cpuinfo
       - uses: actions/upload-artifact@v4
         with:
-          name: missed
+          name: missed-${{ matrix.n }}
           path: ${{ runner.temp }}/missed.txt
