@@ -428,14 +428,14 @@
 (let L (list 1 2 3)
    (con (cddr L) (cdr L))
    (test "(1 . (2 3 .))" (sym L)) )
-(test T (pre? "priv~" (sym (symbols '(priv) (any "tstPrv")))))
+(test "priv~tstPrv" (sym (symbols '(priv) (any "tstPrv"))))
 (out (tmp "prin") (prin '{A1} "x" 12))
 (test "{A1}x12" (in (tmp "prin") (line T)))
 (out (tmp "rd") (wr 1 2 3 4 5 6 7 8 9 (+ 1 9)))
 (in (tmp "rd")
    (test 258 (rd 2))
    (test 1027 (rd -2))
-   (test 21542142473 (rd (+ 2 3)))
+   (test 21575960585 (rd (+ 2 3)))
    (test 10 (rd 1))
    (test NIL (rd 1)) )
 (let N 2
@@ -445,7 +445,7 @@
 (test 7 (any 7))
 (test NIL (char 0))
 (out (tmp "tok") (prin "a_b.c d"))
-(test "a_b.c" (in (tmp "tok") (read (pack "_") (pack "."))))
+(test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))
 
 
 ### REPL on a pseudo terminal ###
