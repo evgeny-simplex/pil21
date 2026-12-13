@@ -1,3 +1,4 @@
+(msg 'llabs " " (native "@" "llabs" 'N (- (** 2 61))))
 (let P (native "@" "malloc" 'P 8)
    (byte P 7)
    (msg 'malloc " " P " " (- P (** 2 64)))

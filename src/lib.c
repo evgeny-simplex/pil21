@@ -503,7 +503,7 @@ any name(any x) {
 }
 
 any number(any x) {
-   any n = cnt(x)? x >> 4 : val(dig(x));
+   any n = cnt(x)? x >> 4 : val(dig(x & ~8));
    return sign(x)? -n : n;
 }
 

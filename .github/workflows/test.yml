@@ -19,7 +19,6 @@ jobs:
           make -C src -B base.ll ext.ll ht.ll
           make -C src
           cc -shared -fPIC -o "$RUNNER_TEMP/tag.so" test/tag.c -ldl
-          grep -n -A40 "^define i64 @xCnt64" src/base.ll | head -60
       - name: Experiments
         run: |
           set +e
@@ -29,3 +28,27 @@ jobs:
           echo "== heap"
           LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/neg.l 2>&1
           echo "STATUS $?"
+          echo "== tbi heap"
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
+          echo "STATUS $?"
+          echo "== tbi heap and stack"
+          TAG_STACK=1 LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
+          echo "STATUS $?"
+      - name: Suite on a tagged heap
+        if: runner.arch == 'ARM64'
+        run: |
+          set +e
+          gdb -batch -ex "set startup-with-shell off" -ex "set environment LD_PRELOAD $RUNNER_TEMP/tag.so" \
+             -ex run -ex bt -ex "info registers" -ex "x/6i \$pc-12" \
+             --args bin/picolisp ./lib.l @ext.l .github/keepgoing.l lib/test.l -bye + > heap.txt 2>&1
+          grep -a FAILED heap.txt | grep -av "(@@)) FAILED"
+          tail -80 heap.txt
+      - name: Suite on a tagged heap and stack
+        if: runner.arch == 'ARM64'
+        run: |
+          set +e
+          gdb -batch -ex "set startup-with-shell off" -ex "set environment LD_PRELOAD $RUNNER_TEMP/tag.so" \
+             -ex "set environment TAG_STACK 1" -ex run -ex bt -ex "info registers" -ex "x/6i \$pc-12" \
+             --args bin/picolisp ./lib.l @ext.l .github/keepgoing.l lib/test.l -bye + > stack.txt 2>&1
+          grep -a FAILED stack.txt | grep -av "(@@)) FAILED"
+          tail -80 stack.txt

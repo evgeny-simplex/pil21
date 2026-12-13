@@ -414,7 +414,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (let N
       (if (cnt? (needNum Exe X))
          (int @)
-         (val (dig @)) )
+         (val (dig (& @ -9))) )
       (if (sign? X) (- N) N) ) )
 
 (de evLst (Exe)
