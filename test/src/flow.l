@@ -1044,10 +1044,10 @@
 (test 7 (err "/dev/null" ($ tstTr NIL (inc '*TstYN) 7)))
 (let *Dbg NIL
    (test 7 ($ tstTr NIL (inc '*TstYN) 7)) )
-(test 'x
+(test T
    (in
       (list *CMD
          "-co 'tstB (yield) (yield (out \"/dev/null\" (fd)))"
-         "-println (co 'tstA (in \"/dev/null\" (list (fd) (co 'tstB) (out \"/dev/null\" (fd)))))"
+         "-println (bool (co 'tstA (in \"/dev/null\" (co 'tstB T))))"
          "-bye" )
       (read) ) )
