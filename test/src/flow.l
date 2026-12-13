@@ -484,6 +484,9 @@
    (prinl "(call \"sh\" \"-c\" \"echo stopped >&2; ls -l /proc/$PPID/fd\")")
    (prinl "(msg 'restored)")
    (prinl "(bye)") )
+(prinl "CMD " *CMD " FILE " (tmp "coErr.l"))
+(prinl "STATUS " (call "sh" "-c" (pack *CMD " " (tmp "coErr.l") " >" (tmp "coErr.out") " 2>&1")) " " @@)
+(prinl "OUT " (in (tmp "coErr.out") (till NIL T)))
 (test NIL
    (prinl
       (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
