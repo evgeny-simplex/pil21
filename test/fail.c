@@ -92,8 +92,15 @@ int fsync(int fd) {
 }
 
 size_t fread(void *buf, size_t siz, size_t n, FILE *fp) {
+   size_t r;
+
    REAL(fread);
-   return failing("fread", -1)? 0 : real(buf, siz, n, fp);
+   if (failing("fread", -1))
+      return 0;
+   r = real(buf, siz, n, fp);
+   if (failing("freadBad", -1))
+      memset(buf, 0x7E, siz * r);
+   return r;
 }
 
 size_t fwrite(const void *buf, size_t siz, size_t n, FILE *fp) {
