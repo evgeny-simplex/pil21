@@ -86,22 +86,6 @@ void *dlopen(const char *lib, int flags) {
    return tag(real(lib, flags));
 }
 
-void *dlsym(void *lib, const char *sym) {
-   static void *(*real)(void*, const char*);
-
-   if (!real)
-      real = dlvsym(RTLD_NEXT, "dlsym", "GLIBC_2.34");
-   return real(lib == RTLD_DEFAULT || lib == RTLD_NEXT? lib : untag(lib), sym);
-}
-
-int dlclose(void *lib) {
-   static int (*real)(void*);
-
-   if (!real)
-      real = dlsym(RTLD_NEXT, "dlclose");
-   return real(untag(lib));
-}
-
 static int (*Main)(int, char**, char**);
 static int Ac, Rc;
 static char **Av, **Env;

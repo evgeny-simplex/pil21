@@ -1,0 +1,6 @@
+(msg 'adr " " (adr 'abc))
+(msg 'dbg " " (native "@" "dbg" 'N 7 (adr 'abc)))
+(msg 'abs " " (native "@" "abs" 'I -5))
+(setq L "libc.so.6")
+(msg 'labs " " (native L "abs" 'I -5) " " (val L))
+(bye)

@@ -28,6 +28,9 @@ jobs:
           echo "== heap"
           LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/neg.l 2>&1
           echo "STATUS $?"
+          echo "== dbg"
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/dbg.l 2>&1
+          echo "STATUS $?"
           echo "== tbi heap"
           LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
           echo "STATUS $?"
