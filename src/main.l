@@ -104,7 +104,7 @@ _getStdin _putStdout)
                (unless (== Src Dst)
                   (stop Src)
                   (let Crt: (coroutine (set $Current Dst))
-                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
                      (set $At (Crt: at))
                      (Crt: at 0) ) ) )  # Running
             (getCaEnv (Ca:))
@@ -129,7 +129,7 @@ _getStdin _putStdout)
          (unless (== Src Dst)
             (stop Src)
             (let Crt: (coroutine (set $Current Dst))
-               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
                (getCrtEnv (Crt:))
                (set $At (Crt: at))
                (Crt: at 0) ) ) ) ) )  # Running
@@ -263,12 +263,14 @@ _getStdin _putStdout)
       (set $Protect 0) ) )
 
 # Error handling
-(local) (pushOutFile err stkErr argErr cntErr numErr symErr charErr extErr
+(local) (pushOutFile restoreTree err stkErr argErr cntErr numErr symErr charErr extErr
 atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 
 (de void pushOutFile (i8* i8* i32))
+(de void restoreTree ())
 
 (de NIL err (Exe X (i8* . Fmt) (i8* . Arg))
+   (restoreTree)
    (set $Up (if Exe @ $Nil))
    (when X
       (link (push X NIL)) )  # Save
@@ -286,7 +288,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                               (unless (val $StkLimit)
                                  (set $StkLimit
                                     (if (val $Current)
-                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 6))
+                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 4))
                                        (val $SysStkLimit) ) ) )
                               (unwind (Ca:))
                               (set $Ret
@@ -409,9 +411,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (xCnt Exe (eval (car X))) )
 
 (de i64 xCnt64 (Exe X)
-   (if (cnt? (needNum Exe X))
-      (int @)
-      (val (dig @)) ) )
+   (let N
+      (if (cnt? (needNum Exe X))
+         (int @)
+         (val (dig (& @ -9))) )
+      (if (sign? X) (- N) N) ) )
 
 (de evLst (Exe)
    (let X (eval (car Exe))
@@ -896,7 +900,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                               (A
                                  (if (cnt? NmX)
                                     (prog1
-                                       (shr (shl (name NmX) 2) 6)  # Clear status bits
+                                       (shr (shl NmX 2) 6)  # Clear status bits
                                        (setq NmX 0) )
                                     (prog1
                                        (val (dig NmX))  # Next digit
@@ -904,7 +908,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                                  B
                                  (if (cnt? NmY)
                                     (prog1
-                                       (shr (shl (name NmY) 2) 6)  # Clear status bits
+                                       (shr (shl NmY 2) 6)  # Clear status bits
                                        (setq NmY 0) )
                                     (prog1
                                        (val (dig NmY))  # Next digit
@@ -1318,7 +1322,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                      (let N
                         (if (cnt? X)
                            (int @)
-                           (val (dig @)) )
+                           (val (dig (& @ -9))) )
                         (when (sign? X)
                            (setq N (- N)) )
                         (case Siz
@@ -1350,9 +1354,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (let R (boxFloat Val Scl)
       (unless R
          (let X (setq R (save (boxNum (val Fdigit))))
-            (until (boxFlt)
-               (setq X (set (big X) (boxNum (val Fdigit)))) )
-            (set (big X) @) ) )
+            (set (big X) (boxFlt)) ) )
       (if (val Fsign) (neg R) R) ) )
 
 (de natRetDouble ((i64 . Val) (i64 . Scl))
@@ -1698,8 +1700,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 # (adr 'num) -> var
 (de _Adr (Exe)
    (cond
-      ((cnt? (eval (cadr Exe))) (int @))  # Make 'var'
-      ((big? @) (val (dig @)))
+      ((num? (eval (cadr Exe))) (xCnt64 Exe @))  # Make 'var'
       (T (box64 @)) ) )  # Make 'num'
 
 # (byte 'num ['cnt]) -> cnt
@@ -1980,7 +1981,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
    (if (setjmp SoRst)
       YES
-      (stack (ofs Stk Siz))
+      (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
       (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
       (init Ac Av)
       (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
