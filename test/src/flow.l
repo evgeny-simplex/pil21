@@ -993,9 +993,24 @@
                   (flush)
                   4 ) ) )
          (flush)
-         (co 'tstC)
+         (msg 'beforeStop)
+         (msg (catch '(NIL) (co 'tstC)))
+         (msg 'afterStop)
          (println 'stoppedC) (flush)
-         (yield 9 'tstD)
-         (println 'end) ) ) )
+         (msg (catch '(NIL) (yield 9 'tstD)))
+         (msg 'end) ) ) )
+(out (tmp "coorg2.l")
+   (mapc println
+      '((msg 'start)
+         (msg (co 'tstC (co 'tstA (co 'tstD (yield 1 T) 2) (msg (catch '(NIL) (yield 3))) 4)))
+         (msg 'beforeStop)
+         (msg (catch '(NIL) (co 'tstC)))
+         (msg 'afterStop)
+         (msg (catch '(NIL) (yield 9 'tstD)))
+         (msg 'end) ) ) )
 (test 'x
-   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (tmp "coorg.l")) (till NIL T)) )
+   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (pack *PWD "/lib.l") (tmp "coorg2.l")) (till NIL T)) )
+(test 'x
+   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (pack *PWD "/lib.l") "-load" (tmp "coorg2.l") "-bye") (till NIL T)) )
+(test 'x
+   (in (list "sh" "-c" "\"$0\" \"$@\" 2>&1; echo STATUS $?" *CMD (pack *PWD "/lib.l") (tmp "coorg.l")) (till NIL T)) )
