@@ -660,7 +660,7 @@
                (extNm 0 (int Y))
                (extNm (dec (i32 (int Y))) (xCnt Exe @)) ) )
          (needSymb Exe Y)
-         (unless (sym? (val (tail (needSymb Exe Y))))
+         (unless (sym? (val (tail Y)))
             (extErr Exe Y) )
          (let
             (Nm (name (& (val (tail Y)) -9))
