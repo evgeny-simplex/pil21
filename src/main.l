@@ -411,9 +411,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (xCnt Exe (eval (car X))) )
 
 (de i64 xCnt64 (Exe X)
-   (if (cnt? (needNum Exe X))
-      (int @)
-      (val (dig @)) ) )
+   (let N
+      (if (cnt? (needNum Exe X))
+         (int @)
+         (val (dig @)) )
+      (if (sign? X) (- N) N) ) )
 
 (de evLst (Exe)
    (let X (eval (car Exe))

@@ -3,9 +3,9 @@
 (setq L "libc.so.6")
 (native L "abs" 'I -5)
 (println 'handle (val L) (> (val L) (** 2 60)))
-(let F "abs"
-   (native "@" F 'I -5)
-   (println 'ffi (val F) (> (val F) (** 2 60))) )
+(setq F "abs")
+(native "@" F 'I -5)
+(println 'ffi (val F) (> (val F) (** 2 60)))
 (buf B 8
    (println 'buf B (> B (** 2 60))) )
 (let C (native "@" "dlsym" 'P 0 "cbFuns")
