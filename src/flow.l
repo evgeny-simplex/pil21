@@ -1306,6 +1306,8 @@
                                     (coErr Exe Tag) )
                                  (: 1
                                     (let P ((coroutine Crt) (env $ErrFrames i8*))  # Close ErrFrames
+                                       (when P
+                                          (dup2 ((ctFrame P) fd) 2) )
                                        (while P
                                           (let Err: (ctFrame P)
                                              (when (ge0 (Err: fd))

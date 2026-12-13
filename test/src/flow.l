@@ -476,6 +476,14 @@
                   (yield (link 1))
                   (yield (link 2))
                   (yield (link 3)) ) ) ) ) ) )
+(out (tmp "coErr.l")
+   (prinl "(co 'tstCoErr (err \"/dev/null\" (yield 1)))")
+   (prinl "(co 'tstCoErr)")
+   (prinl "(out 2 (prinl \"restored\"))")
+   (prinl "(bye)") )
+(test "restored"
+   (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
+      (line T) ) )
 
 
 ### exec ###
