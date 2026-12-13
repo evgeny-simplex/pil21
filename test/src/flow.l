@@ -1003,3 +1003,51 @@
 (test '("5" "\"Coroutine not found\"" "tstC -- Coroutine not found")
    (let L (in (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD (tmp "coorg.l")) (make (while (line T) (link @))))
       (list (car L) (cadr L) (last L)) ) )
+(let X (box)
+   (set X '(+TstA . 7))
+   (test NIL (type X)) )
+(class +TstSa)
+(dm tstsa> () 1)
+(class +TstSb)
+(class +TstSc +TstSb +TstSa)
+(dm tstsa> () (+ 10 (super)))
+(test 11 (tstsa> (new '(+TstSc))))
+(class +TstEa)
+(dm tstea> () (list 'a (extra)))
+(class +TstEb)
+(class +TstEc)
+(dm tstea> () 'c)
+(test '(a c) (tstea> (new '(+TstEa +TstEb +TstEc))))
+(class +TstG1)
+(dm tstg> () (list 1 (extra)))
+(class +TstG2 +TstG1)
+(class +TstG3)
+(class +TstG4)
+(dm tstg> () 4)
+(test (1 4) (tstg> (new '(+TstG2 +TstG3 +TstG4))))
+(test "Bad extra" (catch '("Bad extra") (tstg> (new '(+TstG2)))))
+(test 3 (bind 'A (+ 1 2)))
+(test 7
+   (in
+      (list *CMD
+         "-let W (list 'wait 200 NIL) (setq *Sig1 (list (list 'set (lit (cddr W)) 7))) (call \"sh\" \"-c\" (pack \"(sleep 0.05; kill -USR1 \" *Pid \") &\")) (println (eval W))"
+         "-bye" )
+      (read) ) )
+(test NIL (in (tmp "coorg.l") (ipid)))
+(test NIL (out (tmp "opid") (opid)))
+(setq *TstYN 0)
+(test 1 (co 'tstY2 (yield 1 NIL (inc '*TstYN) 7)))
+(test 1 *TstYN)
+(test 1 (co 'tstY3 (yield 1 NIL *TstYN)))
+(co 'tstY2)
+(co 'tstY3)
+(test 7 (err "/dev/null" ($ tstTr NIL (inc '*TstYN) 7)))
+(let *Dbg NIL
+   (test 7 ($ tstTr NIL (inc '*TstYN) 7)) )
+(test T
+   (in
+      (list *CMD
+         "-co 'tstB (yield) (yield (out \"/dev/null\" (fd)))"
+         "-println (bool (co 'tstA (in \"/dev/null\" (co 'tstB T))))"
+         "-bye" )
+      (read) ) )
