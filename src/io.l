@@ -247,7 +247,7 @@ selectErr)
          (flush (val (ofs A I)))
          (inc 'I) ) ) )
 
-(local) (stdinByte getBinary binRead)
+(local) (stdinByte getBinary binRead0 binRead)
 
 (de i32 stdinByte ()
    (let In: (inFile (val (val $InFiles)))  # Stdin
@@ -272,8 +272,10 @@ selectErr)
       (In: ix (+ I 1))
       (i32 (val (ofs (In: (buf)) I))) ) )
 
+(de binRead ())
+
 # Read binary PLIO expression
-(de binRead ()
+(de binRead0 ()
    (case (call $GetBin)
       (NIX $Nil)  # NIL
       (BEG
@@ -281,12 +283,16 @@ selectErr)
             0
             (let (X (cons @ $Nil)  R (save X))
                (loop
-                  (? (=0 (binRead)) @)
+                  (? (=0 (binRead0)) @)
                   (? (== @ END) R)
                   (? (== @ -ZERO)  # DOT
-                     (ifn (binRead)
+                     (ifn (binRead0)
                         0
-                        (set 2 X (if (== @ END) R @))
+                        (set 2 X
+                           (cond
+                              ((== @ END) R)
+                              ((== @ -ZERO) $Nil)
+                              (T @) ) )
                         R ) )
                   (setq X (set 2 X (cons @ $Nil))) ) ) ) )
       (DOT -ZERO)  # DOT -> -ZERO
@@ -365,6 +371,10 @@ selectErr)
                                                    (| N (shl N 12))
                                                    (hex "000FF000FF000000") ) ) ) ) )  # Mask file number
                                     (extern Nm) ) ) ) ) ) ) ) ) ) ) ) )
+
+(de binRead ()
+   (let X (binRead0)
+      (if (or (== X END) (== X -ZERO)) $Nil X) ) )
 
 (local) (prCnt binPrint pr putTell prTell tellBeg tellEnd unsync)
 
