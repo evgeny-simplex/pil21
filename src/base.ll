@@ -12690,146 +12690,125 @@ $12:
   %38 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %36, i64 16)
   %39 = extractvalue {i64, i1} %38, 1
   %40 = extractvalue {i64, i1} %38, 0
-; # (if @@ (sign (cnt (- N))) (zapZero (consNum N B)))
-  br i1 %39, label %$13, label %$14
-$13:
-  %41 = phi i64 [%40, %$12] ; # B
-  %42 = phi i64 [%37, %$12] ; # N
-; # (- N)
-  %43 = sub i64 0, %42
-; # (cnt (- N))
-  %44 = shl i64 %43, 4
-  %45 = or i64 %44, 2
-; # (sign (cnt (- N)))
-  %46 = or i64 %45, 8
-  br label %$15
-$14:
-  %47 = phi i64 [%40, %$12] ; # B
-  %48 = phi i64 [%37, %$12] ; # N
 ; # (consNum N B)
-  %49 = call i64 @consNum(i64 %48, i64 %47)
+  %41 = call i64 @consNum(i64 %37, i64 %40)
 ; # (zapZero (consNum N B))
-  %50 = call i64 @zapZero(i64 %49)
-  br label %$15
-$15:
-  %51 = phi i64 [%41, %$13], [%47, %$14] ; # B
-  %52 = phi i64 [%42, %$13], [%48, %$14] ; # N
-  %53 = phi i64 [%46, %$13], [%50, %$14] ; # ->
+  %42 = call i64 @zapZero(i64 %41)
   br label %$2
 $11:
-  %54 = phi i64 [%32, %$3] ; # B
-  %55 = phi i64 [%33, %$3] ; # N
+  %43 = phi i64 [%32, %$3] ; # B
+  %44 = phi i64 [%33, %$3] ; # N
 ; # (let (P (boxNum N B) R (save P)) (loop (setq N (sub (val (dig B))...
 ; # (boxNum N B)
-  %56 = call i64 @boxNum(i64 %55)
+  %45 = call i64 @boxNum(i64 %44)
 ; # (save P)
-  %57 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  %58 = load i64, i64* %57
-  %59 = alloca i64, i64 2, align 16
-  %60 = ptrtoint i64* %59 to i64
-  %61 = inttoptr i64 %60 to i64*
-  store i64 %56, i64* %61
-  %62 = add i64 %60, 8
-  %63 = inttoptr i64 %62 to i64*
-  store i64 %58, i64* %63
-  %64 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %60, i64* %64
+  %46 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  %47 = load i64, i64* %46
+  %48 = alloca i64, i64 2, align 16
+  %49 = ptrtoint i64* %48 to i64
+  %50 = inttoptr i64 %49 to i64*
+  store i64 %45, i64* %50
+  %51 = add i64 %49, 8
+  %52 = inttoptr i64 %51 to i64*
+  store i64 %47, i64* %52
+  %53 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %49, i64* %53
 ; # (loop (setq N (sub (val (dig B)) 1) B (val (big B))) (? (not @@) ...
-  br label %$16
-$16:
-  %65 = phi i64 [%54, %$11], [%104, %$20] ; # B
-  %66 = phi i64 [%55, %$11], [%105, %$20] ; # N
-  %67 = phi i64 [%56, %$11], [%106, %$20] ; # P
-  %68 = phi i64 [%56, %$11], [%107, %$20] ; # R
+  br label %$13
+$13:
+  %54 = phi i64 [%43, %$11], [%93, %$17] ; # B
+  %55 = phi i64 [%44, %$11], [%94, %$17] ; # N
+  %56 = phi i64 [%45, %$11], [%95, %$17] ; # P
+  %57 = phi i64 [%45, %$11], [%96, %$17] ; # R
 ; # (dig B)
-  %69 = add i64 %65, -4
+  %58 = add i64 %54, -4
 ; # (val (dig B))
-  %70 = inttoptr i64 %69 to i64*
-  %71 = load i64, i64* %70
+  %59 = inttoptr i64 %58 to i64*
+  %60 = load i64, i64* %59
 ; # (sub (val (dig B)) 1)
-  %72 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %71, i64 1)
-  %73 = extractvalue {i64, i1} %72, 1
-  %74 = extractvalue {i64, i1} %72, 0
+  %61 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %60, i64 1)
+  %62 = extractvalue {i64, i1} %61, 1
+  %63 = extractvalue {i64, i1} %61, 0
 ; # (big B)
-  %75 = add i64 %65, 4
+  %64 = add i64 %54, 4
 ; # (val (big B))
-  %76 = inttoptr i64 %75 to i64*
-  %77 = load i64, i64* %76
+  %65 = inttoptr i64 %64 to i64*
+  %66 = load i64, i64* %65
 ; # (? (not @@) (set (big P) (consNum N B)))
 ; # (not @@)
-  %78 = icmp eq i1 %73, 0
-  br i1 %78, label %$19, label %$17
-$19:
-  %79 = phi i64 [%77, %$16] ; # B
-  %80 = phi i64 [%74, %$16] ; # N
-  %81 = phi i64 [%67, %$16] ; # P
-  %82 = phi i64 [%68, %$16] ; # R
+  %67 = icmp eq i1 %62, 0
+  br i1 %67, label %$16, label %$14
+$16:
+  %68 = phi i64 [%66, %$13] ; # B
+  %69 = phi i64 [%63, %$13] ; # N
+  %70 = phi i64 [%56, %$13] ; # P
+  %71 = phi i64 [%57, %$13] ; # R
 ; # (set (big P) (consNum N B))
 ; # (big P)
-  %83 = add i64 %81, 4
+  %72 = add i64 %70, 4
 ; # (consNum N B)
-  %84 = call i64 @consNum(i64 %80, i64 %79)
-  %85 = inttoptr i64 %83 to i64*
-  store i64 %84, i64* %85
-  br label %$18
-$17:
-  %86 = phi i64 [%77, %$16] ; # B
-  %87 = phi i64 [%74, %$16] ; # N
-  %88 = phi i64 [%67, %$16] ; # P
-  %89 = phi i64 [%68, %$16] ; # R
+  %73 = call i64 @consNum(i64 %69, i64 %68)
+  %74 = inttoptr i64 %72 to i64*
+  store i64 %73, i64* %74
+  br label %$15
+$14:
+  %75 = phi i64 [%66, %$13] ; # B
+  %76 = phi i64 [%63, %$13] ; # N
+  %77 = phi i64 [%56, %$13] ; # P
+  %78 = phi i64 [%57, %$13] ; # R
 ; # (set (big P) (consNum N B))
 ; # (big P)
-  %90 = add i64 %88, 4
+  %79 = add i64 %77, 4
 ; # (consNum N B)
-  %91 = call i64 @consNum(i64 %87, i64 %86)
-  %92 = inttoptr i64 %90 to i64*
-  store i64 %91, i64* %92
+  %80 = call i64 @consNum(i64 %76, i64 %75)
+  %81 = inttoptr i64 %79 to i64*
+  store i64 %80, i64* %81
 ; # (? (cnt? B) (set (big P) (sub B (hex "10"))))
 ; # (cnt? B)
-  %93 = and i64 %86, 2
-  %94 = icmp ne i64 %93, 0
-  br i1 %94, label %$21, label %$20
-$21:
-  %95 = phi i64 [%86, %$17] ; # B
-  %96 = phi i64 [%87, %$17] ; # N
-  %97 = phi i64 [%91, %$17] ; # P
-  %98 = phi i64 [%89, %$17] ; # R
+  %82 = and i64 %75, 2
+  %83 = icmp ne i64 %82, 0
+  br i1 %83, label %$18, label %$17
+$18:
+  %84 = phi i64 [%75, %$14] ; # B
+  %85 = phi i64 [%76, %$14] ; # N
+  %86 = phi i64 [%80, %$14] ; # P
+  %87 = phi i64 [%78, %$14] ; # R
 ; # (set (big P) (sub B (hex "10")))
 ; # (big P)
-  %99 = add i64 %97, 4
+  %88 = add i64 %86, 4
 ; # (sub B (hex "10"))
-  %100 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %95, i64 16)
-  %101 = extractvalue {i64, i1} %100, 1
-  %102 = extractvalue {i64, i1} %100, 0
-  %103 = inttoptr i64 %99 to i64*
-  store i64 %102, i64* %103
-  br label %$18
-$20:
-  %104 = phi i64 [%86, %$17] ; # B
-  %105 = phi i64 [%87, %$17] ; # N
-  %106 = phi i64 [%91, %$17] ; # P
-  %107 = phi i64 [%89, %$17] ; # R
-  br label %$16
-$18:
-  %108 = phi i64 [%79, %$19], [%95, %$21] ; # B
-  %109 = phi i64 [%80, %$19], [%96, %$21] ; # N
-  %110 = phi i64 [%81, %$19], [%97, %$21] ; # P
-  %111 = phi i64 [%82, %$19], [%98, %$21] ; # R
-  %112 = phi i64 [%84, %$19], [%102, %$21] ; # ->
+  %89 = call {i64, i1} @llvm.usub.with.overflow.i64(i64 %84, i64 16)
+  %90 = extractvalue {i64, i1} %89, 1
+  %91 = extractvalue {i64, i1} %89, 0
+  %92 = inttoptr i64 %88 to i64*
+  store i64 %91, i64* %92
+  br label %$15
+$17:
+  %93 = phi i64 [%75, %$14] ; # B
+  %94 = phi i64 [%76, %$14] ; # N
+  %95 = phi i64 [%80, %$14] ; # P
+  %96 = phi i64 [%78, %$14] ; # R
+  br label %$13
+$15:
+  %97 = phi i64 [%68, %$16], [%84, %$18] ; # B
+  %98 = phi i64 [%69, %$16], [%85, %$18] ; # N
+  %99 = phi i64 [%70, %$16], [%86, %$18] ; # P
+  %100 = phi i64 [%71, %$16], [%87, %$18] ; # R
+  %101 = phi i64 [%73, %$16], [%91, %$18] ; # ->
 ; # (zapZero R)
-  %113 = call i64 @zapZero(i64 %111)
+  %102 = call i64 @zapZero(i64 %100)
 ; # (drop *Safe)
-  %114 = inttoptr i64 %60 to i64*
-  %115 = getelementptr i64, i64* %114, i32 1
-  %116 = load i64, i64* %115
-  %117 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %116, i64* %117
+  %103 = inttoptr i64 %49 to i64*
+  %104 = getelementptr i64, i64* %103, i32 1
+  %105 = load i64, i64* %104
+  %106 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %105, i64* %106
   br label %$2
 $2:
-  %118 = phi i64 [%29, %$7], [%51, %$15], [%108, %$18] ; # B
-  %119 = phi i64 [%30, %$7], [%52, %$15], [%109, %$18] ; # N
-  %120 = phi i64 [%31, %$7], [%53, %$15], [%113, %$18] ; # ->
-  ret i64 %120
+  %107 = phi i64 [%29, %$7], [%40, %$12], [%97, %$15] ; # B
+  %108 = phi i64 [%30, %$7], [%37, %$12], [%98, %$15] ; # N
+  %109 = phi i64 [%31, %$7], [%42, %$12], [%102, %$15] ; # ->
+  ret i64 %109
 }
 
 define i64 @subu(i64, i64) align 8 {
