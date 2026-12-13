@@ -303,3 +303,13 @@
 (test 4 (gc 4))
 (test 0 (gc 0))
 (test 300000 (length (need 300000)))
+
+
+### shared library ###
+(when (= *OS "Linux")
+   (call "make" "-s" "-C" "src" "../lib/picolisp.so")
+   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (de tstSo (Exp)
+      (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
+         (line T) ) )
+   (test "-> 3" (tstSo "(+ 1 2)")) )
