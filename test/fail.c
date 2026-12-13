@@ -13,6 +13,19 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <execinfo.h>
+
+static void segv(int n) {
+   void *a[40];
+
+   backtrace_symbols_fd(a, backtrace(a, 40), 2);
+   _exit(9);
+}
+
+__attribute__((constructor)) static void init(void) {
+   signal(SIGSEGV, segv);
+}
+
 static char Fun[16];
 static int Fd, Err, Skip, Cnt;
 

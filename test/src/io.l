@@ -738,7 +738,5 @@
             (println 3 (tstFail "pipe" -1 24 1 1 (fork)))
             (bye) ) ) )
    (test NIL
-      (in
-         (list "gdb" "-batch" "-ex" (pack "set environment LD_PRELOAD=" (tmp "fail.so")) "-ex" "run" "-ex" "bt" "-ex" "info registers"
-            "--args" *CMD (tmp "fork.l") )
+      (in (list "sh" "-c" (pack "LD_PRELOAD=" (tmp "fail.so") " " *CMD " " (tmp "fork.l") " 2>&1"))
          (till NIL T) ) ) )
