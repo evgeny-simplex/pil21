@@ -734,3 +734,12 @@
 (test 1 (co 'tstCoL (out '("cat") (yield 1))))
 (test 'tstCoL (co 'tstCoL))
 (test T (co T))
+
+
+### OS failures ###
+(test "Can't fork"
+   (pipe
+      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD
+         "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" )
+      (line T) ) )
+(test 32512 (err "/dev/null" (call "/nonexistent/cmd") @@))
