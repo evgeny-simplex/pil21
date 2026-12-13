@@ -874,6 +874,10 @@
    (test T
       (fully '((S) (== S (symbols '(tstNsA tstNsB pico) (any (name S))))) L) )
    (test T (== (car L) (symbols '(tstNsC tstNsB pico) (any (name (car L)))))) )
+(symbols (symbols 'tstNsD 'pico))
+(symbols '(tstNsD) (intern "tstLongM"))
+(let S (symbols '(tstNsB) (intern "tstLongA"))
+   (test T (== S (symbols '(tstNsD tstNsB pico) (any "tstLongA")))) )
 (test T (bool (memq 'car (symbols '(tstNsA pico) (all)))))
 (test '((pico) "Symbol expected")
    (in

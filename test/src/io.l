@@ -768,7 +768,7 @@
 (test "abce" (in (tmp "echo3") (line T)))
 (test "12" (pipe (prin (1 2)) (line T)))
 (test "ok"
-   (in (list "sh" "-c" "echo \"7 T (prinl 'ok)\" | exec \"$0\" \"$@\"" *CMD "-load NIL" "-bye")
+   (in (list "sh" "-c" "echo \"7 T (prinl 'ok) 8\" | exec \"$0\" \"$@\"" *CMD "-load NIL" "-bye")
       (from "ok") ) )
 (out (tmp "num.l") (prinl 7))
 (test 7 (load (tmp "num.l")))
