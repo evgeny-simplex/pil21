@@ -1126,6 +1126,7 @@
             (println (tstLog "fread" 3))
             (println (tstLog "fread" 4))
             (println (tstLog "fread" 5))
+            (println (tstLog "freadBad" 3))
             (println (tstLog "pwrite" 0))
             (pool `(tmp "osdb2"))
             (println (tstFail "fcntl" -1 5 0 1 (lock)))
@@ -1134,7 +1135,7 @@
             (println (tstFails '(("fcntl" -1 11 0 1) ("fcntl" -1 5 0 1)) (lock)))
             (bye) ) ) )
    (test
-      '(T "Bad Journal" "Bad Journal" "Bad Journal" "DB write: Input/output error"
+      '(T "Bad Journal" "Bad Journal" "Bad Journal" "Bad Journal" "DB write: Input/output error"
          "File lock: Input/output error" NIL NIL "File lock: Input/output error" )
       (in
          (list "sh" "-c" "exec \"$0\" \"$@\" 2>/dev/null"
