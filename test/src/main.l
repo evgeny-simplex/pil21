@@ -549,6 +549,8 @@
          (for N 100
             (co N) )
          (println (do 100000 (prove (goal '((equal (1 2) @X))))))
+         (let (L1 (make (for I 10000 (link (intern (pack "@V" I)))))  L2 (range 1 10000))
+            (println (do 40 (prove (goal (list (list 'equal L1 L2)))) T)) )
          (id 9 50)
          (let L (mapcar '((N) (id 9 N)) (25 75 60 55 70))
             (id 10 40)
@@ -560,7 +562,7 @@
             (println (length L)) )
          (bye) ) ) )
 (test
-   '(1180591620717411303425 T 101 ((@X 1 2)) 7)
+   '(1180591620717411303425 T 101 ((@X 1 2)) T 7)
    (in (list *CMD (pack *PWD "/lib.l") (pack *PWD "/lib/pilog.l") (tmp "gc.l"))
       (make (while (skip) (link (read)))) ) )
 
@@ -818,3 +820,18 @@
          "-let A (native \"@\" \"calloc\" 'N 1 256) (putl 'tstCo (list (cons (/ A 16) 0))) (catch '(\"Coroutine not found\") (co 'tstCo (yield))) (putl 'tstCo NIL) (println (stack 64))"
          "-bye" )
       (read) ) )
+(test T (bool (dir)))
+(test NIL (sys "" "x"))
+(let D (tmp "gone")
+   (test (NIL NIL)
+      (in
+         (list "sh" "-c" (pack "mkdir " D " && cd " D " && rmdir " D " && exec \"$0\" \"$@\"")
+            *CMD "-println (pwd) (cd \"/\")" "-bye" )
+         (list (read) (read)) ) ) )
+(test NIL (cd "/nonexistent"))
+(test "Can't fork"
+   (pipe
+      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+         "-prin (catch '(\"Can't fork\") (ctty))" "-bye" )
+      (line T) ) )
+(test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))

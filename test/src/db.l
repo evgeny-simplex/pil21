@@ -373,7 +373,11 @@
       (set X (need 100 'x))
       (commit) )
    (let (Fn (tmp Nm "@")  F (open Fn)  N (car (info Fn)))
+      (prinl "DIAG " Nm " F=" F " N=" N)
+      (call "od" "-A" "d" "-t" "x1" Fn)
       (run Prg)
+      (prinl "DIAG after")
+      (call "od" "-A" "d" "-t" "x1" Fn)
       (close F) )
    (prog1 (dbck) (pool)) )
 (test "Circular free list"
