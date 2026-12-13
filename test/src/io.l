@@ -419,3 +419,19 @@
    (out (tmp "echo2")
       (in (tmp "echo") (echo "abd" "xyz")) ) )
 (test "1abc2" (in (tmp "echo2") (till NIL T)))
+
+
+### REPL on a pseudo terminal ###
+(alarm 30 (quit "pty timeout"))
+(test '("foo -- Undefined" "-> 7" "-> 3" "-> 3" "(+ 3 4)")
+   (pipe
+      (call "sh" "-c"
+         "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n\\n(history)\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         *CMD "-ctty" )
+      (list
+         (from "foo -- Undefined")
+         (from "-> 7")
+         (from "-> 3")
+         (from "-> 3")
+         (from "(+ 3 4)") ) ) )
+(alarm 0)

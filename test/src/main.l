@@ -428,6 +428,37 @@
          (make (while (line T) (link @))) ) ) )
 
 
+### signals ###
+(off *TstSig)
+(let
+   (*Sig1 '((setq *TstSig 1))
+      *Sig2 '((setq *TstSig 2))
+      *Hup '((setq *TstSig 3))
+      *Winch '((setq *TstSig 4)) )
+   (call "kill" "-USR1" *Pid)
+   (wait 100)
+   (test 1 *TstSig)
+   (call "kill" "-USR2" *Pid)
+   (wait 100)
+   (test 2 *TstSig)
+   (call "kill" "-HUP" *Pid)
+   (wait 100)
+   (test 3 *TstSig)
+   (call "kill" "-WINCH" *Pid)
+   (wait 100)
+   (test 4 *TstSig)
+   (protect
+      (call "kill" "-USR1" *Pid)
+      (wait 100)
+      (test 4 *TstSig) )
+   (wait 100)
+   (test 1 *TstSig) )
+(let *Term '((setq *TstSig 5) T)
+   (call "kill" "-TERM" *Pid)
+   (wait 100)
+   (test 5 *TstSig) )
+
+
 ### gc frames and allocation ###
 (let A 0
    (test 0 (gc A))
