@@ -35,6 +35,28 @@ jobs:
             src/ext.ll
             src/ht.ll
             lib/map
+      - name: Coroutine overflow diagnostics
+        if: matrix.n == 22
+        run: |
+          cat > "$RUNNER_TEMP/d1.l" <<'EOF'
+          (println (co 'tstA (catch '("Stack overflow") (let F '(() (F)) (F))) 'done))
+          (bye)
+          EOF
+          ./pil "$RUNNER_TEMP/d1.l" 2>&1 || echo "STATUS $?"
+          cat > "$RUNNER_TEMP/d2.l" <<'EOF'
+          (co 'tstA (yield) (catch '("Stack overflow") (let F '(() (F)) (F))) 'a)
+          (co 'tstB (yield) 'b)
+          (println (co 'tstA T))
+          (println (co 'tstB T))
+          (bye)
+          EOF
+          ./pil "$RUNNER_TEMP/d2.l" 2>&1 || echo "STATUS $?"
+          cat > "$RUNNER_TEMP/d3.l" <<'EOF'
+          (stack 256)
+          (println (co 'tstA (catch '("Stack overflow") (let F '(() (F)) (F))) 'done))
+          (bye)
+          EOF
+          ./pil "$RUNNER_TEMP/d3.l" 2>&1 || echo "STATUS $?"
       - name: Test
         run: |
           set -o pipefail

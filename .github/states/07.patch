@@ -18,7 +18,7 @@ index 742f949..29a2b55 100644
 +      '(de tstBufs (F)
 +         (co 'tstBufs
 +            (mapcar
-+               '((L) (catch '("Stack overflow") (apply F L)))
++               '((L) (catch '("Stack overflow") (eval (cons F L))))
 +               (list
 +                  (need 10000 "x")
 +                  (list (pack (need 100000 "x")))
