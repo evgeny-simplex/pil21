@@ -283,8 +283,14 @@
 (let L (co 'tstStack (yield (stack)))
    (test 'tstStack (caar L))
    (test T (and (num? (cdar L)) T))
-   (test (fin (stack)) (fin L)) )
+   (test (fin (stack)) (fin L))
+   (test 'tstStack (caar (stack 128)))
+   (test 64 (fin (stack 128))) )
 (co 'tstStack)
+(test T (co T))
+(test 64 (stack 64))
+(test 64 (stack 64 256))
+(test 64 (stack))
 
 
 ### version ###
@@ -409,6 +415,15 @@
 (test T (= (1 2 . 3) (1 2 . 3)))
 (test NIL (= (1 2) (1 2 3)))
 (test NIL (= (circ 1 2) (1 2)))
+(let L (make (for N 26 (link (pack (head N (chop "abcdefghijklmnopqrstuvwxyz"))))))
+   (for X L
+      (for Y L
+         (test (> (length Y) (length X)) (< X Y)) ) ) )
+(test T (> (1 2) (1)))
+(test T (< (1 2) (1 . T)))
+(test NIL (< (circ 1) (circ 1)))
+(test T (< (circ 1) (circ 1 1)))
+(test T (> (circ 1 1) (circ 1)))
 
 
 ### uncaught errors and dbg ###
