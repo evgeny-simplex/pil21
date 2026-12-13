@@ -58,6 +58,11 @@
    (test 1 myLib~Foo)
    (test NIL (nsp 'myLib~Foo)) )
 
+(test '(tstNsT pico)
+   (pipe
+      (call *CMD "-symbols T 'tstNsT 'pico" "-println (symbols)" "-bye")
+      (read) ) )
+
 ### intern ###
 (test car (val (intern (pack "c" "a" "r"))))
 (test car (val (intern '("c" "a" "r"))))
