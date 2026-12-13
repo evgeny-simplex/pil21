@@ -725,4 +725,20 @@
             (bye) ) ) )
    (test NIL
       (in (list "sh" "-c" (pack "LD_PRELOAD=" (tmp "fail.so") " " *CMD " " (tmp "fail.l") " 2>&1"))
+         (till NIL T) ) )
+   (out (tmp "fork.l")
+      (mapc println
+         '((de tstFail (Fun Fd Err Skip Cnt . Prg)
+               (native "@" "failNext" NIL Fun Fd Err Skip Cnt)
+               (prog1
+                  (catch '(NIL) (run Prg))
+                  (native "@" "failNext" NIL "" -1 0 0 0) ) )
+            (println 1 (tstFail "pipe" -1 24 0 1 (fork)))
+            (println 2 (tstFail "pipe" -1 24 1 1 (fork)))
+            (println 3 (tstFail "pipe" -1 24 1 1 (fork)))
+            (bye) ) ) )
+   (test NIL
+      (in
+         (list "gdb" "-batch" "-ex" (pack "set environment LD_PRELOAD=" (tmp "fail.so")) "-ex" "run" "-ex" "bt" "-ex" "info registers"
+            "--args" *CMD (tmp "fork.l") )
          (till NIL T) ) ) )
