@@ -691,7 +691,7 @@
                         ((atom (car (shift Q))) @)
                         ((atom (set Q (cdr @))) @)
                         (T (car @)) ) ) ) ) )
-         (set 4 E Fun2  4 (val 2 E) R  2 (val 2 E) $Nil)
+         (set 4 E Fun2  4 (val 2 E) R  2 (val 2 E) $Nil)  # Bug 4: only the keyed list
          (let Z (setq R (safe (evList E)))
             (loop
                (set Z (cdar Z))

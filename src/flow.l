@@ -1050,7 +1050,7 @@
          Y (needChkVar Exe (++ X))
          Z (needCnt Exe (eval (++ X)))
          P (set $Bind (push (val Y) Y (val $Bind))) )  # [[sym] sym LINK]
-      (bufChk Exe (int Z))
+      (bufChk Exe (int Z))  # Bug 7
       (set Y (box64 (i64 (b8+ (int Z)))))
       (prog1
          (run X)
@@ -1168,7 +1168,7 @@
 (de loadCoEnv ((i8* . Crt) Ret2)
    (let Crt: (coroutine (set $Current Crt))
       (memcpy (env) (Crt: (env)) (env T) T)
-      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))  # Bug 17: margin 1/16
       (getCrtEnv (Crt:))
       (set $At (Crt: at))
       (Crt: at 0)  # Running
@@ -1202,7 +1202,7 @@
          $Make 0
          $Yoke 0
          $Current (Dst:)
-         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 4)) )
+         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 4)) )  # Bug 17
       (when (symb? Tag)
          (put Tag ZERO (| (i64 (Dst:)) 2)) )
       (set $Ret (run X)  $Ret2 0)
@@ -1212,7 +1212,7 @@
       (let Org: (coroutine (Dst: org))
          (unless (and (Org:) (== (Org: tag) (Dst: otg)))
             (coErr Exe (Dst: otg)) )
-         (stop (Dst:))  # Stop coroutine
+         (stop (Dst:))  # Stop coroutine (bug 11: after the check)
          (longjmp (Org: (rst)) 1) ) ) )
 
 # (co ['any [. prg]]) -> any
@@ -1306,16 +1306,16 @@
                                     (coErr Exe Tag) )
                                  (: 1
                                     (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
-                                       (while (and P (<> P ((coroutine Crt) err)))
+                                       (while (and P (<> P ((coroutine Crt) err)))  # Bug 9: own frames only
                                           (let Err: (ctFrame P)
-                                             (when (> P Q)
+                                             (when (> P Q)  # Bug 10: outermost frame's stderr
                                                 (dup2 (Err: fd) 2)
                                                 (setq Q P) )
                                              (when (ge0 (Err: fd))
                                                 (close @) )
                                              (setq P (Err: link)) ) ) )
                                     (let P ((coroutine Crt) (env $OutFrames i8*))  # Close OutFrames
-                                       (until (or (== P (val $Stdout)) (== P ((coroutine Crt) out)))
+                                       (until (or (== P (val $Stdout)) (== P ((coroutine Crt) out)))  # Bug 9
                                           (let Io: (ioFrame P)
                                              (when (Io: file)
                                                 (let Out: (outFile @)
@@ -1327,7 +1327,7 @@
                                                          (waitFile @) ) ) ) )
                                              (setq P (Io: link)) ) ) )
                                     (let P ((coroutine Crt) (env $InFrames i8*))  # Close InFrames
-                                       (until (or (== P (val $Stdin)) (== P ((coroutine Crt) in)))
+                                       (until (or (== P (val $Stdin)) (== P ((coroutine Crt) in)))  # Bug 9
                                           (let Io: (ioFrame P)
                                              (when (Io: file)
                                                 (let In: (inFile @)
@@ -1446,7 +1446,7 @@
                $Ret2 (if (pair X) @ 0) )
             (longjmp (Dst: (rst)) 1) )
          (unless (t? (Src: tag))
-            (setq Org:
+            (setq Org:  # Bug 8: main if the originator finished
                (coroutine
                   (if
                      (and
@@ -1458,7 +1458,7 @@
                (Src: ca P)
                (while Ca
                   (let Ca: (caFrame Ca)
-                     (when (== (Ca: (env $Link any)) (Src: lnk))
+                     (when (== (Ca: (env $Link any)) (Src: lnk))  # Bug 15: rebase to Org
                         (Ca: (env $Link any) (Org: (env $Link any))) )
                      (when (== (Ca: (env $InFrames i8*)) (Src: in))
                         (Ca: (env $InFrames i8*) (Org: (env $InFrames i8*))) )
@@ -1521,7 +1521,7 @@
                      (set 2 Q P)
                      (setq P Q) ) )
                (Src: (env $Link any) P) )
-            (unless (== (Org: tag) (Src: otg))
+            (unless (== (Org: tag) (Src: otg))  # Bug 8: error after the restore
                (loadCoEnv (Src:) 0)  # Originator terminated
                (coErr Exe (Src: otg)) ) )
          (loadCoEnv (Src:) (val $Ret2)) ) ) )
@@ -1656,17 +1656,17 @@
 
 # (exec 'any ..)
 (de _Exec (Exe)
-   (bufChk Exe (* 8 (length Exe)))
+   (bufChk Exe (* 8 (length Exe)))  # Bug 7
    (let
       (X (cdr Exe)
          Av (b8* (inc (length X)))
          Cmd (xName (evSym X)) )
-      (bufChk Exe (pathSize Cmd))
+      (bufChk Exe (pathSize Cmd))  # Bug 7
       (set Av (pathString Cmd (b8 (pathSize Cmd))))
       (let A Av
          (while (pair (shift X))
             (let Nm (xName (evSym X))
-               (bufChk Exe (bufSize Nm))
+               (bufChk Exe (bufSize Nm))  # Bug 7
                (set (inc 'A)
                   (bufString Nm (b8 (bufSize Nm))) ) ) )
          (set (inc 'A) null) )
@@ -1676,17 +1676,17 @@
 
 # (call 'any ..) -> flg
 (de _Call (Exe)
-   (bufChk Exe (* 8 (length Exe)))
+   (bufChk Exe (* 8 (length Exe)))  # Bug 7
    (let
       (X (cdr Exe)
          Av (b8* (inc (length X)))
          Cmd (xName (evSym X)) )
-      (bufChk Exe (pathSize Cmd))
+      (bufChk Exe (pathSize Cmd))  # Bug 7
       (set Av (pathString Cmd (b8 (pathSize Cmd))))
       (let A Av
          (while (pair (shift X))
             (let Nm (xName (evSym X))
-               (bufChk Exe (bufSize Nm))
+               (bufChk Exe (bufSize Nm))  # Bug 7
                (set (inc 'A)
                   (bufString Nm (b8 (bufSize Nm))) ) ) )
          (set (inc 'A) null) )

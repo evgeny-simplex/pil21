@@ -275,7 +275,7 @@ selectErr)
 (de binRead ())
 
 # Read binary PLIO expression
-(de binRead0 ()
+(de binRead0 ()  # Bug 18: markers only inside lists
    (case (call $GetBin)
       (NIX $Nil)  # NIL
       (BEG
@@ -291,7 +291,7 @@ selectErr)
                         (set 2 X
                            (cond
                               ((== @ END) R)
-                              ((== @ -ZERO) $Nil)
+                              ((== @ -ZERO) $Nil)  # Bug 18
                               (T @) ) )
                         R ) )
                   (setq X (set 2 X (cons @ $Nil))) ) ) ) )
@@ -332,7 +332,7 @@ selectErr)
                            (if (cnt? (val Q))
                               @
                               (let S (& (val (dig @)) 1)
-                                 (| (half (zapZero @)) (shl S 3)) ) ) ) ) )
+                                 (| (half (zapZero @)) (shl S 3)) ) ) ) ) )  # Bug 13: normalize
                   (T  # Symbol
                      (set P 4)  # 'cnt' for symbol name
                      (when (== Cnt 63)  # More than one chunk
@@ -374,7 +374,7 @@ selectErr)
 
 (de binRead ()
    (let X (binRead0)
-      (if (or (== X END) (== X -ZERO)) $Nil X) ) )
+      (if (or (== X END) (== X -ZERO)) $Nil X) ) )  # Bug 18: no marker outside a list
 
 (local) (prCnt binPrint pr putTell prTell tellBeg tellEnd unsync)
 
@@ -626,7 +626,7 @@ selectErr)
       (set
          (i8** $Put) (Iox: fun)
          $OutFrames (Iox: link)
-         $At2 (consStr (cnt (i64u C)))
+         $At2 (consStr (cnt (i64u C)))  # Bug 1: unsigned bytes
          $At3 (if D (consStr (cnt (i64u @))) $Nil) )
       (eval (Iox: exe))
       (set
@@ -1684,7 +1684,7 @@ selectErr)
                      (mkChar (getChar C))
                      (call $Get) )
                   (when (== C (char "\\"))
-                     (setq C (call $Get)) )
+                     (setq C (call $Get)) )  # Bug 3: keep the escaped char
                   (let P (push 4 NIL ZERO NIL)  # [cnt last name link]
                      (link (ofs P 2) T)
                      (loop
@@ -1694,7 +1694,7 @@ selectErr)
                               (noToken (setq C (call $Get)) S)
                               (or (> (char "0") C) (> C (char "9"))) ) )
                         (when (== C (char "\\"))
-                           (setq C (call $Get)) ) )
+                           (setq C (call $Get)) ) )  # Bug 3
                      (requestSym (val 3 P)) ) ) ) ) ) ) )
 
 # (read ['sym1 ['sym2]]) -> any
@@ -1733,7 +1733,7 @@ selectErr)
             (let (Ms @  C (stdinByte))
                (unless (== Var -ZERO)
                   (set Var (cnt Ms)) )
-               (if (lt0 C)
+               (if (lt0 C)  # Bug 12: EOF
                   $Nil
                   (mkChar
                      (cond

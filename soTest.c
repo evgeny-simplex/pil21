@@ -11,13 +11,13 @@ void reflect(void*, char*);
 void stoplisp(void);
 
 int main(int ac, char *av[]) {
-   static char *init[] = {"picolisp", "lib.l", NULL};
+   static char *init[] = {"picolisp", "lib.l", NULL};  // Bug 5: terminating NULL
    char stack[1000000];
    char *line = NULL;
    size_t len = 0;
    char *res;
 
-   if (!picolisp(stack, sizeof(stack), (int)(sizeof(init)/sizeof(char*)) - 1, init))
+   if (!picolisp(stack, sizeof(stack), (int)(sizeof(init)/sizeof(char*)) - 1, init))  // Bug 5: without NULL
       return 1;
    while (--ac) {
       printf("-> %s\n", res = evaluate(*++av));
