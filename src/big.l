@@ -1600,6 +1600,4 @@
                            (shr (val $SeedH) (val $SeedL) 32)  # Get middle 64 bits
                            (- B A) )
                         A ) )
-                  (if (lt0 N)
-                     (sign (cnt (- N)))
-                     (cnt N) ) ) ) ) ) ) )
+                  (cnt N) ) ) ) ) ) )
