@@ -593,3 +593,13 @@
    (test T (and (trail (= 1 1)) T))
    (test '((A . 7)) (env 'A 7))
    (test '((A . T)) (env 'A F)) )
+(test 1 ((if T 'car 'cdr) (1 2)))
+(test "Undefined" (catch '("Undefined") ((if T 'tstUndefFn) 1)))
+(test '(NIL NIL 7) ((quote ((A B . C)) (list A B C)) 7))
+(test 7 ((quote @ (+ 1 2) 7)))
+(test 7 ((quote @ (+ 1 2) 7) 1))
+(let A 7
+   (test 7 ((quote @ (+ 1 2) A)))
+   (test 7 ((quote @ (+ 1 2) A) 1)) )
+(test NIL (catch 'tstX (gc)))
+(test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))
