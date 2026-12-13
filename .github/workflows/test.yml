@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+        n: [10]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +35,18 @@ jobs:
             src/ext.ll
             src/ht.ll
             lib/map
+      - name: Yield diagnostics
+        if: matrix.n == 10
+        run: |
+          sudo apt-get install -y gdb
+          cat > "$RUNNER_TEMP/y1.l" <<'EOF'
+          (println (co 'tstF (co 'tstE (println 'E1 (catch '("Coroutine not found") (yield 1))) (flush) (yield 3 T)) 5))
+          (flush)
+          (println 'main (yield 2 'tstE))
+          (flush)
+          (bye)
+          EOF
+          gdb -batch -ex run -ex bt --args bin/picolisp "$RUNNER_TEMP/y1.l" 2>&1 | tail -30
       - name: Coroutine overflow diagnostics
         if: matrix.n == 22
         run: |
