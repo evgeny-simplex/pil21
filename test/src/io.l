@@ -572,7 +572,10 @@
 (test "\"a\\\\b\\\^c\\\"d\^?e\^Af\"" (sym (pack "a\\b\^c\"d" (char 127) "e" (char 1) "f")))
 (out (tmp "prin2") (prin (>> -64 1) (1 . 2)))
 (test "1844674407370955161612" (in (tmp "prin2") (line T)))
-(for V (list (1 2 . 3) (pack (need 300 "a")) (** 2 2100) '{A1} (circ 1 2))
+(for V
+   (list (1 2 . 3) (circ 1 2) '{A1}
+      (pack (need 255 "a")) (pack (need 300 "a")) (pack (need 510 "a")) (pack (need 600 "a"))
+      (** 2 2039) (** 2 2100) (** 2 4079) (** 2 5000) )
    (out (tmp "pr3") (pr V))
    (test T (= V (in (tmp "pr3") (rd))))
    (let L (in (tmp "pr3") (make (while (rd 1) (link @))))
