@@ -1,0 +1,13 @@
+diff --git a/src/apply.l b/src/apply.l
+index e43a9cb..3518dae 100644
+--- a/src/apply.l
++++ b/src/apply.l
+@@ -691,7 +691,7 @@
+                         ((atom (car (shift Q))) @)
+                         ((atom (set Q (cdr @))) @)
+                         (T (car @)) ) ) ) ) )
+-         (set 4 E Fun2  4 (val 2 E) R)
++         (set 4 E Fun2  4 (val 2 E) R  2 (val 2 E) $Nil)
+          (let Z (setq R (safe (evList E)))
+             (loop
+                (set Z (cdar Z))

@@ -1,0 +1,14 @@
+diff --git a/test/src/io.l b/test/src/io.l
+index 266cd6a..128cd53 100644
+--- a/test/src/io.l
++++ b/test/src/io.l
+@@ -280,6 +280,9 @@
+    (pipe
+       (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key 2000)" "-bye")
+       (line T) ) )
++(test '(NIL)
++   (in (list "sh" "-c" "exec \"$0\" \"$@\" </dev/null" *CMD "-println (list (key))" "-bye")
++      (read) ) )
+ 
+ 
+ ### pipe error ###

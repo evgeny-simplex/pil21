@@ -1,0 +1,20 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index abc0a78..d743931 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -497,6 +497,15 @@
+ (test (5 3)
+    (in (list *CMD (tmp "coOrg.l"))
+       (list (read) (read)) ) )
++(out (tmp "coStop.l")
++   (println '(co 'tstC (out "/dev/null" (err "/dev/null" (co 'tstA (yield 1 T))))))
++   (println '(co 'tstC))
++   (println '(out 2 (prinl "restored")))
++   (println '(println 'next))
++   (println '(bye)) )
++(test '("restored" next)
++   (in (list "sh" "-c" (pack *CMD " " (tmp "coStop.l") " 2>&1"))
++      (list (line T) (read)) ) )
+ 
+ 
+ ### exec ###

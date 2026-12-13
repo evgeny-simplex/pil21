@@ -1,0 +1,13 @@
+diff --git a/src/io.l b/src/io.l
+index 7aec23d..1fd92ce 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -326,7 +326,7 @@ selectErr)
+                            (if (cnt? (val Q))
+                               @
+                               (let S (& (val (dig @)) 1)
+-                                 (| (half @) (shl S 3)) ) ) ) ) )
++                                 (| (half (zapZero @)) (shl S 3)) ) ) ) ) )
+                   (T  # Symbol
+                      (set P 4)  # 'cnt' for symbol name
+                      (when (== Cnt 63)  # More than one chunk

@@ -1,0 +1,13 @@
+diff --git a/src/db.l b/src/db.l
+index 58d8204..55a9a4c 100644
+--- a/src/db.l
++++ b/src/db.l
+@@ -272,7 +272,7 @@
+    (let P (val $BlkPtr)
+       (when (== P (val $BlkEnd))
+          (unless (val $BlkLink)
+-            (ret -1) )
++            (dbfErr 0) )
+          (setq P (ofs (rdBlock @) BLK)) )
+       (set $BlkPtr (inc P))
+       (i32 (val P)) ) )

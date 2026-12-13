@@ -484,17 +484,6 @@
 (test "restored"
    (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
       (line T) ) )
-(out (tmp "coOrg.l")
-   (println '(println (co 'tstF (co 'tstE (catch '("Coroutine not found") (yield 1)) (yield 3 T)) 5)))
-   (println '(println (yield 2 'tstE)))
-   (println '(bye)) )
-(test (5 3) (in (list *CMD (tmp "coOrg.l")) (list (read) (read))))
-(out (tmp "coStop.l")
-   (println '(co 'tstC (co 'tstA (yield 1 T))))
-   (println '(co 'tstC))
-   (println '(println 'next))
-   (println '(bye)) )
-(test 'next (in (list *CMD (tmp "coStop.l")) (read)))
 
 
 ### exec ###
@@ -506,22 +495,6 @@
 ### call ###
 (test T (call "test" "-d" (path "@test")))
 (test NIL (call "test" "-f" (path "@test")))
-
-
-### stack buffers ###
-(test "Stack overflow"
-   (in
-      (list "sh" "-c" "ulimit -s 8192; exec \"$0\" \"$@\"" *CMD
-         "-println (catch '(\"Stack overflow\") (buf B 10000000 1))"
-         "-bye" )
-      (read) ) )
-(for F '(call exec)
-   (test "Stack overflow"
-      (in
-         (list "sh" "-c" "ulimit -s 8192; exec \"$0\" \"$@\"" *CMD
-            (pack "-println (catch '(\"Stack overflow\") (apply " F " (need 300 (pack (need 32768 \"x\"))) \"/nonexistent\"))")
-            "-bye" )
-         (read) ) ) )
 
 
 ### kill ###

@@ -1,0 +1,26 @@
+diff --git a/src/flow.l b/src/flow.l
+index 8a01718..6d475a9 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1449,8 +1449,7 @@
+                (and
+                   ((setq Org: (coroutine (Src: org))))
+                   (== (Org: tag) (Src: otg)) )
+-               (loadCoEnv (Src:) 0)  # Originator terminated
+-               (coErr Exe (Src: otg)) )
++               (setq Org: (coroutine (val $Coroutines))) )
+             (let P (Org: (env $CtlFrames i8*))  # Restore CtlFrames
+                (Src: ctl P)
+                (while Ctl
+@@ -1507,7 +1506,10 @@
+                      (setq Lnk (val 2 Q))
+                      (set 2 Q P)
+                      (setq P Q) ) )
+-               (Src: (env $Link any) P) ) )
++               (Src: (env $Link any) P) )
++            (unless (== (Org: tag) (Src: otg))
++               (loadCoEnv (Src:) 0)  # Originator terminated
++               (coErr Exe (Src: otg)) ) )
+          (loadCoEnv (Src:) (val $Ret2)) ) ) )
+ 
+ (de brkLoad (Exe)

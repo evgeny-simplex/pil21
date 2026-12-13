@@ -1,0 +1,13 @@
+diff --git a/src/lib/llvm.l b/src/lib/llvm.l
+index d6759f4..eaeb11f 100644
+--- a/src/lib/llvm.l
++++ b/src/lib/llvm.l
+@@ -1309,7 +1309,7 @@ End Safe *Safe)
+                (phi End Var)
+                (br (pack "%" *Ssa) End Ok1)
+                (label Ok1)
+-               (ssa (inc '*Ssa) "icmp sgt i64 %" Fun ", " (+ (length *JumpTab) DLMAX))
++               (ssa (inc '*Ssa) "icmp sge i64 %" Fun ", " (+ (length *JumpTab) DLMAX))
+                (phi End Var)
+                (br (pack "%" *Ssa) End Ok2)
+                (label Ok2)
