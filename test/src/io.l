@@ -789,12 +789,12 @@
          (mapcar from
             '("-> 7" "-> NIL" "-> 7" "-> 8" "-> 7" "-> 3" "-> 3" "-> 3" "-> 3"
                "-> NIL" "-> T" "-> NIL" "-> ((\"a\" \"b\"))" "-> 7" ) ) ) ) )
-(out (tmp "pty2.in")
-   (prinl "(+ 1")
-   (prin (char 4)) )
-(let F (pack "(cat " (tmp "pty2.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")
-   (test "   "
-      (pipe (call "sh" "-c" F *CMD "-ctty") (from "   ")) ) )
+(let F "(printf '(+ 1\\n'; sleep 0.5; printf '\\004'; sleep 0.5; printf '(+ 2 3)\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+   (test "-> 5"
+      (pipe (call "sh" "-c" F *CMD "-ctty" "+") (from "-> 5")) ) )
+(let F "(sleep 0.5; printf '\\004'; sleep 1) | \"$0\" \"$@\" 2>&1; echo STATUS $?"
+   (test 0
+      (pipe (call "sh" "-c" F *CMD "-ctty" "+") (from "STATUS ") (read)) ) )
 (out (tmp "pty3.in")
    (mapc prinl '("(raw T)" "(raw)" "(! . 7)" "" "(raw NIL)" "(bye)")) )
 (let F (pack "(cat " (tmp "pty3.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")

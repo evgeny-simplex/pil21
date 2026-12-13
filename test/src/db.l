@@ -366,23 +366,16 @@
    (buf P 6
       (for I 6
          (byte (+ P (dec I)) (& (>> (* 8 (dec I)) N) 255)) )
-      (native "@" "pwrite" 'N F P 6 Pos) ) )
+      (%@ "pwrite" 'N F P 6 Pos) ) )
 (de tstDbck (Nm . Prg)
-   (prinl "DIAG pool " (pool (tmp Nm) (0)) " " (tmp Nm))
-   (call "sh" "-c" (pack "ls -la " (tmp) " | grep db1"))
+   (pool (tmp Nm) (0))
    (let X (new T)
-      (prinl "DIAG new " X " " *DB)
       (set X (need 100 'x))
-      (prinl "DIAG commit " (commit)) )
-   (call "sh" "-c" (pack "ls -la " (tmp) " | grep db1"))
+      (commit) )
    (let (Fn (tmp Nm "@")  F (open Fn)  N (car (info Fn)))
-      (prinl "DIAG " Nm " F=" F " N=" N)
-      (call "od" "-A" "d" "-t" "x1" Fn)
       (run Prg)
-      (prinl "DIAG after")
-      (call "od" "-A" "d" "-t" "x1" Fn)
       (close F) )
-   (prog1 (dbck) (pool)) )
+   (prog1 (dbck T) (pool)) )
 (test "Circular free list"
    (tstDbck "db10"
       (tstAdr F 192 192)
