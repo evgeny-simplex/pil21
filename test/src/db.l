@@ -194,6 +194,9 @@
       (id 2 N) )
    (test 1 (val (do 2000000 (box 1))))
    (test 500 (length (get A 'p)))
+   (test NIL (try 'tst> A))
+   (test NIL (try (car '(tst>)) A))
+   (test NIL (try 'tst> (id 1 777777)))
    (test 7 (pool2 (tmp "db3") (+ 1 2) 7))
    (let N 7
       (test 7 (pool2 (tmp "db3") (+ 1 2) N)) ) )
