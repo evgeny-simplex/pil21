@@ -1723,22 +1723,24 @@ selectErr)
             (let (Ms @  C (stdinByte))
                (unless (== Var -ZERO)
                   (set Var (cnt Ms)) )
-               (mkChar
-                  (cond
-                     ((>= 127 C) C)  # Single byte
-                     ((== C (hex "FF")) (i32 TOP))  # Infinite
-                     (T
-                        (let B
-                           (ifn (& C (hex "20"))  # Two bytes
-                              (& C (hex "1F"))  # First byte 110xxxxx
-                              (let A
-                                 (ifn (& C (hex "10"))  # Three bytes
-                                    (& C (hex "0F"))  # First byte 1110xxxx
-                                    (|  # Four bytes
-                                       (shl (& C 7) 6)  # First byte 11110xxx
-                                       (& (stdinByte) (hex "3F")) ) )  # 10xxxxxx
-                                 (| (shl A 6) (& (stdinByte) (hex "3F"))) ) )
-                           (| (shl B 6) (& (stdinByte) (hex "3F"))) ) ) ) ) )
+               (if (lt0 C)
+                  $Nil
+                  (mkChar
+                     (cond
+                        ((>= 127 C) C)  # Single byte
+                        ((== C (hex "FF")) (i32 TOP))  # Infinite
+                        (T
+                           (let B
+                              (ifn (& C (hex "20"))  # Two bytes
+                                 (& C (hex "1F"))  # First byte 110xxxxx
+                                 (let A
+                                    (ifn (& C (hex "10"))  # Three bytes
+                                       (& C (hex "0F"))  # First byte 1110xxxx
+                                       (|  # Four bytes
+                                          (shl (& C 7) 6)  # First byte 11110xxx
+                                          (& (stdinByte) (hex "3F")) ) )  # 10xxxxxx
+                                    (| (shl A 6) (& (stdinByte) (hex "3F"))) ) )
+                              (| (shl B 6) (& (stdinByte) (hex "3F"))) ) ) ) ) ) )
             $Nil )
          (unless Raw
             (setCooked) ) ) ) )
