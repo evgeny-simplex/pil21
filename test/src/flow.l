@@ -477,13 +477,16 @@
                   (yield (link 2))
                   (yield (link 3)) ) ) ) ) ) )
 (out (tmp "coErr.l")
+   (prinl "(call \"sh\" \"-c\" \"echo start >&2\")")
    (prinl "(co 'tstCoErr (err \"/dev/null\" (yield 1)))")
-   (prinl "(co 'tstCoErr)")
+   (prinl "(call \"sh\" \"-c\" \"echo yielded >&2; ls -l /proc/$PPID/fd\")")
+   (prinl "(println (co 'tstCoErr))")
+   (prinl "(call \"sh\" \"-c\" \"echo stopped >&2; ls -l /proc/$PPID/fd\")")
    (prinl "(msg 'restored)")
    (prinl "(bye)") )
-(test "restored"
+(test NIL
    (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
-      (line T) ) )
+      (till NIL T) ) )
 
 
 ### exec ###
