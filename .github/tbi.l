@@ -1,0 +1,21 @@
+(let X (cons 1 2)
+   (println 'heap (adr X) (> (adr X) (** 2 60))) )
+(setq L "libc.so.6")
+(native L "abs" 'I -5)
+(println 'handle (val L) (big? (val L)))
+(let F "abs"
+   (native "@" F 'I -5)
+   (println 'ffi (val F) (> (val F) (** 2 60))) )
+(buf B 8
+   (println 'buf B (> B (** 2 60))) )
+(let C (native "@" "dlsym" 'P 0 "cbFuns")
+   (println 'cbFuns C (struct C 'P))
+   (byte (+ C 7) (hex "B4"))
+   (println 'lisp (lisp 'tstLisp '((A) A)))
+   (byte (+ C 7) 0) )
+(println 'code (native "@" "dlsym" 'P 0 "abs"))
+(in "/proc/self/maps"
+   (while (line T)
+      (when (or (sub? "stack" @) (sub? "picolisp" @) (sub? "heap" @))
+         (prinl @) ) ) )
+(bye)

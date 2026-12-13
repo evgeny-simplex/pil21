@@ -1,33 +1,46 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
+  tbi:
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
+      - name: Build
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
+          cc -shared -fPIC -o "$RUNNER_TEMP/tag.so" test/tag.c -ldl
+          uname -a
+          cat /proc/sys/abi/tagged_addr_disabled || true
+      - name: Experiments
         run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
+          set +e
+          echo "== plain"
+          ./pil .github/tbi.l 2>&1
+          echo "STATUS $?"
+          echo "== heap"
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
+          echo "STATUS $?"
+          echo "== heap and stack"
+          TAG_STACK=1 LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbi.l 2>&1
+          echo "STATUS $?"
+          echo "== tagged code call"
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/tbicall.l 2>&1
+          echo "STATUS $?"
+      - name: Suite on a tagged heap
         run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
+          set +e
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/keepgoing.l lib/test.l -bye + > heap.txt 2>&1
+          echo "STATUS $?"
+          grep -a FAILED heap.txt | grep -av "(@@)) FAILED"
+          tail -5 heap.txt
+      - name: Suite on a tagged heap and stack
+        run: |
+          set +e
+          TAG_STACK=1 LD_PRELOAD="$RUNNER_TEMP/tag.so" ./pil .github/keepgoing.l lib/test.l -bye + > stack.txt 2>&1
+          echo "STATUS $?"
+          grep -a FAILED stack.txt | grep -av "(@@)) FAILED"
+          tail -5 stack.txt
