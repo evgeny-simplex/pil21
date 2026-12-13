@@ -9,11 +9,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            n: 26
+            n: 28
           - os: ubuntu-24.04
-            n: 27
+            n: 29
           - os: ubuntu-24.04-arm
-            n: 27
+            n: 29
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -49,12 +49,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply states
         run: |
-          for i in $(seq -f '%02g' 1 27); do
+          for i in $(seq -f '%02g' 1 29); do
             git apply .github/states/$i.patch
           done
       - uses: actions/download-artifact@v4
         with:
-          name: generated-ubuntu-24.04-27
+          name: generated-ubuntu-24.04-29
           path: gen
       - name: Build on macOS
         run: |
