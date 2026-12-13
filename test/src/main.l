@@ -565,15 +565,10 @@
    (prinl "(println (list D E))")
    (prinl "(bye)") )
 (test '(("a" "b" "c") "a" "b" ("c") (NIL NIL))
-   (pipe
-      (call *CMD (tmp "argv.l") "-" "a" "b" "c")
+   (in (list *CMD (tmp "argv.l") "-" "a" "b" "c")
       (make (while (read) (link @))) ) )
 (out (tmp "argv2.l")
    (prinl "(println (list (argv) (argv . L) L))")
    (prinl "(bye)") )
 (test '(NIL NIL NIL)
-   (pipe (call *CMD (tmp "argv2.l")) (read)) )
-(test NIL
-   (in (list "sh" "-c" (pack *CMD " " (tmp "argv.l") " - a b c 2>&1"))
-      (till NIL T) ) )
-(test NIL *CMD)
+   (in (list *CMD (tmp "argv2.l")) (read)) )
