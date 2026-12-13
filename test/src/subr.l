@@ -407,6 +407,7 @@
 ### mmeq ###
 (test NIL (mmeq '(a b c) '(d e f)))
 (test '(b x) (mmeq '(a b c) '(d b x)))
+(test 'c (mmeq '(c) '(a b . c)))
 
 
 ### sect ###
