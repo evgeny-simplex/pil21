@@ -638,6 +638,17 @@
          (from "-> T")
          (from "+ ")
          (from "-> T") ) ) )
+(out (tmp "pty.in")
+   (mapc prinl
+      '("7" "tstUnbound" "(! . 7)" "(e)" "(e 1 8)" ""
+         "(output NIL (! + 1 2))" "(e)" "" "(input NIL (! + 1 2))" "(e)" ""
+         "(raw)" "(raw T)" "(raw NIL)" "(history (quote (\"a\" \"b\")))" "(tty 1 7)" "(+ 1" ) )
+   (prin (char 4))
+   (prin (char 4)) )
+(test NIL
+   (pipe
+      (call "sh" "-c" (pack "(cat " (tmp "pty.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1") *CMD "-ctty" "+")
+      (till NIL T) ) )
 (alarm 0)
 
 
