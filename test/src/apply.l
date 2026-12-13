@@ -215,6 +215,10 @@
 (test NIL (maxi println 7))
 (test NIL (mini println 7))
 (test NIL (fish num? 7 7))
+(let N 3
+   (test 6 (apply + (1 2) 3))
+   (test 6 (apply + (1 2) N))
+   (test (1 3) (fish num? (1 2 3) (+ 1 1))) )
 
 
 ### tabComplete ###
