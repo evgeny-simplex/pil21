@@ -2619,7 +2619,7 @@ selectErr)
                   (binPrint Y)
                   (cnt (- (val $Ptr) P)) )
                (set $GetBin (fun (i32) getPlio))
-               (if (binRead) @ $Nil) )
+               (binRead) )
             (set $Ptr Ptr  $End End) ) ) ) )
 
 # (rd ['sym]) -> any
