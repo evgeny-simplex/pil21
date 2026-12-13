@@ -498,7 +498,7 @@
    (pipe
       (call "sh" "-c"
          "(printf '(foo)\\n(+ 3 4)\\n(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
-         *CMD "-ctty" )
+         *CMD "-ctty" "+" )
       (list
          (from "foo -- Undefined")
          (from "-> 7")
@@ -509,7 +509,7 @@
    (pipe
       (call "sh" "-c"
          "(printf '(! + 1 2)\\n(e)\\n(e (* 6 7))\\n\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
-         *CMD "-ctty" )
+         *CMD "-ctty" "+" )
       (till NIL T) ) )
 (alarm 0)
 
