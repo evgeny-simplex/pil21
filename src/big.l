@@ -867,7 +867,6 @@
                      (? (cnt? C)  # End of A
                         (cond
                            ((or (big? D) (> D C)) -1)
-                           ((== D C) 0)
                            (T +1) ) )
                      (? (cnt? D) +1)  # End of B
                      (set (big A) X)  # Reverse A
