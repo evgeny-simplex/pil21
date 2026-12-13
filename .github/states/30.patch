@@ -8,8 +8,8 @@ index 9245f44..8592db7 100644
  (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
 +(test (** 2 61) (%@ "llabs" 'N (- (** 2 61))))
 +(for F
-+   '("-prin (native \"@\" \"fabs\" 1 (cons (- (** 2 70)) 1))"
-+      "-prin (native \"@\" \"fabsf\" -1 (cons (- (** 2 70)) -1))" )
++   '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
++      "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
 +   (test (** 2 70) (pipe (call *CMD F "-bye") (read))) )
  
  

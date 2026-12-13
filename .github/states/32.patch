@@ -9,7 +9,7 @@ index 8592db7..f9b8a09 100644
 +(test '(7 abc)
 +   (pipe
 +      (call *CMD
-+         "-print (list (buf P 8 (byte P 7) (byte (- P (** 2 64)))) (adr (- (adr 'abc) (** 2 64))))"
++         "-print (list (buf P 8 (byte P 7) (byte (- P 18446744073709551616))) (adr (- (adr 'abc) 18446744073709551616)))"
 +         "-bye" )
 +      (read) ) )
 +(test (- (** 2 62))
