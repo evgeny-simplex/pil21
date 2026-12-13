@@ -1050,8 +1050,8 @@
          Y (needChkVar Exe (++ X))
          Z (needCnt Exe (eval (++ X)))
          P (set $Bind (push (val Y) Y (val $Bind))) )  # [[sym] sym LINK]
+      (bufChk Exe (int Z))
       (set Y (box64 (i64 (b8+ (int Z)))))
-      (stkChk Exe)
       (prog1
          (run X)
          (set Y (val P)  $Bind (val 3 P)) ) ) )
@@ -1168,7 +1168,7 @@
 (de loadCoEnv ((i8* . Crt) Ret2)
    (let Crt: (coroutine (set $Current Crt))
       (memcpy (env) (Crt: (env)) (env T) T)
-      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
       (getCrtEnv (Crt:))
       (set $At (Crt: at))
       (Crt: at 0)  # Running
@@ -1202,17 +1202,17 @@
          $Make 0
          $Yoke 0
          $Current (Dst:)
-         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 6)) )
+         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 4)) )
       (when (symb? Tag)
          (put Tag ZERO (| (i64 (Dst:)) 2)) )
       (set $Ret (run X)  $Ret2 0)
       (unless (== (hex "0707070707070707") (val (i64* (Dst: lim))))
          (stkOverErr (Dst: tag)) )
       (set $This (val -3 (Dst: bnd)))
-      (stop (Dst:))  # Stop coroutine
       (let Org: (coroutine (Dst: org))
          (unless (and (Org:) (== (Org: tag) (Dst: otg)))
             (coErr Exe (Dst: otg)) )
+         (stop (Dst:))  # Stop coroutine
          (longjmp (Org: (rst)) 1) ) ) )
 
 # (co ['any [. prg]]) -> any
@@ -1305,16 +1305,17 @@
                                  (unless (== Tag ((coroutine Crt) tag))
                                     (coErr Exe Tag) )
                                  (: 1
-                                    (let P ((coroutine Crt) (env $ErrFrames i8*))  # Close ErrFrames
-                                       (when P
-                                          (dup2 ((ctFrame P) fd) 2) )
-                                       (while P
+                                    (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
+                                       (while (and P (<> P ((coroutine Crt) err)))
                                           (let Err: (ctFrame P)
+                                             (when (> P Q)
+                                                (dup2 (Err: fd) 2)
+                                                (setq Q P) )
                                              (when (ge0 (Err: fd))
                                                 (close @) )
                                              (setq P (Err: link)) ) ) )
                                     (let P ((coroutine Crt) (env $OutFrames i8*))  # Close OutFrames
-                                       (until (== P (val $Stdout))
+                                       (until (or (== P (val $Stdout)) (== P ((coroutine Crt) out)))
                                           (let Io: (ioFrame P)
                                              (when (Io: file)
                                                 (let Out: (outFile @)
@@ -1326,7 +1327,7 @@
                                                          (waitFile @) ) ) ) )
                                              (setq P (Io: link)) ) ) )
                                     (let P ((coroutine Crt) (env $InFrames i8*))  # Close InFrames
-                                       (until (== P (val $Stdin))
+                                       (until (or (== P (val $Stdin)) (== P ((coroutine Crt) in)))
                                           (let Io: (ioFrame P)
                                              (when (Io: file)
                                                 (let In: (inFile @)
@@ -1445,12 +1446,32 @@
                $Ret2 (if (pair X) @ 0) )
             (longjmp (Dst: (rst)) 1) )
          (unless (t? (Src: tag))
-            (unless
-               (and
-                  ((setq Org: (coroutine (Src: org))))
-                  (== (Org: tag) (Src: otg)) )
-               (loadCoEnv (Src:) 0)  # Originator terminated
-               (coErr Exe (Src: otg)) )
+            (setq Org:
+               (coroutine
+                  (if
+                     (and
+                        ((setq Org: (coroutine (Src: org))))
+                        (== (Org: tag) (Src: otg)) )
+                     (Org:)
+                     (val $Coroutines) ) ) )
+            (let P (Org: (env $Catch i8*))  # Restore CaFrames
+               (Src: ca P)
+               (while Ca
+                  (let Ca: (caFrame Ca)
+                     (when (== (Ca: (env $Link any)) (Src: lnk))
+                        (Ca: (env $Link any) (Org: (env $Link any))) )
+                     (when (== (Ca: (env $InFrames i8*)) (Src: in))
+                        (Ca: (env $InFrames i8*) (Org: (env $InFrames i8*))) )
+                     (when (== (Ca: (env $OutFrames i8*)) (Src: out))
+                        (Ca: (env $OutFrames i8*) (Org: (env $OutFrames i8*))) )
+                     (when (== (Ca: (env $ErrFrames i8*)) (Src: err))
+                        (Ca: (env $ErrFrames i8*) (Org: (env $ErrFrames i8*))) )
+                     (when (== (Ca: (env $CtlFrames i8*)) (Src: ctl))
+                        (Ca: (env $CtlFrames i8*) (Org: (env $CtlFrames i8*))) )
+                     (setq Ca (Ca: link))
+                     (Ca: link P)
+                     (setq P (Ca:)) ) )
+               (Src: (env $Catch i8*) P) )
             (let P (Org: (env $CtlFrames i8*))  # Restore CtlFrames
                (Src: ctl P)
                (while Ctl
@@ -1483,14 +1504,6 @@
                      (In: link P)
                      (setq P (In:)) ) )
                (Src: (env $InFrames i8*) P) )
-            (let P (Org: (env $Catch i8*))  # Restore CaFrames
-               (Src: ca P)
-               (while Ca
-                  (let Ca: (caFrame Ca)
-                     (setq Ca (Ca: link))
-                     (Ca: link P)
-                     (setq P (Ca:)) ) )
-               (Src: (env $Catch i8*) P) )
             (let P (Src: bnd)  # Restore bindings
                (set 3 P (Org: (env $Bind any)))
                (while Bnd
@@ -1507,7 +1520,10 @@
                      (setq Lnk (val 2 Q))
                      (set 2 Q P)
                      (setq P Q) ) )
-               (Src: (env $Link any) P) ) )
+               (Src: (env $Link any) P) )
+            (unless (== (Org: tag) (Src: otg))
+               (loadCoEnv (Src:) 0)  # Originator terminated
+               (coErr Exe (Src: otg)) ) )
          (loadCoEnv (Src:) (val $Ret2)) ) ) )
 
 (de brkLoad (Exe)
@@ -1640,18 +1656,19 @@
 
 # (exec 'any ..)
 (de _Exec (Exe)
+   (bufChk Exe (* 8 (length Exe)))
    (let
       (X (cdr Exe)
          Av (b8* (inc (length X)))
          Cmd (xName (evSym X)) )
+      (bufChk Exe (pathSize Cmd))
       (set Av (pathString Cmd (b8 (pathSize Cmd))))
-      (stkChk Exe)
       (let A Av
          (while (pair (shift X))
             (let Nm (xName (evSym X))
+               (bufChk Exe (bufSize Nm))
                (set (inc 'A)
-                  (bufString Nm (b8 (bufSize Nm))) ) )
-            (stkChk Exe) )
+                  (bufString Nm (b8 (bufSize Nm))) ) ) )
          (set (inc 'A) null) )
       (flushAll)
       (execvp (val Av) Av)  # Execute program
@@ -1659,18 +1676,19 @@
 
 # (call 'any ..) -> flg
 (de _Call (Exe)
+   (bufChk Exe (* 8 (length Exe)))
    (let
       (X (cdr Exe)
          Av (b8* (inc (length X)))
          Cmd (xName (evSym X)) )
+      (bufChk Exe (pathSize Cmd))
       (set Av (pathString Cmd (b8 (pathSize Cmd))))
-      (stkChk Exe)
       (let A Av
          (while (pair (shift X))
             (let Nm (xName (evSym X))
+               (bufChk Exe (bufSize Nm))
                (set (inc 'A)
-                  (bufString Nm (b8 (bufSize Nm))) ) )
-            (stkChk Exe) )
+                  (bufString Nm (b8 (bufSize Nm))) ) ) )
          (set (inc 'A) null) )
       (flushAll)
       (let

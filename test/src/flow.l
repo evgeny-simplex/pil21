@@ -484,6 +484,62 @@
 (test "restored"
    (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
       (line T) ) )
+(out (tmp "coOrg.l")
+   (println '(println (co 'tstF (co 'tstE (yield 1) 3) 5)))
+   (println '(println (catch '("Coroutine not found") (yield 2 'tstE))))
+   (println '(bye)) )
+(test (5 "Coroutine not found")
+   (in (list *CMD (tmp "coOrg.l"))
+      (list (read) (read)) ) )
+(out (tmp "coStop.l")
+   (println '(co 'tstC (out "/dev/null" (err "/dev/null" (co 'tstA (yield 1 T))))))
+   (println '(co 'tstC))
+   (println '(out 2 (prinl "restored")))
+   (println '(println 'next))
+   (println '(bye)) )
+(test '("restored" next)
+   (in (list "sh" "-c" (pack *CMD " " (tmp "coStop.l") " 2>&1"))
+      (list (line T) (read)) ) )
+(out (tmp "coErr2.l")
+   (println '(co 'tstC (err "/dev/null" (err "/dev/null" (co 'tstA (yield 1 T))))))
+   (println '(co 'tstC))
+   (println '(co 'tstD (err "/dev/null" (err "/dev/null" (yield 2)))))
+   (println '(co 'tstD))
+   (println '(out 2 (prinl "restored")))
+   (println '(bye)) )
+(test "restored"
+   (in (list "sh" "-c" (pack *CMD " " (tmp "coErr2.l") " 2>&1"))
+      (line T) ) )
+(out (tmp "coTwice.l")
+   (println
+      '(println
+         (catch '("Coroutine not found")
+            (co 'tstF (co 'tstE (co 'tstG (yield 1 T) 2) 3) 4)
+            (yield 5 'tstF)
+            (yield 6 'tstG) ) ) )
+   (println '(co 'tstA (yield) 'a))
+   (println '(co 'tstB (yield) 'b))
+   (println '(println (co 'tstA T) (co 'tstB T)))
+   (println '(bye)) )
+(test '("Coroutine not found" a b)
+   (in (list *CMD (tmp "coTwice.l"))
+      (list (read) (read) (read)) ) )
+(out (tmp "coCatch.l")
+   (println
+      '(co 'tstY
+         (in "/dev/null"
+            (co 'tstC
+               (println (catch 'x (yield 1) (throw 'x 7)))
+               (yield 8)
+               9 ) )
+         2 ) )
+   (println '(println (co 'tstC T)))
+   (println '(println (co 'tstC T)))
+   (println '(println 'next))
+   (println '(bye)) )
+(test (7 8 9 next)
+   (in (list *CMD (tmp "coCatch.l"))
+      (list (read) (read) (read) (read)) ) )
 
 
 ### exec ###
@@ -495,6 +551,29 @@
 ### call ###
 (test T (call "test" "-d" (path "@test")))
 (test NIL (call "test" "-f" (path "@test")))
+
+
+### stack buffers ###
+(test "Stack overflow"
+   (in
+      (list "sh" "-c" "ulimit -s 8192; exec \"$0\" \"$@\"" *CMD
+         "-println (catch '(\"Stack overflow\") (buf B 10000000 1))"
+         "-bye" )
+      (read) ) )
+(out (tmp "bufs.l")
+   (println
+      '(de tstBufs (F)
+         (co 'tstBufs
+            (mapcar
+               '((L) (catch '("Stack overflow") (eval (cons F L))))
+               (list
+                  (need 10000 "x")
+                  (list (pack (need 100000 "x")))
+                  (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
+(for F '(call exec)
+   (test '("Stack overflow" "Stack overflow" "Stack overflow")
+      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" F ")") "-bye")
+         (read) ) ) )
 
 
 ### kill ###
@@ -537,6 +616,12 @@
 (test "Coroutine not found"
    (co 'tstCoErr
       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
+(test 'done
+   (in
+      (list *CMD
+         "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
+         "-bye" )
+      (read) ) )
 
 
 ### this ###
