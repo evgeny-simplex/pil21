@@ -331,6 +331,12 @@
          "(printf '(co (quote tstOw) (byte (struct (+ (* 16 (caar (getl (quote tstOw)))) 40) (quote N)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
          *CMD "-ctty" )
       (list (from "tstOw -- Stack overwritten") (from "No stack")) ) )
+(test NIL
+   (pipe
+      (call "sh" "-c"
+         "(printf '(co (quote tstOw) (byte (struct (+ (* 16 (caar (getl (quote tstOw)))) 40) (quote N)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         *CMD "-ctty" )
+      (till NIL T) ) )
 (alarm 0)
 
 
