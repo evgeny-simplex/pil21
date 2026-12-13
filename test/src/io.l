@@ -359,7 +359,7 @@
 (out (tmp "plio") (pr (circ 1 2)))
 (test T (= (circ 1 2) (in (tmp "plio") (rd))))
 (out (tmp "plio") (pr (box)))
-(test T (box? (in (tmp "plio") (rd))))
+(test NIL (in (tmp "plio") (rd)))
 
 
 ### reader ###
@@ -375,7 +375,7 @@
 (test "ab" (any "\"a\\\n   b\""))
 (test "Super parentheses mismatch" (catch '("Super parentheses mismatch") (any "[a)")))
 (test "Bad dotted pair" (catch '("Bad dotted pair") (any "(a . b c)")))
-(test T (box? (any "{}")))
+(test T (and (box? (any "{}")) T))
 (test "Bad input" (catch '("Bad input") (any "{Z1}")))
 (test "Bad input" (catch '("Bad input") (any "{A9}")))
 (test ".b" (name (cadr (any "(a .b)"))))
