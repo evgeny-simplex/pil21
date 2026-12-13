@@ -860,3 +860,30 @@
       (for N 400
          (zap (get L (inc (% (* N 7) 400)))) ) )
    (test NIL (all 'tstNsL)) )
+(symbols (symbols 'tstNsA 'pico))
+(symbols (symbols 'tstNsB 'pico))
+(symbols (symbols 'tstNsC 'pico))
+(symbols '(tstNsA)
+   (for N 30
+      (intern (pack "tstLongN" (* 2 (% (* N 37) 101)))) ) )
+(let L
+   (symbols '(tstNsB)
+      (make
+         (for N 30
+            (link (intern (pack "tstLongN" (inc (* 2 (% (* N 53) 103)))))) ) ) )
+   (test T
+      (fully '((S) (== S (symbols '(tstNsA tstNsB pico) (any (name S))))) L) )
+   (test T (== (car L) (symbols '(tstNsC tstNsB pico) (any (name (car L)))))) )
+(symbols (symbols 'tstNsD 'pico))
+(symbols '(tstNsD) (intern "tstLongM"))
+(let S (symbols '(tstNsB) (intern "tstLongA"))
+   (test T (== S (symbols '(tstNsD tstNsB pico) (any "tstLongA")))) )
+(test T (bool (memq 'car (symbols '(tstNsA pico) (all)))))
+(test '((pico) "Symbol expected")
+   (in
+      (list *CMD
+         "-let V 'tstNsT (println (symbols T V 'pico))"
+         "-println (catch '(\"Symbol expected\") (symbols T 7))"
+         "-bye" )
+      (list (read) (read)) ) )
+(test (char T) (lowc (char T)))
