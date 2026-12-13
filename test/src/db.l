@@ -216,6 +216,20 @@
    (test 8 (val '{3})) )
 (let *Ext (list (cons 2 '((S) (list 9))))
    (test "Bad DB file" (catch '("Bad DB file") (val '{4}))) )
+(let *Ext (list (cons 1 '((S) (list 7))) (cons 2 '((S) (list 8))))
+   (test 8 (val '{A777})) )
+
+
+### commit with a log and a journal ###
+(test T (pool (tmp "db7") (1 2) (tmp "jnl7") (tmp "log7")))
+(let (A (new T)  B (new 2))
+   (set A (need 300 'x)  B (need 300 'y))
+   (commit)
+   (set A 1  B 2)
+   (commit)
+   (test NIL (dbck))
+   (test 1 (val A)) )
+(pool)
 
 
 ### properties, locks, zap file and commit in a family ###
