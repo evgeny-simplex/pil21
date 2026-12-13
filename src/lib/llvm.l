@@ -1523,7 +1523,7 @@ End Safe *Safe)
                         (== 'llvm~goto (car (pair X)))
                         (not (memq (- (cadr X)) (made))) ) )
                   Prg )
-               (off *Curr) ) ) ) )
+               (+lbl) (off *Curr) ) ) ) )
    (llvm~loop) )
 
 (asm ()
