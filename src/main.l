@@ -898,7 +898,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                               (A
                                  (if (cnt? NmX)
                                     (prog1
-                                       (shr (shl (name NmX) 2) 6)  # Clear status bits
+                                       (shr (shl NmX 2) 6)  # Clear status bits
                                        (setq NmX 0) )
                                     (prog1
                                        (val (dig NmX))  # Next digit
@@ -906,7 +906,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                                  B
                                  (if (cnt? NmY)
                                     (prog1
-                                       (shr (shl (name NmY) 2) 6)  # Clear status bits
+                                       (shr (shl NmY 2) 6)  # Clear status bits
                                        (setq NmY 0) )
                                     (prog1
                                        (val (dig NmY))  # Next digit
@@ -1352,9 +1352,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (let R (boxFloat Val Scl)
       (unless R
          (let X (setq R (save (boxNum (val Fdigit))))
-            (until (boxFlt)
-               (setq X (set (big X) (boxNum (val Fdigit)))) )
-            (set (big X) @) ) )
+            (set (big X) (boxFlt)) ) )
       (if (val Fsign) (neg R) R) ) )
 
 (de natRetDouble ((i64 . Val) (i64 . Scl))
