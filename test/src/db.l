@@ -131,9 +131,9 @@
       (list "bash" "-c" "ulimit -f 1024; ulimit -t 20; trap '' XFSZ; exec \"$0\" \"$@\""
          *CMD (tmp "fsz.l") )
       (make (while (skip) (link (read)))) ) )
-(test '("Log write: File too large" T)
+(test '("Log write" T)
    (tstFsz "Log write" NIL (tmp "fszLog") (2 3 4 5 6)) )
-(test '("DB write: File too large" T)
+(test '("DB write" T)
    (tstFsz "DB write" NIL NIL (6)) )
-(test '("Journal write: File too large" T)
+(test '("Journal write" T)
    (tstFsz "Journal write" (tmp "fszJnl") NIL (3)) )

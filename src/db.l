@@ -884,7 +884,10 @@
       (set (tail Sym) (shr 3 (shl Tail 2) 2))  # Set "deleted"
       (set Sym $Nil) ) )  # Clear value
 
-(local) restoreTree
+(local) ($ExtTos $ExtNode restoreTree)
+
+(var $ExtTos 0)
+(var $ExtNode 0)
 
 (de void restoreTree ()
    (let (Tos (val $ExtTos)  P (val $ExtNode))
