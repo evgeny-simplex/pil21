@@ -777,7 +777,7 @@
       (if (nil? (eval (cadr Exe)))
          (tryLock (val $DbFiles) 0 0)  # Use first dbFile
          (let X (needSymb Exe @)
-            (unless (sym? (val (tail (needSymb Exe X))))
+            (unless (sym? (val (tail X)))
                (extErr Exe X) )
             (let
                (Nm (name (& (val (tail X)) -9))
