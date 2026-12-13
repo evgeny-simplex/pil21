@@ -491,6 +491,15 @@
 (test (5 "Coroutine not found")
    (in (list *CMD (tmp "coOrg.l"))
       (list (read) (read)) ) )
+(out (tmp "coStop.l")
+   (println '(co 'tstC (out "/dev/null" (err "/dev/null" (co 'tstA (yield 1 T))))))
+   (println '(co 'tstC))
+   (println '(out 2 (prinl "restored")))
+   (println '(println 'next))
+   (println '(bye)) )
+(test '("restored" next)
+   (in (list "sh" "-c" (pack *CMD " " (tmp "coStop.l") " 2>&1"))
+      (list (line T) (read)) ) )
 
 
 ### exec ###
