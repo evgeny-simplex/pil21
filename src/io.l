@@ -1674,7 +1674,7 @@ selectErr)
                      (mkChar (getChar C))
                      (call $Get) )
                   (when (== C (char "\\"))
-                     (call $Get) )
+                     (setq C (call $Get)) )
                   (let P (push 4 NIL ZERO NIL)  # [cnt last name link]
                      (link (ofs P 2) T)
                      (loop
@@ -1684,7 +1684,7 @@ selectErr)
                               (noToken (setq C (call $Get)) S)
                               (or (> (char "0") C) (> C (char "9"))) ) )
                         (when (== C (char "\\"))
-                           (call $Get) ) )
+                           (setq C (call $Get)) ) )
                      (requestSym (val 3 P)) ) ) ) ) ) ) )
 
 # (read ['sym1 ['sym2]]) -> any
