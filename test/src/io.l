@@ -448,6 +448,29 @@
 (test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))
 
 
+### key tell ###
+(for C '("ä" "€" "😀")
+   (test C
+      (pipe
+         (call "sh" "-c" (pack "printf '" C "' | exec \"$0\" \"$@\"") *CMD "-prin (key 2000)" "-bye")
+         (line T) ) ) )
+(test T
+   (and
+      (pre? "a"
+         (pipe
+            (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key (+ 1999 1) 'V) V" "-bye")
+            (line T) ) )
+      T ) )
+(off *TstTel1 *TstTel2)
+(let P (fork)
+   (unless P
+      (wait 4000 *TstTel1)
+      (tell 0 'setq '*TstTel2 (+ *TstTel1 1))
+      (bye) )
+   (tell P 'setq '*TstTel1 5)
+   (test 6 (wait 4000 *TstTel2)) )
+
+
 ### REPL on a pseudo terminal ###
 (alarm 30 (quit "pty timeout"))
 (test '("foo -- Undefined" "-> 7" "-> 3")
