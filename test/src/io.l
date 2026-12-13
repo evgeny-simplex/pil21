@@ -470,7 +470,8 @@
       (tell 0 'setq '*TstTel2 (+ *TstTel1 1))
       (bye) )
    (tell P 'setq '*TstTel1 5)
-   (test 6 (wait 4000 *TstTel2)) )
+   (test 6 (wait 4000 *TstTel2))
+   (test T (wait 4000 (not (kids)))) )
 
 
 ### echo wait poll ###
