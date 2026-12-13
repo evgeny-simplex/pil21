@@ -558,7 +558,7 @@
          (bye) ) ) )
 (test
    '(1180591620717411303425 T 2 ((@X 1 2)) 7)
-   (in (list *CMD (tmp "gc.l")) (make (while (skip) (link (read))))) )
+   (in (list *CMD (pack *PWD "/lib.l") (tmp "gc.l")) (make (while (skip) (link (read))))) )
 
 
 ### date time ###
