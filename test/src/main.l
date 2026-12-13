@@ -466,12 +466,8 @@
 (test 1 (catch 'x (finally (prog) (gc) 1)))
 (test 1 (co 'tstGc (gc) (yield 1)))
 (co 'tstGc)
-(test (1 2 3)
-   (do 300000
-      (box)
-      (pack 'a)
-      (* (>> -70 1) 3)
-      (list 1 2 3) ) )
+(test 1 (val (do 2000000 (box 1))))
+(test "ab" (do 2000000 (pack "a" "b")))
 
 
 ### date time ###
