@@ -2321,16 +2321,16 @@ $32:
 ; # (let Crt: (coroutine (set $Current Dst)) (set $StkLimit (ofs (Crt...
 ; # (set $Current Dst)
   store i8* %160, i8** @$Current
-; # (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+; # (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
 ; # (Crt: lim)
   %161 = getelementptr i8, i8* %160, i32 40
   %162 = bitcast i8* %161 to i8**
   %163 = load i8*, i8** %162
 ; # (val $StkSize)
   %164 = load i64, i64* @$StkSize
-; # (shr (val $StkSize) 6)
-  %165 = lshr i64 %164, 6
-; # (ofs (Crt: lim) (shr (val $StkSize) 6))
+; # (shr (val $StkSize) 4)
+  %165 = lshr i64 %164, 4
+; # (ofs (Crt: lim) (shr (val $StkSize) 4))
   %166 = getelementptr i8, i8* %163, i64 %165
   store i8* %166, i8** @$StkLimit
 ; # (set $At (Crt: at))
@@ -2590,16 +2590,16 @@ $56:
 ; # (let Crt: (coroutine (set $Current Dst)) (set $StkLimit (ofs (Crt...
 ; # (set $Current Dst)
   store i8* %313, i8** @$Current
-; # (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+; # (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
 ; # (Crt: lim)
   %314 = getelementptr i8, i8* %313, i32 40
   %315 = bitcast i8* %314 to i8**
   %316 = load i8*, i8** %315
 ; # (val $StkSize)
   %317 = load i64, i64* @$StkSize
-; # (shr (val $StkSize) 6)
-  %318 = lshr i64 %317, 6
-; # (ofs (Crt: lim) (shr (val $StkSize) 6))
+; # (shr (val $StkSize) 4)
+  %318 = lshr i64 %317, 4
+; # (ofs (Crt: lim) (shr (val $StkSize) 4))
   %319 = getelementptr i8, i8* %316, i64 %318
   store i8* %319, i8** @$StkLimit
 ; # (Crt:)
@@ -3572,7 +3572,7 @@ $19:
   %108 = phi i8* [%99, %$17] ; # Ca
   %109 = phi i64 [%100, %$17] ; # Tag
 ; # (set $StkLimit (if (val $Current) (ofs ((coroutine @) lim) (shr (...
-; # (if (val $Current) (ofs ((coroutine @) lim) (shr (val $StkSize) 6...
+; # (if (val $Current) (ofs ((coroutine @) lim) (shr (val $StkSize) 4...
 ; # (val $Current)
   %110 = load i8*, i8** @$Current
   %111 = icmp ne i8* %110, null
@@ -3591,9 +3591,9 @@ $21:
   %121 = load i8*, i8** %120
 ; # (val $StkSize)
   %122 = load i64, i64* @$StkSize
-; # (shr (val $StkSize) 6)
-  %123 = lshr i64 %122, 6
-; # (ofs ((coroutine @) lim) (shr (val $StkSize) 6))
+; # (shr (val $StkSize) 4)
+  %123 = lshr i64 %122, 4
+; # (ofs ((coroutine @) lim) (shr (val $StkSize) 4))
   %124 = getelementptr i8, i8* %121, i64 %123
   br label %$23
 $22:
@@ -103545,16 +103545,16 @@ $1:
   %3 = getelementptr i8, i8* %0, i32 152
 ; # (memcpy (env) (Crt: (env)) (env T) T)
   call void @llvm.memcpy.p0i8.p0i8.i64(i8* align 8 %2, i8* %3, i64 200, i1 0)
-; # (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 6)))
+; # (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
 ; # (Crt: lim)
   %4 = getelementptr i8, i8* %0, i32 40
   %5 = bitcast i8* %4 to i8**
   %6 = load i8*, i8** %5
 ; # (val $StkSize)
   %7 = load i64, i64* @$StkSize
-; # (shr (val $StkSize) 6)
-  %8 = lshr i64 %7, 6
-; # (ofs (Crt: lim) (shr (val $StkSize) 6))
+; # (shr (val $StkSize) 4)
+  %8 = lshr i64 %7, 4
+; # (ofs (Crt: lim) (shr (val $StkSize) 4))
   %9 = getelementptr i8, i8* %6, i64 %8
   store i8* %9, i8** @$StkLimit
 ; # (Crt:)
@@ -103847,9 +103847,9 @@ $1:
   %106 = load i8*, i8** %105
 ; # (val $StkSize)
   %107 = load i64, i64* @$StkSize
-; # (shr (val $StkSize) 6)
-  %108 = lshr i64 %107, 6
-; # (ofs (Dst: lim) (shr (val $StkSize) 6))
+; # (shr (val $StkSize) 4)
+  %108 = lshr i64 %107, 4
+; # (ofs (Dst: lim) (shr (val $StkSize) 4))
   %109 = getelementptr i8, i8* %106, i64 %108
   store i8* %109, i8** @$StkLimit
 ; # (when (symb? Tag) (put Tag ZERO (| (i64 (Dst:)) 2)))
