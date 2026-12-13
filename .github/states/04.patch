@@ -1,0 +1,12 @@
+diff --git a/src/big.l b/src/big.l
+index e476197..f5fbd7a 100644
+--- a/src/big.l
++++ b/src/big.l
+@@ -1600,6 +1600,4 @@
+                            (shr (val $SeedH) (val $SeedL) 32)  # Get middle 64 bits
+                            (- B A) )
+                         A ) )
+-                  (if (lt0 N)
+-                     (sign (cnt (- N)))
+-                     (cnt N) ) ) ) ) ) ) )
++                  (cnt N) ) ) ) ) ) )

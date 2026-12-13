@@ -1,0 +1,22 @@
+diff --git a/src/main.l b/src/main.l
+index 6856fe1..043b413 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -896,7 +896,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                               (A
+                                  (if (cnt? NmX)
+                                     (prog1
+-                                       (shr (shl (name NmX) 2) 6)  # Clear status bits
++                                       (shr (shl NmX 2) 6)  # Clear status bits
+                                        (setq NmX 0) )
+                                     (prog1
+                                        (val (dig NmX))  # Next digit
+@@ -904,7 +904,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                                  B
+                                  (if (cnt? NmY)
+                                     (prog1
+-                                       (shr (shl (name NmY) 2) 6)  # Clear status bits
++                                       (shr (shl NmY 2) 6)  # Clear status bits
+                                        (setq NmY 0) )
+                                     (prog1
+                                        (val (dig NmY))  # Next digit

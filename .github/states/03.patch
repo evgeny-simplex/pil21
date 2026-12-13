@@ -1,0 +1,12 @@
+diff --git a/src/big.l b/src/big.l
+index 4ebf99f..e476197 100644
+--- a/src/big.l
++++ b/src/big.l
+@@ -867,7 +867,6 @@
+                      (? (cnt? C)  # End of A
+                         (cond
+                            ((or (big? D) (> D C)) -1)
+-                           ((== D C) 0)
+                            (T +1) ) )
+                      (? (cnt? D) +1)  # End of B
+                      (set (big A) X)  # Reverse A
