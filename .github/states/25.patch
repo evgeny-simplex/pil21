@@ -1,0 +1,13 @@
+diff --git a/src/main.l b/src/main.l
+index 5ebd4c9..65b3015 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -1982,7 +1982,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+ (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
+    (if (setjmp SoRst)
+       YES
+-      (stack (ofs Stk Siz))
++      (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
+       (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
+       (init Ac Av)
+       (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error

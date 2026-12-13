@@ -7,31 +7,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [6]
-    runs-on: ubuntu-24.04-arm
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Build on Linux
         run: |
           sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config gdb
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
       - name: Apply states
         run: |
-          for i in $(seq -f '%02g' 1 ${{ matrix.n }}); do
+          for i in $(seq -f '%02g' 1 25); do
             git apply .github/states/$i.patch
           done
           git status --short
-      - name: Shared library diagnostics
+      - name: Generate and rebuild
         run: |
-          set +e
-          make -C src ../lib/picolisp.so
-          cc -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          LD_LIBRARY_PATH=lib ./soTest "(+ 1 2)" </dev/null
-          echo "STATUS $?"
-          LD_LIBRARY_PATH=lib gdb -batch -ex run -ex bt -ex 'p $sp' -ex 'x/4i $pc' --args ./soTest "(+ 1 2)" </dev/null 2>&1 | tail -30
-          sed 's/char stack\[1000000\];/char stack[1000000] __attribute__((aligned(16)));/' soTest.c > soTest16.c
-          grep -n "char stack" soTest16.c
-          cc -o soTest16 soTest16.c lib/picolisp.so lib/ext.so lib/ht.so
-          LD_LIBRARY_PATH=lib ./soTest16 "(+ 1 2)" "(let F 2000 (F))" </dev/null
-          echo "STATUS $?"
+          make -C src -B base.ll ext.ll ht.ll
+          git diff --stat src/base.ll src/ext.ll src/ht.ll lib/map
+          make -C src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-${{ matrix.os }}
+          path: |
+            src/base.ll
+            src/ext.ll
+            src/ht.ll
+            lib/map
+      - name: Test
+        run: ./pil lib/test.l -bye +
