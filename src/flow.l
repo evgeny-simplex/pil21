@@ -1445,12 +1445,14 @@
                $Ret2 (if (pair X) @ 0) )
             (longjmp (Dst: (rst)) 1) )
          (unless (t? (Src: tag))
-            (unless
-               (and
-                  ((setq Org: (coroutine (Src: org))))
-                  (== (Org: tag) (Src: otg)) )
-               (loadCoEnv (Src:) 0)  # Originator terminated
-               (coErr Exe (Src: otg)) )
+            (setq Org:
+               (coroutine
+                  (if
+                     (and
+                        ((setq Org: (coroutine (Src: org))))
+                        (== (Org: tag) (Src: otg)) )
+                     (Org:)
+                     (val $Coroutines) ) ) )
             (let P (Org: (env $CtlFrames i8*))  # Restore CtlFrames
                (Src: ctl P)
                (while Ctl
@@ -1507,7 +1509,10 @@
                      (setq Lnk (val 2 Q))
                      (set 2 Q P)
                      (setq P Q) ) )
-               (Src: (env $Link any) P) ) )
+               (Src: (env $Link any) P) )
+            (unless (== (Org: tag) (Src: otg))
+               (loadCoEnv (Src:) 0)  # Originator terminated
+               (coErr Exe (Src: otg)) ) )
          (loadCoEnv (Src:) (val $Ret2)) ) ) )
 
 (de brkLoad (Exe)
