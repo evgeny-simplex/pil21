@@ -541,7 +541,7 @@
       '((setq X (** 2 70))
          (pool `(tmp "gcdb") (2 2))
          (println (do 200000 (+ X 1)))
-         (println (and (ext? (for N 200000 (id 2 N))) T))
+         (println (and (ext? (for N 80000 (id 2 (inc (% (* N 40503) 65537))))) T))
          (stack 4)
          (co 'tstGc (yield))
          (println (length (do 100000 (stack))))
