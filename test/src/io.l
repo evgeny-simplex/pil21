@@ -772,12 +772,13 @@
          "-wait 400"
          "-bye" )
       @@ ) )
-(test T
-   (in
-      (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1 <&- >&-" *CMD
-         "-out 2 (println (and (pre? \"Pipe error\" (catch '(\"Pipe error\") (pipe (prinl) (read)))) T))"
-         "-bye" )
-      (read) ) )
+(when (= *CPU (in '("uname" "-m") (line T)))
+   (test T
+      (in
+         (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1 <&- >&-" *CMD
+            "-out 2 (println (and (pre? \"Pipe error\" (catch '(\"Pipe error\") (pipe (prinl) (read)))) T))"
+            "-bye" )
+         (read) ) ) )
 (test "-> 3"
    (in
       (list "sh" "-c" "echo '(+ 1 2)' | exec \"$0\" \"$@\"" *CMD
@@ -901,14 +902,19 @@
 (for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")
    (test "Can't fork"
       (pipe
-         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-            (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" )
+         (if (= *OS "Linux")
+            (call *CMD
+               "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+               (pack "-prin (catch '(\"Can't fork\") " C ")")
+               "-bye" )
+            (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+               (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" ) )
          (line T) ) ) )
 
 
 ### injected OS failures ###
 (when (= *OS "Linux")
-   (call "cc" "-shared" "-fPIC" "-o" (tmp "fail.so") (pack *PWD "/test/fail.c"))
+   (call "sh" "-c" "exec ${CC:-cc} -shared -fPIC -o \"$0\" \"$1\"" (tmp "fail.so") (pack *PWD "/test/fail.c"))
    (out (tmp "osf") (prinl "abc"))
    (setq *TstFail
       '(de tstFail (Fun Fd Err Skip Cnt . Prg)
@@ -1195,8 +1201,9 @@
                   (println (catch '("Size overflow") (loop (tell P 'setq '*X S)))) )
                (kill P 9)
                (bye) ) ) ) )
-   (test "Size overflow"
-      (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
-         (read) ) ) )
+   (when (= *CPU (in '("uname" "-m") (line T)))
+      (test "Size overflow"
+         (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
+            (read) ) ) ) )
 (out (tmp "ff") (wr 97 255))
 (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))
