@@ -68585,20 +68585,44 @@ $8:
 ; # (set $GetBin (fun (i32) getPlio))
 ; # (fun (i32) getPlio)
   store i32()* @getPlio, i32()** @$GetBin
+; # (if (binRead) @ $Nil)
 ; # (binRead)
   %64 = call i64 @binRead()
+  %65 = icmp ne i64 %64, 0
+  br i1 %65, label %$15, label %$16
+$15:
+  %66 = phi i64 [%59, %$8] ; # Exe
+  %67 = phi i64 [%60, %$8] ; # X
+  %68 = phi i8* [%61, %$8] ; # P
+  %69 = phi i8* [%62, %$8] ; # Ptr
+  %70 = phi i8* [%63, %$8] ; # End
+  br label %$17
+$16:
+  %71 = phi i64 [%59, %$8] ; # Exe
+  %72 = phi i64 [%60, %$8] ; # X
+  %73 = phi i8* [%61, %$8] ; # P
+  %74 = phi i8* [%62, %$8] ; # Ptr
+  %75 = phi i8* [%63, %$8] ; # End
+  br label %$17
+$17:
+  %76 = phi i64 [%66, %$15], [%71, %$16] ; # Exe
+  %77 = phi i64 [%67, %$15], [%72, %$16] ; # X
+  %78 = phi i8* [%68, %$15], [%73, %$16] ; # P
+  %79 = phi i8* [%69, %$15], [%74, %$16] ; # Ptr
+  %80 = phi i8* [%70, %$15], [%75, %$16] ; # End
+  %81 = phi i64 [%64, %$15], [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$16] ; # ->
   br label %$9
 $9:
-  %65 = phi i64 [%28, %$10], [%59, %$8] ; # Exe
-  %66 = phi i64 [%36, %$10], [%60, %$8] ; # X
-  %67 = phi i8* [%30, %$10], [%61, %$8] ; # P
-  %68 = phi i8* [%31, %$10], [%62, %$8] ; # Ptr
-  %69 = phi i8* [%32, %$10], [%63, %$8] ; # End
-  %70 = phi i64 [%58, %$10], [%64, %$8] ; # ->
+  %82 = phi i64 [%28, %$10], [%76, %$17] ; # Exe
+  %83 = phi i64 [%36, %$10], [%77, %$17] ; # X
+  %84 = phi i8* [%30, %$10], [%78, %$17] ; # P
+  %85 = phi i8* [%31, %$10], [%79, %$17] ; # Ptr
+  %86 = phi i8* [%32, %$10], [%80, %$17] ; # End
+  %87 = phi i64 [%58, %$10], [%81, %$17] ; # ->
 ; # (set $Ptr Ptr $End End)
-  store i8* %68, i8** @$Ptr
-  store i8* %69, i8** @$End
-  ret i64 %70
+  store i8* %85, i8** @$Ptr
+  store i8* %86, i8** @$End
+  ret i64 %87
 }
 
 define i64 @_Rd(i64) align 8 {
