@@ -547,6 +547,10 @@
 (test (7 8 9 next)
    (in (list *CMD (tmp "coCatch.l"))
       (list (read) (read) (read) (read)) ) )
+(let N (let F (open "/dev/null") (close F) F)
+   (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
+   (co 'tstL)
+   (test N (let F (open "/dev/null") (close F) F)) )
 
 
 ### exec ###
