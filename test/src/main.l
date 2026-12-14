@@ -540,14 +540,13 @@
    (sort
       (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
          (make (while (line T) (link @))) ) ) )
-(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
-   (out (tmp "dbg.l")
-      (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
-      (prinl "(bye)") )
-   (test '("7 abc" "T")
-      (sort
-         (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
-            (make (while (line T) (link @))) ) ) ) )
+(out (tmp "dbg.l")
+   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P (7 . N) (cons (adr 'abc) 'N))))")
+   (prinl "(bye)") )
+(test '("7 abc" "T")
+   (sort
+      (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
+         (make (while (line T) (link @))) ) ) )
 
 
 ### signals ###
@@ -789,8 +788,7 @@
    (test T (and (dir "." (= 1 1)) T))
    (test T (and (info "." 7) T))
    (test T (and (info "." (= 1 1)) T))
-   (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
-      (test 7 (%@ (car '("llabs")) 'N -7)) )
+   (test 7 (%@ (car '("llabs")) 'N (-7 . N)))
    (buf P 8
       (let D (7 . 8)
          (test 7 (struct P 'N D)) ) )
@@ -820,12 +818,12 @@
 (test 7 (%@ "labs" 'L -7))
 (test 7 (%@ `"labs" 'L -7))
 (test 7 (%@ (+ 18446744073709551616 "labs") 'L -7))
+(test 7 (native 0 "llabs" 'N (-7 . N)))
+(test 7 (native 18446744073709551616 "llabs" 'N (-7 . N)))
+(test 7 (native "@" `"llabs" 'N (-7 . N)))
 (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
-   (test 7 (native 0 "llabs" 'N -7))
-   (test 7 (native 18446744073709551616 "llabs" 'N -7))
-   (test 7 (native "@" `"llabs" 'N -7))
-   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10))
-   (test "A" (%@ "llabs" 'C 65)) )
+   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10)) )
+(test "A" (%@ "llabs" 'C (65 . N)))
 (test NIL (struct 7 NIL))
 (buf P 8
    (byte (+ 18446744073709551616 P) -7)
