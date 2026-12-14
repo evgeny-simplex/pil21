@@ -69,6 +69,7 @@ int64_t bufSize(uint64_t);
 char *bufString(uint64_t, char*);
 uint64_t natBuf(uint64_t, char*);
 uint64_t natRetBuf(uint64_t, char**);
+int64_t bufChk(uint64_t, int64_t);
 
 void argErr(uint64_t, uint64_t) __attribute__ ((noreturn));
 void err(uint64_t, uint64_t, char*, char*) __attribute__ ((noreturn));

@@ -180,7 +180,7 @@
    (let
       (Db: (dbFile (val $DbFile))
          Siz (Db: siz)
-         P (b8 Siz) )
+         P (b8 (bufChk 0 (i64 Siz))) )
       (blkPeek 0 P (* 2 BLK))  # Read 'free' and 'next' from block zero
       (let N (getAdr P)
          (cond
@@ -421,7 +421,7 @@
             ((dbFile Db) drt NO)
             (? (=0 (dec 'C)))
             (setq Db (ofs Db (dbFile T))) ) )
-      (let (Blk (b8 BLK)  Buf (b8 (val $MaxBlkSize)))
+      (let (Blk (b8 BLK)  Buf (b8 (bufChk Exe (i64 (val $MaxBlkSize)))))
          (loop
             (unless (== (fread Blk 2 1 Log) 1)  # Get file number
                (jnlErr Exe) )
@@ -480,7 +480,7 @@
          (let
             (Nm (xName Sym1)  # DB name
                Len (pathSize Nm)
-               Buf (pathString Nm (b8 (+ Len 4)))  # 4 bytes for AO file number
+               Buf (pathString Nm (b8 (bufChk Exe (+ Len 4))))  # 4 bytes for AO file number
                End (ofs Buf (dec Len))
                Siz (dbFile T) )  # Default to single dbFile
             (when (pair Dbs)
@@ -512,7 +512,7 @@
                            (let
                               (N (shl (i32 BLKSIZE) (Db: sh))
                                  Stk (stack)
-                                 Blk (b8 (Db: siz N)) )
+                                 Blk (b8 (bufChk Exe (i64 (Db: siz N)))) )
                               (memset Blk 0 (i64 N) T)  # 'free' is null
                               (setAdr
                                  (if (== (Db:) (val $DbFiles))  # First file
@@ -546,13 +546,13 @@
                   $DbBlock (alloc (val $DbBlock) (i64 Max)) ) ) )
          (unless (nil? Sym2)  # Replication journal
             (let Nm (xName Sym2)  # Journal name
-               (unless (fopen (pathString Nm (b8 (pathSize Nm))) ($ "a"))
+               (unless (fopen (pathString Nm (b8 (bufChk Exe (pathSize Nm)))) ($ "a"))
                   (openErr Exe Sym2) )
                (set $DbJnl @)
                (closeOnExec Exe (fileno @)) ) )
          (unless (nil? Sym3)  # Transaction log
             (let Nm (xName Sym3)  # Transaction log name
-               (unless (fopen (pathString Nm (b8 (pathSize Nm))) ($ "a+"))
+               (unless (fopen (pathString Nm (b8 (bufChk Exe (pathSize Nm)))) ($ "a+"))
                   (openErr Exe Sym3) )
                (set $DbLog @)
                (closeOnExec Exe (fileno @))
@@ -563,6 +563,7 @@
 
 # (pool2 'sym . prg) -> any
 (de _Pool2 (Exe)
+   (bufChk Exe (* 4 (i64 (val $DBs))))
    (let
       (X (cdr Exe)
          Sym (evSym X)
@@ -580,7 +581,7 @@
             (setq Db (ofs Db (dbFile T))) ) )
       (let
          (Len (pathSize Nm)
-            Buf (pathString Nm (b8 (+ Len 4)))  # 4 bytes for AO file number
+            Buf (pathString Nm (b8 (bufChk Exe (+ Len 4))))  # 4 bytes for AO file number
             End (ofs Buf (dec Len)) )
          (let (Db (val $DbFiles)  I (i32 0))  # Iterate DB files
             (loop
@@ -609,7 +610,7 @@
          Sym (evSym X)
          Jnl (val $DbJnl)
          Log (val $DbLog)
-         Buf (b8 (val $MaxBlkSize))
+         Buf (b8 (bufChk Exe (i64 (val $MaxBlkSize))))
          Blk (b8 BLK) )
       (stkChk Exe)
       (when (t? Sym)
@@ -618,7 +619,7 @@
       (loop
          (let
             (Nm (xName Sym)  # Journal name
-               Fp (fopen (pathString Nm (b8 (pathSize Nm))) ($ "r")) )
+               Fp (fopen (pathString Nm (b8 (bufChk Exe (pathSize Nm)))) ($ "r")) )
             (unless Fp
                (openErr Exe Sym) )
             (while (ge0 (getc_unlocked Fp))
@@ -1109,7 +1110,7 @@
             (Z @
                Out (val $OutFile)
                Nm (xName (cdr Z))
-               S (pathString Nm (b8 (pathSize Nm)))
+               S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
                Out: (outFile (b8+ (outFile T))) )
             (when (lt0 (openWrAppend S))
                (openErr Exe (cdr Z)) )
