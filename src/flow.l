@@ -1478,10 +1478,16 @@
                            (when (== (val (ofs E I)) (val (ofs B I)))
                               (set (ofs E I) (val (ofs (i8** (Org: (env $InFrames))) I))) )
                            (? (== 4 (inc 'I))) ) )
+                     (let N (Ca: (env $NsLink any))
+                        (unless (and (>= N (i64 (Src: lim))) (> (i64 (Src:)) N))
+                           (Ca: (env $NsLink any) (Org: (env $NsLink any))) ) )
                      (setq Ca (Ca: link))
                      (Ca: link P)
                      (setq P (Ca:)) ) )
                (Src: (env $Catch i8*) P) )
+            (let N (Src: (env $NsLink any))
+               (unless (and (>= N (i64 (Src: lim))) (> (i64 (Src:)) N))
+                  (Src: (env $NsLink any) (Org: (env $NsLink any))) ) )
             (let P (Org: (env $CtlFrames i8*))  # Restore CtlFrames
                (Src: ctl P)
                (while Ctl
