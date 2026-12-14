@@ -69,6 +69,8 @@ jobs:
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 5
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: ./pil lib/test.l -bye +
       - name: The armv7 interpreter generates the committed files
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

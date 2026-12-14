@@ -913,7 +913,7 @@
 
 ### injected OS failures ###
 (when (= *OS "Linux")
-   (call "cc" "-shared" "-fPIC" "-o" (tmp "fail.so") (pack *PWD "/test/fail.c"))
+   (call "sh" "-c" "exec ${CC:-cc} -shared -fPIC -o \"$0\" \"$1\"" (tmp "fail.so") (pack *PWD "/test/fail.c"))
    (out (tmp "osf") (prinl "abc"))
    (setq *TstFail
       '(de tstFail (Fun Fd Err Skip Cnt . Prg)
