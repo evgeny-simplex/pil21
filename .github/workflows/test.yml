@@ -37,6 +37,9 @@ jobs:
             src/ext.ll
             src/ht.ll
             lib/map
+      - name: Home path when started as ./pil
+        if: matrix.n == 53
+        run: ./pil -'prinl (pack "[" (path "@") "] [" (path "@.") "]")' -bye
       - name: Test, keeping going after failures
         run: |
           ./pil .github/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt

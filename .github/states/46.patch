@@ -1,8 +1,8 @@
 diff --git a/test/src/flow.l b/test/src/flow.l
-index 2760bbcd2853f952813a2758ce90450dba7e3129..06c8c70a913ceeb785c0c2de85a4bfbf5a603c25 100644
+index 2760bbcd2853f952813a2758ce90450dba7e3129..36cf6cecb6f34019f397a22a839c12521c0ff278 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
-@@ -551,6 +551,15 @@
+@@ -551,6 +551,14 @@
     (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
     (co 'tstL)
     (test N (let F (open "/dev/null") (close F) F)) )
@@ -12,8 +12,7 @@ index 2760bbcd2853f952813a2758ce90450dba7e3129..06c8c70a913ceeb785c0c2de85a4bfbf
 +(for X '((tstN tstNs pico) (tstM tstMs pico))
 +   (out (tmp "nsB.l") (println (list 'co (lit (car X)) T)))
 +   (test (cdr X)
-+      (pipe
-+         (call *CMD (pack "-load \"" (tmp "nsA.l") "\"") (tmp "nsB.l") "-println (symbols)" "-bye")
++      (in (list *CMD (pack "-load \"" (tmp "nsA.l") "\"") (tmp "nsB.l") "-println (symbols)" "-bye")
 +         (read) ) ) )
  
  

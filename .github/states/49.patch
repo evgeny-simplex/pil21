@@ -1,13 +1,13 @@
 diff --git a/test/src/flow.l b/test/src/flow.l
-index 06c8c70a913ceeb785c0c2de85a4bfbf5a603c25..7594052686cae26f52c9342838d10819d8361e95 100644
+index 36cf6cecb6f34019f397a22a839c12521c0ff278..1d2a6678bce12fcd9c8eb2634356c712061b3c1f 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
-@@ -590,10 +590,25 @@
+@@ -589,10 +589,25 @@
                    (need 10000 "x")
                    (list (pack (need 100000 "x")))
                    (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
 -(for F '(call exec)
-+(for F '(call exec ((@) (in (rest))) ((@) (out (rest))))
++(for F '(call exec '(@ (in (rest))) '(@ (out (rest))))
     (test '("Stack overflow" "Stack overflow" "Stack overflow")
 -      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" F ")") "-bye")
 +      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" (sym F) ")") "-bye")
@@ -23,7 +23,7 @@ index 06c8c70a913ceeb785c0c2de85a4bfbf5a603c25..7594052686cae26f52c9342838d10819
 +                  (list 'format (>> -1000000 1))
 +                  (list 'native "@" "strlen" ''N (pack (need 100000 "x")))
 +                  (list 'native "@" "memset" NIL ''(NIL (100000)) 0 0)
-+                  (list 'pool (tmp "blk") (10)) ) ) ) ) ) )
++                  (list 'pool `(tmp "blk") (10)) ) ) ) ) ) )
 +(test (need 5 "Stack overflow")
 +   (in (list *CMD (tmp "bufs2.l") "-bye")
 +      (read) ) )
