@@ -551,6 +551,16 @@
    (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
    (co 'tstL)
    (test N (let F (open "/dev/null") (close F) F)) )
+(out (tmp "lk"))
+(test 0
+   (in (tmp "lk")
+      (co 'tstLk (ctl NIL (yield 1)))
+      (co 'tstLk)
+      (in
+         (list *CMD
+            (pack "-in \"" (tmp "lk") "\" (println (%@ \"getLock\" 'I (fd) (0 . N) (0 . N)))")
+            "-bye" )
+         (read) ) ) )
 
 
 ### exec ###
