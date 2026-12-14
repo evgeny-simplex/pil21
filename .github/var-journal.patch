@@ -1,0 +1,12 @@
+diff --git a/src/db.l b/src/db.l
+index 0cbc464..151e4ac 100644
+--- a/src/db.l
++++ b/src/db.l
+@@ -604,6 +604,7 @@
+ 
+ # (journal ['T] 'any ..) -> T
+ (de _Journal (Exe)
++   (bufChk Exe (val $MaxBlkSize))
+    (let
+       (X (cdr Exe)
+          Sym (evSym X)
