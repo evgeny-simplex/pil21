@@ -640,6 +640,8 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
    else if (x == (uint64_t)(SymTab + T))
       rtype = &ffi_type_sint64;
    else if (x == (uint64_t)(SymTab + N))
+      rtype = &ffi_type_sint64;
+   else if (x == (uint64_t)(SymTab + L))
       rtype = &ffi_type_slong;
    else if (x == (uint64_t)(SymTab + P))
       rtype = &ffi_type_ulong;

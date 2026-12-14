@@ -1482,6 +1482,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (cnt (i64 (i8 Val))) )
          ((== Spec $S)  # 'S' String (UTF-8)
             (mkStr (i8* Val)) )
+         ((== Spec $L) (box Val))
          ((cnt? Spec)  # [+-]1.0 Scaled fixpoint number
             (if (sign? Spec)
                (natRetFloat (i32 Val) (int Spec))
