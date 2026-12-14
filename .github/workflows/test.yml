@@ -3,7 +3,7 @@ name: test
 on: [push]
 
 jobs:
-  x86-64:
+  generate:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -12,26 +12,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
-      - name: x86-64 code of the committed and the generated IR
+      - name: Generate
         run: |
-          mkdir old new
-          cp src/base.ll old/base.ll
-          make -C src -B base.ll
-          cp src/base.ll new/base.ll
-          for d in old new; do (cd $d && opt -O2 -o base.bc base.ll && llc base.bc -relocation-model=pic -o base.s); done
-          chmod +x .github/asmcmp.sh
-          .github/asmcmp.sh old/base.s new/base.s err _Tty _In _Out _Err _Ctl _Input _Output _Pipe repl _Blk _Commit _Buf _Catch _Finally _Co brkLoad main
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: |
+            src/base.ll
+            src/ext.ll
+            src/ht.ll
+            src/base32.ll
+            src/ext32.ll
+            src/ht32.ll
+            lib/map
+      - name: Test on x86-64 with the generated IR
+        run: |
+          make -C src
+          ./pil lib/test.l -bye +
 
   armv7:
-    strategy:
-      fail-fast: false
-      matrix:
-        align: [8, 16]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - name: Toolchain and PicoLisp on x86-64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
@@ -49,45 +53,27 @@ jobs:
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Generator with b8+ aligned to ${{ matrix.align }}
-        if: matrix.align == 8
-        run: git show aa0b0b881ab433d23b585b91b5f877dbaf753f2c:src/lib/llvm.l > src/lib/llvm.l
-      - name: armv7 code of the committed IR
-        run: |
-          mkdir old
-          cp src/base32.ll old/base32.ll
-          cd old
-          opt -O2 -mtriple=armv7a-linux-gnueabihf -o base32.bc base32.ll
-          llc -mtriple=armv7a-linux-gnueabihf -relocation-model=pic base32.bc -o base32.s
       - name: Build for armv7 with symbols
         id: build
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil STRIP=true
           file bin/picolisp lib/ext.so lib/ht.so
-          grep -c 'align 16$' src/base32.ll
-      - name: armv7 code of the generated IR
-        run: |
-          mkdir new
-          cp src/base32.ll new/base32.ll
-          (cd new && opt -O2 -mtriple=armv7a-linux-gnueabihf -o base32.bc base32.ll && llc -mtriple=armv7a-linux-gnueabihf -relocation-model=pic base32.bc -o base32.s)
-          echo "stack realignments: $(grep -cP '^\t(bfc|bic)\tsp, ' old/base32.s) -> $(grep -cP '^\t(bfc|bic)\tsp, ' new/base32.s)"
-          chmod +x .github/asmcmp.sh
-          .github/asmcmp.sh old/base32.s new/base32.s err _Tty _In _Out _Err _Ctl _Input _Output _Pipe repl _Blk _Commit _Buf _Catch _Finally _Co brkLoad main
-      - name: main.l traced, with core dumps
+      - name: The whole suite traced, with core dumps
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 15
+        timeout-minutes: 30
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: |
           ulimit -c unlimited
           start=$(date +%s)
-          timeout -s KILL 600 ./pil .github/onet.l src/main -bye + > out.txt 2>&1 || echo "exit $?"
+          timeout -s KILL 1500 ./pil .github/trace.l lib/test.l -bye + > out.txt 2>&1 || echo "exit $?"
           echo "seconds: $(( $(date +%s) - start ))"
           tail -c 1500 out.txt
           grep -c . /tmp/trace.txt
           grep -B1 FAILED /tmp/trace.txt | cut -c 1-400
           tail -3 /tmp/trace.txt | cut -c 1-300
+          awk '$1 ~ /^[0-9]+$/ { if (p && $1 - p > 20000000) print ($1 - p) / 1000000 " s before: " $0; p = $1 }' /tmp/trace.txt | cut -c 1-250
           ls -la *.core 2>/dev/null || true
       - name: Backtraces
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -98,17 +84,12 @@ jobs:
             gdb-multiarch -batch -ex 'set pagination off' -ex 'set sysroot /' \
                -ex "core-file $c" -ex 'bt 30' -ex 'info registers' -ex 'x/12i $pc-24' bin/picolisp 2>&1 | cut -c 1-250
           done
-      - name: The whole suite under qemu-arm
+      - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 30
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: |
-          rm -f /tmp/trace.txt
           start=$(date +%s)
-          timeout -s KILL 1500 ./pil .github/trace.l lib/test.l -bye + > out.txt 2>&1 || echo "exit $?"
+          ./pil lib/test.l -bye + || echo "exit $?"
           echo "seconds: $(( $(date +%s) - start ))"
-          tail -c 1500 out.txt
-          grep -c . /tmp/trace.txt
-          grep -B1 FAILED /tmp/trace.txt | cut -c 1-400
-          tail -3 /tmp/trace.txt | cut -c 1-300
