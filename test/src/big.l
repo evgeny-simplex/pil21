@@ -349,14 +349,15 @@
 (test "11,805,916,207,174,113,034.24" (format (>> -70 1) 2 "." ","))
 (test "1180591620717411303424" (sym (>> -70 1)))
 (test "-5" (sym -5))
-(for X
-   '((1234567 2 "12345.67")
-      (-5 3 "-0.005")
-      (1180591620717411303424 2 "11805916207174113034.24") )
-   (let ((N S R) X  L (list N))
-      (out (tmp "fmt")
-         (native "@" "fmtNum" NIL (struct (adr L) 'N) S (char ".") 0 0) )
-      (test R (in (tmp "fmt") (line T))) ) )
+(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+   (for X
+      '((1234567 2 "12345.67")
+         (-5 3 "-0.005")
+         (1180591620717411303424 2 "11805916207174113034.24") )
+      (let ((N S R) X  L (list N))
+         (out (tmp "fmt")
+            (native "@" "fmtNum" NIL (struct (adr L) 'N) S (char ".") 0 0) )
+         (test R (in (tmp "fmt") (line T))) ) ) )
 
 
 ### carries over digit boundaries ###
