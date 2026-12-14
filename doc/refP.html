@@ -363,10 +363,12 @@ href="refR.html#replace">replace</a></code>.
 -> (a b c d e 777)
 </pre></dd>
 
-<dt><a id="plio"><code>(plio 'num) -> any</code></a></dt>
+<dt><a id="plio"><code>(plio 'num ['cnt]) -> any</code></a></dt>
 <dt><code>(plio 'num 'cnt 'any) -> cnt</code></dt>
 <dd>The first form returns one item stored in PLIO format at the memory location
-pointed to by <code>num</code>. The second form stores an item <code>any</code>
+pointed to by <code>num</code>. If <code>cnt</code> is given, it reads at most
+<code>cnt</code> bytes, and returns <code>NIL</code> if the item does not end
+within them. The second form stores an item <code>any</code>
 in a buffer of size <code>cnt</code>. See also <code><a
 href="refB.html#byte">byte</a></code> and <code><a
 href="refS.html#struct">struct</a></code>.
