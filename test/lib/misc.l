@@ -213,3 +213,12 @@
 (test "d" (basename "a/b/c/d/"))
 (test NIL (dirname "/"))
 (test NIL (basename "/"))
+
+
+### ulimit ###
+(test (100 100)
+   (in
+      (list *CMD (pack *PWD "/lib.l") (pack *PWD "/lib/ulimit.l")
+         "-println (ulimit~files 100) (car (ulimit~files))"
+         "-bye" )
+      (list (read) (read)) ) )
