@@ -258,6 +258,14 @@
       (test 4294967295 (struct P 'P))
       (struct P NIL (-5 . 8))
       (test -5 (struct P 'N)) ) )
+(buf P 16
+   (struct P NIL (0 . 8) (0 . 8))
+   (struct P NIL (-5 . L) (7 . L))
+   (test (-5 7) (struct P '(L L)))
+   (struct P NIL (4294967295 . P) (1 . P))
+   (test (4294967295 1) (struct P '(P P)))
+   (struct P NIL (cons (** 2 62) 'N) (-7 . N))
+   (test (list (** 2 62) -7) (struct P '(N N))) )
 (for F
    '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
       "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
