@@ -868,8 +868,13 @@
 (test NIL (cd "/nonexistent"))
 (test "Can't fork"
    (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-         "-prin (catch '(\"Can't fork\") (ctty))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (ctty))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+            "-prin (catch '(\"Can't fork\") (ctty))" "-bye" ) )
       (line T) ) )
 (test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))
 (test 0

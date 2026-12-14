@@ -901,8 +901,13 @@
 (for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")
    (test "Can't fork"
       (pipe
-         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-            (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" )
+         (if (= *OS "Linux")
+            (call *CMD
+               "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+               (pack "-prin (catch '(\"Can't fork\") " C ")")
+               "-bye" )
+            (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+               (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" ) )
          (line T) ) ) )
 
 

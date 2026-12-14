@@ -968,8 +968,13 @@
 ### OS failures ###
 (test "Can't fork"
    (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD
-         "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (call \"true\"))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD
+            "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" ) )
       (line T) ) )
 (test 32512 (err "/dev/null" (call "/nonexistent/cmd") @@))
 
