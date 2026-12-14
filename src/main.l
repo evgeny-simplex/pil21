@@ -104,7 +104,7 @@ _getStdin _putStdout)
                (unless (== Src Dst)
                   (stop Src)
                   (let Crt: (coroutine (set $Current Dst))
-                     (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+                     (set $StkLimit (ofs (Crt: lim) (+ (shr (val $StkSize) 6) 4096)))
                      (set $At (Crt: at))
                      (Crt: at 0) ) ) )  # Running
             (getCaEnv (Ca:))
@@ -129,7 +129,7 @@ _getStdin _putStdout)
          (unless (== Src Dst)
             (stop Src)
             (let Crt: (coroutine (set $Current Dst))
-               (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+               (set $StkLimit (ofs (Crt: lim) (+ (shr (val $StkSize) 6) 4096)))
                (getCrtEnv (Crt:))
                (set $At (Crt: at))
                (Crt: at 0) ) ) ) ) )  # Running
@@ -288,7 +288,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                               (unless (val $StkLimit)
                                  (set $StkLimit
                                     (if (val $Current)
-                                       (ofs ((coroutine @) lim) (shr (val $StkSize) 4))
+                                       (ofs ((coroutine @) lim) (+ (shr (val $StkSize) 6) 4096))
                                        (val $SysStkLimit) ) ) )
                               (unwind (Ca:))
                               (set $Ret
@@ -1982,7 +1982,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (if (setjmp SoRst)
       YES
       (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
-      (set $StkLimit (set $SysStkLimit (ofs Stk (shr Siz 6))))
+      (set $StkLimit (set $SysStkLimit (ofs Stk (+ (shr Siz 6) 4096))))
       (init Ac Av)
       (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
       (pushOutFile
