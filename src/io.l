@@ -247,7 +247,7 @@ selectErr)
          (flush (val (ofs A I)))
          (inc 'I) ) ) )
 
-(local) (stdinByte getBinary binRead0 binRead)
+(local) (stdinByte getBinary binByte binRead0 binRead)
 
 (de i32 stdinByte ()
    (let In: (inFile (val (val $InFiles)))  # Stdin
@@ -273,6 +273,15 @@ selectErr)
       (i32 (val (ofs (In: (buf)) I))) ) )
 
 (de binRead ())
+
+(de i64 binByte ((i8 . B) (i64* . P) (i64 . Z))
+   (ifn B
+      (inc Z)
+      (while Z
+         (byteSym 0 P)
+         (dec 'Z) )
+      (byteSym B P)
+      0 ) )
 
 # Read binary PLIO expression
 (de binRead0 ()
@@ -305,7 +314,8 @@ selectErr)
                (Tag (& @ 3)
                   Cnt (shr @ 2)
                   P (i64* (push NIL NIL ZERO NIL))  # [cnt last name link]
-                  Q (link (ofs P 2)) )
+                  Q (link (ofs P 2))
+                  Z 0 )
                (cond
                   ((== Tag NUMBER)
                      (set P 3)  # 'cnt' for signed number
@@ -341,7 +351,7 @@ selectErr)
                            (loop
                               (when (lt0 (call $GetBin))
                                  (goto 1) )
-                              (byteSym (i8 @) P)
+                              (setq Z (binByte (i8 @) P Z))
                               (? (=0 (dec 'Cnt))) )
                            (when (lt0 (setq Cnt (call $GetBin)))
                               (goto 1) )
@@ -351,7 +361,7 @@ selectErr)
                      (loop
                         (when (lt0 (call $GetBin))
                            (goto 1) )
-                        (byteSym (i8 @) P)
+                        (setq Z (binByte (i8 @) P Z))
                         (? (=0 (dec 'Cnt))) )
                      (: 3
                         (drop Q
