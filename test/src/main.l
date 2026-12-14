@@ -978,12 +978,12 @@
 
 ### shared library ###
 (when (and (= *OS "Linux") (= *CPU (in '("uname" "-m") (line T))))
-   (call "make" "-s" "-C" "src" "../lib/picolisp.so")
-   (call "sh" "-c" "exec ${CC:-cc} -o \"$0\" soTest.c lib/picolisp.so lib/ext.so lib/ht.so" (tmp "soTest"))
+   (call "make" "-s" "-C" (path "@src") "../lib/picolisp.so")
+   (call "sh" "-c" "exec ${CC:-cc} -o \"$0\" \"$@\"" (tmp "soTest") (path "@soTest.c") (path "@lib/picolisp.so") (path "@lib/ext.so") (path "@lib/ht.so"))
    (de tstSo (Exp)
-      (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
+      (in (list "sh" "-c" (pack "cd '" (path "@.") "' &&LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null") (tmp "soTest") Exp)
          (line T) ) )
    (test "-> 3" (tstSo "(+ 1 2)"))
    (test "-> NIL"
       (tstSo
-         (pack "(let F " (in (if (= 8 long) "src/base.so.ll" "src/base32.so.ll") (from "@$JumpTab = global [") (read)) " (F))") ) ) )
+         (pack "(let F " (in (if (= 8 long) "@src/base.so.ll" "@src/base32.so.ll") (from "@$JumpTab = global [") (read)) " (F))") ) ) )
