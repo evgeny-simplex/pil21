@@ -1,4 +1,4 @@
-name: journal
+name: test
 
 on: [push]
 
@@ -28,9 +28,19 @@ jobs:
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-      - name: Stack test with a check before journal's buffer
-        timeout-minutes: 15
+      - name: main.l traced
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: |
-          git apply .github/var-journal.patch
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          ./pil .github/stk.l + 2>&1 | cat -A | cut -c 1-300
+          start=$(date +%s)
+          timeout -s KILL 1800 ./pil .github/onet.l src/main -bye + > out.txt 2>&1 || echo "exit $?"
+          echo "seconds: $(( $(date +%s) - start ))"
+          tail -c 3000 out.txt
+      - name: Trace
+        if: always()
+        run: |
+          f=$(cat /tmp/tracepath)
+          grep -c . "$f"
+          grep FAILED "$f" | cut -c 1-400
+          tail -5 "$f" | cut -c 1-300
+          awk 'NR>1 { d = $1 - p; if (d > 20000000) print d/1000000 " s before: " $0 } { p = $1 }' "$f" | cut -c 1-250
