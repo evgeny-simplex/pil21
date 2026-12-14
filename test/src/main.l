@@ -266,6 +266,12 @@
    '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
       "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
    (test (** 2 70) (pipe (call *CMD F "-bye") (read))) )
+(test (5 5)
+   (pipe
+      (call *CMD
+         "-let (H (native \"@\" \"dlopen\" 'P 0 1)  F \"llabs\") (native \"@\" F 'N (-5 . N)) (print (list (native \"@\" (- (val F) 18446744073709551616) 'N (-5 . N)) (native (- H 18446744073709551616) \"labs\" 'I -5)))"
+         "-bye" )
+      (read) ) )
 
 
 ### Stack overflow ###
