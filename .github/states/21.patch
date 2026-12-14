@@ -1,0 +1,18 @@
+diff --git a/test/src/net.l b/test/src/net.l
+index 0f497626dbdf7d55f9ad447c07853a42363f4554..1970e0b1569757cff6139145569bfe93995b303c 100644
+--- a/test/src/net.l
++++ b/test/src/net.l
+@@ -23,3 +23,13 @@
+          (wait 400)
+          (udp "localhost" "UdpPort" '(a b c))
+          (bye) ) ) )
++(test NIL
++   (use L
++      (%@ "socketpair" 'I 1 2 0 '(L (8 I . 2)))
++      (prog1
++         (buf B 1
++            (byte B 1)
++            (%@ "write" 'I (cadr L) B 1)
++            (udp (car L)) )
++         (close (car L))
++         (close (cadr L)) ) ) )

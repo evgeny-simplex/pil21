@@ -1,0 +1,24 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 5fa6465010babae19df5f49c198ed2f15c84c2ff..9e306d2b974a226a082cfcad02d75e6d1e77e3d6 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -616,11 +616,15 @@
+ (test "Coroutine not found"
+    (co 'tstCoErr
+       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
++(for N (64 16)
++   (test 'done
++      (in
++         (list *CMD (pack "-stack " N)
++            "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
++            "-bye" )
++         (read) ) ) )
+ (test 'done
+-   (in
+-      (list *CMD
+-         "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
+-         "-bye" )
++   (in (list *CMD "-stack 4" "-println (co 'tstS4 (let F '(() 'done) (F)))" "-bye")
+       (read) ) )
+ 
+ 

@@ -1,0 +1,15 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 157fdf494a2be4bcb2a55a1c11c31bb0f0860729..57c55cf50fd5071628293172bb210950f8552c9b 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -547,6 +547,10 @@
+ (test (7 8 9 next)
+    (in (list *CMD (tmp "coCatch.l"))
+       (list (read) (read) (read) (read)) ) )
++(let N (let F (open "/dev/null") (close F) F)
++   (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
++   (co 'tstL)
++   (test N (let F (open "/dev/null") (close F) F)) )
+ 
+ 
+ ### exec ###

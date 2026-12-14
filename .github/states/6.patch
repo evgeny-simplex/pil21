@@ -1,0 +1,24 @@
+diff --git a/src/main.l b/src/main.l
+index 2a0577e7a86ebea5b13dea5bcf5268fbb449de21..ca7380acd6513a98b25801ac1f5364f34157935c 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -1446,8 +1446,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+          Val
+          (ffiCall
+             (cond
+-               ((cnt? Fun) (i8* (int Fun)))
+-               ((big? Fun) (i8* (val (dig Fun))))
++               ((num? Fun) (i8* (xCnt64 Exe Fun)))
+                ((pair Fun) (argErr Exe Fun))
+                (T
+                   (let Nm (xName Fun)
+@@ -1521,8 +1520,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+          Y (eval (++ X))  # Eval library 'cnt1|sym1'
+          Lib
+          (cond
+-            ((cnt? Y) (i8* (int Y)))
+-            ((big? Y) (i8* (val (dig Y))))
++            ((num? Y) (i8* (xCnt64 Exe Y)))
+             ((pair Y) (argErr Exe Y))
+             ((== (xName Y) (| 2 (>> -4 (char "@"))))
+                (set Y ZERO)

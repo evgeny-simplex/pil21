@@ -1,0 +1,47 @@
+diff --git a/src/flow.l b/src/flow.l
+index 45efab50b9252b15335870df89be3f78187f6660..097470651911c11c240fdd241baed4b21e0cdb5d 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1314,8 +1314,9 @@
+                                     (let P ((coroutine Crt) (env $CtlFrames i8*))
+                                        (while (and P (<> P ((coroutine Crt) ctl)))
+                                           (let Ctl: (ctFrame P)
+-                                             (when (ge0 (Ctl: fd))
+-                                                (close @) )
++                                             (if (ge0 (Ctl: fd))
++                                                (close @)
++                                                (unLock (- (inc (Ctl: fd))) 0 0) )
+                                              (setq P (Ctl: link)) ) ) )
+                                     (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
+                                        (while (and P (<> P ((coroutine Crt) err)))
+diff --git a/src/io.l b/src/io.l
+index e24a9aabfb9f353a03baea0ece78ebe8bda9d384..1ce58506bf9baa2abd8189702a6e07a82af5345e 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -752,7 +752,7 @@ selectErr)
+    (let Ct: (ctFrame (val $CtlFrames))
+       (if (ge0 (Ct: fd))
+          (close @)
+-         (unLock (currFd 0) 0 0) )
++         (unLock (- (inc (Ct: fd))) 0 0) )
+       (set $CtlFrames (Ct: link)) ) )
+ 
+ # (path 'any) -> sym
+@@ -1234,11 +1234,13 @@ selectErr)
+    (let Ct: (ctFrame Ct)
+       (cond
+          ((nil? (needSymb Exe X))
+-            (Ct: fd -1)
+-            (rdLockWait (currFd Exe) 0) )
++            (let Fd (currFd Exe)
++               (Ct: fd (- (inc Fd)))
++               (rdLockWait Fd 0) ) )
+          ((t? X)
+-            (Ct: fd -1)
+-            (wrLockWait (currFd Exe) 0) )
++            (let Fd (currFd Exe)
++               (Ct: fd (- (inc Fd)))
++               (wrLockWait Fd 0) ) )
+          (T
+             (let
+                (Nm (xName X)
