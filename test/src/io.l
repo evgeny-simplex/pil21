@@ -220,6 +220,13 @@
       (test 7 (car L))
       (test T (== L (cdr L))) ) )
 (test NIL (buf P 1 (byte P 3) (plio P)))
+(out (tmp "beg") (do 100000 (wr 1)))
+(test "Stack overflow"
+   (in
+      (list *CMD
+         (pack "-println (co 'tstBeg (catch '(\"Stack overflow\") (in \"" (tmp "beg") "\" (rd))))")
+         "-bye" )
+      (read) ) )
 
 (pipe
    (for N 4096
