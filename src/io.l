@@ -279,6 +279,7 @@ selectErr)
    (case (call $GetBin)
       (NIX $Nil)  # NIL
       (BEG
+         (stkChk 0)
          (ifn (binRead)
             0
             (let (X (cons @ $Nil)  R (save X))
