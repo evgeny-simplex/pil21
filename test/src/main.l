@@ -519,13 +519,14 @@
    (sort
       (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
          (make (while (line T) (link @))) ) ) )
-(out (tmp "dbg.l")
-   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
-   (prinl "(bye)") )
-(test '("7 abc" "T")
-   (sort
-      (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
-         (make (while (line T) (link @))) ) ) )
+(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+   (out (tmp "dbg.l")
+      (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
+      (prinl "(bye)") )
+   (test '("7 abc" "T")
+      (sort
+         (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
+            (make (while (line T) (link @))) ) ) ) )
 
 
 ### signals ###
