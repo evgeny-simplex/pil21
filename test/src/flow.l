@@ -551,6 +551,14 @@
    (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
    (co 'tstL)
    (test N (let F (open "/dev/null") (close F) F)) )
+(out (tmp "nsA.l")
+   (println '(co 'tstN (yield) (symbols T 'tstNs 'pico)))
+   (println '(co 'tstM (catch 'x (yield) (throw 'x)) (symbols T 'tstMs 'pico))) )
+(for X '((tstN tstNs pico) (tstM tstMs pico))
+   (out (tmp "nsB.l") (println (list 'co (lit (car X)) T)))
+   (test (cdr X)
+      (in (list *CMD (pack "-load \"" (tmp "nsA.l") "\"") (tmp "nsB.l") "-println (symbols)" "-bye")
+         (read) ) ) )
 
 
 ### exec ###
