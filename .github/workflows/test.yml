@@ -1,33 +1,59 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  commit:
+    name: commit ${{ matrix.n }} ${{ matrix.sha }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
+        include:
+          - {n: 1, sha: dd1780c86b4666622de53be050b3819d6fcc3633}
+          - {n: 2, sha: d8e2f8e500e5bfd84b6fb8c07b12b6f314a0ffa4}
+          - {n: 3, sha: b500716c166873c2f30e6f4d97bf8aeb3b686c4b}
+          - {n: 4, sha: 835f44f8ea05c0d911d61988023850fb2ab495c3}
+          - {n: 5, sha: d87c662aa3d723c71f727ce8170fef0338d07151}
+          - {n: 6, sha: 1f287fe889cb6dac6c6efeddc4b1fb5cd36ae430}
+          - {n: 7, sha: 19b0f17c06c11fc2a4bfcd82748535f2933e317b}
+          - {n: 8, sha: e793eac771834b54841df0317bb3087ed8cee8c6}
+          - {n: 9, sha: 5e1484019fc5424cd812d673da249b2ede46161f}
+          - {n: 10, sha: a45e6d02234cf5461e58fbba3831bf85208156f9}
+          - {n: 11, sha: b314793765c0226e61eae16f12219973593b4370}
+          - {n: 12, sha: f202a55562ac6a301a357845bdb6fa8a90d83b6b}
+          - {n: 13, sha: 69eb6078ad9aaa3b81e3d6c4594991dad4f02cc7}
+          - {n: 14, sha: 9434fdae50e7368fbf467bff393d9395e10ba416}
+          - {n: 15, sha: 59b165f51a7590cf42b71c5c93d926505995e9c4}
+          - {n: 16, sha: 6322d5118487cf209e05a867d5ce51f1188c80f1}
+          - {n: 17, sha: 1ac5547294c4d7948038f2a7acdd4126aa8bb82a}
+          - {n: 18, sha: b5977eb1bd60a3e9cadcf9a063e68aad0413e0ad}
+          - {n: 19, sha: 4907a84cd06fdbfbc1daa1c2a0caafb72171b63d}
+          - {n: 20, sha: a3185b152cc518ef6f8366ddb40fc7f07cf3c951}
+          - {n: 21, sha: 35d98dd71fcc2ebc76906e8470095d6b687f4399}
+          - {n: 22, sha: 4af55c611291fb8729acb3bd96bbd052db5d2e60}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
+        with:
+          ref: ${{ matrix.sha }}
+      - name: Build from the commit's IR
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          git log -1 --format='%H %s'
           touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
+          make -C src
       - name: Generated files match the sources
-        if: runner.os == 'Linux'
         run: |
           make -C src -B base.ll ext.ll ht.ll
           git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
+      - name: Test, keeping going after failures
+        if: ${{ !cancelled() }}
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote (NIL)) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
       - name: Test
+        if: ${{ !cancelled() }}
         run: ./pil lib/test.l -bye +
