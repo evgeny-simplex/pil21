@@ -3,35 +3,6 @@ name: test
 on: [push]
 
 jobs:
-  generate:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build from the committed IR
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Generate
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --stat
-      - uses: actions/upload-artifact@v4
-        with:
-          name: generated
-          path: |
-            src/base.ll
-            src/ext.ll
-            src/ht.ll
-            src/base32.ll
-            src/ext32.ll
-            src/ht32.ll
-            lib/map
-      - name: Test on x86-64 with the generated IR
-        run: |
-          make -C src
-          ./pil lib/test.l -bye +
-
   armv7:
     runs-on: ubuntu-24.04
     steps:
@@ -49,53 +20,21 @@ jobs:
              sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
-             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf gdb-multiarch
+             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Build for armv7 with symbols
+      - name: Build for armv7
         id: build
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil STRIP=true
+             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           file bin/picolisp lib/ext.so lib/ht.so
-      - name: Imports of the armv7 binary against fail.c's wrappers
-        run: |
-          llvm-readelf --dyn-syms --wide bin/picolisp | awk '$7 == "UND" {print $8}' | sed 's/@.*//' | sort -u > imports.txt
-          grep -oE '^[a-z_0-9 ]+[ *]([a-z_0-9]+)\(' test/fail.c | grep -oE '[a-z_0-9]+\($' | tr -d '(' | sort -u > wrapped.txt
-          echo "wrapped and imported:"
-          comm -12 wrapped.txt imports.txt | tr '\n' ' '
-          echo
-          echo "imports resembling wrapped names:"
-          for w in $(cat wrapped.txt); do grep -E "(^|_)${w}(64|_time64|64_time64)?$" imports.txt; done | sort -u | tr '\n' ' '
-          echo
-      - name: The whole suite traced, with core dumps
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 30
-        env:
-          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-        run: |
-          ulimit -c unlimited
-          start=$(date +%s)
-          timeout -s KILL 1500 ./pil .github/trace.l lib/test.l -bye + > out.txt 2>&1 || echo "exit $?"
-          echo "seconds: $(( $(date +%s) - start ))"
-          tail -c 1500 out.txt
-          grep -c . /tmp/trace.txt
-          grep -B1 FAILED /tmp/trace.txt | grep -v '^[0-9]* @@$' | cut -c 1-3000
-          tail -3 /tmp/trace.txt | cut -c 1-300
-          ls -la *.core 2>/dev/null || true
-      - name: Backtraces
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          for c in *.core; do
-            [ -e "$c" ] || continue
-            echo "=== $c"
-            gdb-multiarch -batch -ex 'set pagination off' -ex 'set sysroot /' \
-               -ex "core-file $c" -ex 'bt 30' -ex 'info registers' -ex 'x/12i $pc-24' bin/picolisp 2>&1 | cut -c 1-250
-          done
+      - name: fcntl and poll imports of the armv7 binary
+        run: llvm-readelf --dyn-syms --wide bin/picolisp | grep -iE 'fcntl|poll'
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 30
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: |

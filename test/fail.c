@@ -154,6 +154,17 @@ int fcntl64(int fd, int cmd, ...) {
    return failing("fcntl", fd)? -1 : real(fd, cmd, arg);
 }
 
+int __fcntl_time64(int fd, int cmd, ...) {
+   va_list ap;
+   void *arg;
+
+   REAL(__fcntl_time64);
+   va_start(ap, cmd);
+   arg = va_arg(ap, void*);
+   va_end(ap);
+   return failing("fcntl", fd)? -1 : real(fd, cmd, arg);
+}
+
 int open(const char *nm, int flg, ...) {
    va_list ap;
    int mode;
@@ -183,6 +194,11 @@ int poll(struct pollfd *fds, nfds_t n, int tmo) {
 
 int ppoll(struct pollfd *fds, nfds_t n, const struct timespec *tmo, const sigset_t *mask) {
    REAL(ppoll);
+   return failing("poll", -1)? -1 : real(fds, n, tmo, mask);
+}
+
+int __ppoll64(struct pollfd *fds, nfds_t n, const struct timespec *tmo, const sigset_t *mask) {
+   REAL(__ppoll64);
    return failing("poll", -1)? -1 : real(fds, n, tmo, mask);
 }
 
