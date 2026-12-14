@@ -5,4 +5,4 @@
       (let "R" (catch '(NIL) (run "Prg"))
          (unless (match "Pat" "R")
             (out "+/tmp/trace.txt"
-               (prinl "FAILED " (head 300 (chop (sym (list "Pat" '<- "R")))))) ) ) ) )
+               (prinl "FAILED " (sym (list "Pat" '<- "R"))) ) ) ) ) )

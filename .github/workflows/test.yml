@@ -59,6 +59,16 @@ jobs:
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil STRIP=true
           file bin/picolisp lib/ext.so lib/ht.so
+      - name: Imports of the armv7 binary against fail.c's wrappers
+        run: |
+          llvm-readelf --dyn-syms --wide bin/picolisp | awk '$7 == "UND" {print $8}' | sed 's/@.*//' | sort -u > imports.txt
+          grep -oE '^[a-z_0-9 ]+[ *]([a-z_0-9]+)\(' test/fail.c | grep -oE '[a-z_0-9]+\($' | tr -d '(' | sort -u > wrapped.txt
+          echo "wrapped and imported:"
+          comm -12 wrapped.txt imports.txt | tr '\n' ' '
+          echo
+          echo "imports resembling wrapped names:"
+          for w in $(cat wrapped.txt); do grep -E "(^|_)${w}(64|_time64|64_time64)?$" imports.txt; done | sort -u | tr '\n' ' '
+          echo
       - name: The whole suite traced, with core dumps
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 30
@@ -71,9 +81,8 @@ jobs:
           echo "seconds: $(( $(date +%s) - start ))"
           tail -c 1500 out.txt
           grep -c . /tmp/trace.txt
-          grep -B1 FAILED /tmp/trace.txt | cut -c 1-400
+          grep -B1 FAILED /tmp/trace.txt | grep -v '^[0-9]* @@$' | cut -c 1-3000
           tail -3 /tmp/trace.txt | cut -c 1-300
-          awk '$1 ~ /^[0-9]+$/ { if (p && $1 - p > 20000000) print ($1 - p) / 1000000 " s before: " $0; p = $1 }' /tmp/trace.txt | cut -c 1-250
           ls -la *.core 2>/dev/null || true
       - name: Backtraces
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
