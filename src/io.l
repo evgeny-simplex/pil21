@@ -752,7 +752,7 @@ selectErr)
    (let Ct: (ctFrame (val $CtlFrames))
       (if (ge0 (Ct: fd))
          (close @)
-         (unLock (currFd 0) 0 0) )
+         (unLock (- (inc (Ct: fd))) 0 0) )
       (set $CtlFrames (Ct: link)) ) )
 
 # (path 'any) -> sym
@@ -1234,11 +1234,13 @@ selectErr)
    (let Ct: (ctFrame Ct)
       (cond
          ((nil? (needSymb Exe X))
-            (Ct: fd -1)
-            (rdLockWait (currFd Exe) 0) )
+            (let Fd (currFd Exe)
+               (Ct: fd (- (inc Fd)))
+               (rdLockWait Fd 0) ) )
          ((t? X)
-            (Ct: fd -1)
-            (wrLockWait (currFd Exe) 0) )
+            (let Fd (currFd Exe)
+               (Ct: fd (- (inc Fd)))
+               (wrLockWait Fd 0) ) )
          (T
             (let
                (Nm (xName X)
