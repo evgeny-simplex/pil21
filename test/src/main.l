@@ -248,6 +248,16 @@
    (test (** 2 61) (%@ "llabs" 'N (- (** 2 61)))) )
 (test -9223372036854775807 (%@ "strtoll" 'N "-9223372036854775807" 0 10))
 (test -5 (%@ "strtol" 'L "-5" 0 10))
+(let W (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 8 4)
+   (buf P 8
+      (struct P NIL (0 . 8))
+      (struct P NIL (cons -5 W))
+      (test -5 (struct P 'L))
+      (struct P NIL (-1 . 8))
+      (struct P NIL (cons 4294967295 W))
+      (test 4294967295 (struct P 'P))
+      (struct P NIL (-5 . 8))
+      (test -5 (struct P 'N)) ) )
 (for F
    '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
       "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
