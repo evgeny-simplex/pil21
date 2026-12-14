@@ -3771,7 +3771,7 @@ $8:
   %215 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([53 x i64]* @gcData to i8*), i32 24) to i64) to i64*
   store i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), i64* %215
 ; # (b8+ (ioFrame T))
-  %216 = alloca i8, i64 28, align 8
+  %216 = alloca i8, i64 28, align 16
 ; # (val $OutFiles)
   %217 = load i8**, i8*** @$OutFiles
 ; # (val 3 (val $OutFiles))
@@ -5135,7 +5135,7 @@ $2:
 define i64 @_Tty(i64) align 8 {
 $1:
 ; # (b8+ (ioFrame T))
-  %1 = alloca i8, i64 28, align 8
+  %1 = alloca i8, i64 28, align 16
 ; # (val $OutFiles)
   %2 = load i8**, i8*** @$OutFiles
 ; # (val 3 (val $OutFiles))
@@ -63014,7 +63014,7 @@ $2:
   %19 = phi i64 [%10, %$4], [%14, %$6], [%17, %$5] ; # X
   %20 = phi i64 [%10, %$4], [%16, %$6], [%18, %$5] ; # ->
 ; # (b8+ (ioFrame T))
-  %21 = alloca i8, i64 28, align 8
+  %21 = alloca i8, i64 28, align 16
 ; # (rdOpen Exe (eval (++ X)) (b8+ (ioFrame T)))
   call void @rdOpen(i64 %0, i64 %20, i8* %21)
 ; # (prog1 (run X) (popInFiles))
@@ -63118,7 +63118,7 @@ $2:
   %19 = phi i64 [%10, %$4], [%14, %$6], [%17, %$5] ; # X
   %20 = phi i64 [%10, %$4], [%16, %$6], [%18, %$5] ; # ->
 ; # (b8+ (ioFrame T))
-  %21 = alloca i8, i64 28, align 8
+  %21 = alloca i8, i64 28, align 16
 ; # (wrOpen Exe (eval (++ X)) (b8+ (ioFrame T)))
   call void @wrOpen(i64 %0, i64 %20, i8* %21)
 ; # (prog1 (run X) (popOutFiles))
@@ -63222,7 +63222,7 @@ $2:
   %19 = phi i64 [%10, %$4], [%14, %$6], [%17, %$5] ; # X
   %20 = phi i64 [%10, %$4], [%16, %$6], [%18, %$5] ; # ->
 ; # (b8+ (ctFrame T))
-  %21 = alloca i8, i64 12, align 8
+  %21 = alloca i8, i64 12, align 16
 ; # (erOpen Exe (eval (++ X)) (b8+ (ctFrame T)))
   call void @erOpen(i64 %0, i64 %20, i8* %21)
 ; # (prog1 (run X) (popErrFiles))
@@ -63326,7 +63326,7 @@ $2:
   %19 = phi i64 [%10, %$4], [%14, %$6], [%17, %$5] ; # X
   %20 = phi i64 [%10, %$4], [%16, %$6], [%18, %$5] ; # ->
 ; # (b8+ (ctFrame T))
-  %21 = alloca i8, i64 12, align 8
+  %21 = alloca i8, i64 12, align 16
 ; # (ctOpen Exe (eval (++ X)) (b8+ (ctFrame T)))
   call void @ctOpen(i64 %0, i64 %20, i8* %21)
 ; # (prog1 (run X) (popCtlFiles))
@@ -63472,7 +63472,7 @@ $1:
   %2 = getelementptr i64, i64* %1, i32 1
   %3 = load i64, i64* %2
 ; # (b8+ (ioxFrame T))
-  %4 = alloca i8, i64 36, align 8
+  %4 = alloca i8, i64 36, align 16
 ; # (++ X)
   %5 = inttoptr i64 %3 to i64*
   %6 = getelementptr i64, i64* %5, i32 1
@@ -63552,7 +63552,7 @@ $1:
   %2 = getelementptr i64, i64* %1, i32 1
   %3 = load i64, i64* %2
 ; # (b8+ (ioxFrame T))
-  %4 = alloca i8, i64 36, align 8
+  %4 = alloca i8, i64 36, align 16
 ; # (++ X)
   %5 = inttoptr i64 %3 to i64*
   %6 = getelementptr i64, i64* %5, i32 1
@@ -64460,7 +64460,7 @@ $1:
 ; # (b32 2)
   %8 = alloca i32, i64 2
 ; # (b8+ (ioFrame T))
-  %9 = alloca i8, i64 28, align 8
+  %9 = alloca i8, i64 28, align 16
 ; # (when (lt0 (if (pair X) (pipe Pfd) (socketPair Pfd))) (pipeErr Ex...
 ; # (if (pair X) (pipe Pfd) (socketPair Pfd))
 ; # (pair X)
@@ -70027,7 +70027,7 @@ $8:
   %142 = phi i64 [%78, %$5], [%132, %$10] ; # V
   %143 = phi i8* [%85, %$5], [%133, %$10] ; # Raw
 ; # (b8+ (ioFrame T))
-  %144 = alloca i8, i64 28, align 8
+  %144 = alloca i8, i64 28, align 16
 ; # (rdOpen Exe X (b8+ (ioFrame T)))
   call void @rdOpen(i64 %134, i64 %136, i8* %144)
 ; # (set $PrivT (set 2 $PrivT $Nil))
@@ -75168,7 +75168,7 @@ $1:
   %2 = getelementptr i64, i64* %1, i32 1
   %3 = load i64, i64* %2
 ; # (b8+ (dbFile T))
-  %4 = alloca i8, i64 48, align 8
+  %4 = alloca i8, i64 48, align 16
 ; # (Db: fd (i32 (evCnt Exe X)))
   %5 = bitcast i8* %4 to i32*
   %6 = call i64 @evCnt(i64 %0, i64 %3)
@@ -78710,7 +78710,7 @@ $121:
 ; # (pathString Nm (b8 (pathSize Nm)))
   %1142 = call i8* @pathString(i64 %1139, i8* %1141)
 ; # (b8+ (outFile T))
-  %1143 = alloca i8, i64 4105, align 8
+  %1143 = alloca i8, i64 4105, align 16
 ; # (when (lt0 (openWrAppend S)) (openErr Exe (cdr Z)))
 ; # (openWrAppend S)
   %1144 = call i32 @openWrAppend(i8* %1142)
@@ -102333,7 +102333,7 @@ $16:
 ; # (int Z)
   %69 = lshr i64 %46, 4
 ; # (b8+ (int Z))
-  %70 = alloca i8, i64 %69, align 8
+  %70 = alloca i8, i64 %69, align 16
 ; # (i64 (b8+ (int Z)))
   %71 = ptrtoint i8* %70 to i64
 ; # (box64 (i64 (b8+ (int Z))))
@@ -102760,7 +102760,7 @@ $1:
 ; # (+ (val JmpBufSize) (caFrame T))
   %5 = add i64 %4, 272
 ; # (b8+ (+ (val JmpBufSize) (caFrame T)))
-  %6 = alloca i8, i64 %5, align 8
+  %6 = alloca i8, i64 %5, align 16
 ; # (stkChk Exe)
   %7 = load i8*, i8** @$StkLimit
   %8 = call i8* @llvm.stacksave()
@@ -103140,7 +103140,7 @@ $1:
 ; # (+ (val JmpBufSize) (caFrame T))
   %5 = add i64 %4, 272
 ; # (b8+ (+ (val JmpBufSize) (caFrame T)))
-  %6 = alloca i8, i64 %5, align 8
+  %6 = alloca i8, i64 %5, align 16
 ; # (stkChk Exe)
   %7 = load i8*, i8** @$StkLimit
   %8 = call i8* @llvm.stacksave()
@@ -104544,7 +104544,7 @@ $56:
 ; # (+ (val JmpBufSize) (coroutine T))
   %319 = add i64 %318, 352
 ; # (b8+ (+ (val JmpBufSize) (coroutine T)))
-  %320 = alloca i8, i64 %319, align 8
+  %320 = alloca i8, i64 %319, align 16
   store i8* %320, i8** @$CrtLast
 ; # ((coroutine Crt) nxt P)
   %321 = getelementptr i8, i8* %314, i32 8
@@ -107099,7 +107099,7 @@ $5:
   %54 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 616) to i64) to i64*
   store i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), i64* %54
 ; # (b8+ (ioFrame T))
-  %55 = alloca i8, i64 28, align 8
+  %55 = alloca i8, i64 28, align 16
 ; # (val $OutFiles)
   %56 = load i8**, i8*** @$OutFiles
 ; # (val 2 (val $OutFiles))
@@ -139934,14 +139934,14 @@ $1:
 ; # (init Ac Av)
   call void @init(i32 %0, i8** %1)
 ; # (b8+ (ioFrame T))
-  %3 = alloca i8, i64 28, align 8
+  %3 = alloca i8, i64 28, align 16
 ; # (initOutFile 2)
   %4 = call i8* @initOutFile(i32 2)
 ; # (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)
   call void @pushOutFile(i8* %3, i8* %4, i32 0)
 ; # (set $Stdout (b8+ (ioFrame T)))
 ; # (b8+ (ioFrame T))
-  %5 = alloca i8, i64 28, align 8
+  %5 = alloca i8, i64 28, align 16
   store i8* %5, i8** @$Stdout
 ; # (initOutFile 1)
   %6 = call i8* @initOutFile(i32 1)
@@ -139949,7 +139949,7 @@ $1:
   call void @pushOutFile(i8* %5, i8* %6, i32 0)
 ; # (set $Stdin (b8+ (ioFrame T)))
 ; # (b8+ (ioFrame T))
-  %7 = alloca i8, i64 28, align 8
+  %7 = alloca i8, i64 28, align 16
   store i8* %7, i8** @$Stdin
 ; # (initInFile 0 null)
   %8 = call i8* @initInFile(i32 0, i8* null)

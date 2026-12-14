@@ -1298,7 +1298,7 @@ End Safe *Safe)
       (ssa (inc '*Ssa) "alloca " '@Typ ", "
          (if (num? N) 'i64 (val N))
          " " N
-         (and @Flg ", align 8") )
+         (and @Flg ", align 16") )
       (def (pack "%" *Ssa) '@Ptr) )
    (llvm~b8 i8 i8*)
    (llvm~b8+ i8 i8* T)
