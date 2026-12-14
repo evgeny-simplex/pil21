@@ -624,6 +624,9 @@ typedef struct ffi {
    ffi_type *args[0];
 } ffi;
 
+const int32_t LongSize = sizeof(long);
+const int32_t PtrSize = sizeof(void*);
+
 void *dlOpen(char *lib) {
    return dlopen(lib, RTLD_LAZY | RTLD_GLOBAL);
 }

@@ -334,7 +334,7 @@
          (de tstTell (N)
             (if (=0 N) (tell 'list 1) (tstTell (dec N))) )
          (de tstLim (Tag)
-            (struct (+ (* 16 (caar (getl Tag))) 40) 'N) )
+            (struct (+ (* 16 (caar (getl Tag))) 40) 'P) )
          (setq A (pack (need 100000 "a")))
          (println (tstOver (call A)))
          (println (tstOver (call "true" A)))
@@ -363,7 +363,7 @@
 (test '("tstOw -- Stack overwritten" "No stack")
    (pipe
       (call "sh" "-c"
-         "(printf '(co (quote . tstOw) (byte (struct (+ (* 16 (caar (getl (quote . tstOw)))) 40) (quote . N)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         "(printf '(co (quote . tstOw) (byte (struct (+ (* 16 (caar (getl (quote . tstOw)))) 40) (quote . P)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
          *CMD "-ctty" )
       (list (from "tstOw -- Stack overwritten") (from "No stack")) ) )
 (alarm 0)
@@ -439,7 +439,9 @@
    (test (44 0) (struct P '(B B)))
    (struct P NIL (100000000000000000000 . 8))
    (test 7766279631452241920 (struct P 'N))
-   (test 7766279631452241920 (struct P 'P))
+   (test
+      (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 7766279631452241920 1661992960)
+      (struct P 'P) )
    (struct P NIL '("a€😀" . 9))
    (test '("a" "€" "😀") (struct P '(C . 8)))
    (struct P NIL 255)
