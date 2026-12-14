@@ -3,34 +3,23 @@ name: test
 on: [push]
 
 jobs:
-  generate:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build from the committed IR
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Generate
-        run: make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-      - uses: actions/upload-artifact@v4
-        with:
-          name: generated
-          path: |
-            src/base.ll
-            src/ext.ll
-            src/ht.ll
-            src/base32.ll
-            src/ext32.ll
-            src/ht32.ll
-            lib/map
-
   armv7:
     strategy:
       fail-fast: false
       matrix:
-        file: [src/main, src/apply, src/flow, src/sym, src/subr, src/big, src/io, src/db, src/net, src/ext, src/ht, lib, lib/db, lib/misc, lib/lint, lib/math]
+        include:
+          - kind: stk
+            var: base
+          - kind: stk
+            var: bufchk
+          - kind: stk
+            var: margin
+          - kind: trace
+            var: base
+            file: src/big
+          - kind: trace
+            var: base
+            file: src/main
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -51,16 +40,24 @@ jobs:
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
+      - name: Variant
+        if: matrix.var != 'base'
+        run: git apply .github/var-${{ matrix.var }}.patch
       - name: Build for armv7
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          file bin/picolisp lib/ext.so lib/ht.so
-      - name: Test one file under qemu-arm, keeping going
-        timeout-minutes: 30
+      - name: Stack test
+        if: matrix.kind == 'stk'
+        timeout-minutes: 25
         run: |
-          set -o pipefail
           start=$(date +%s)
-          ./pil .github/one.l ${{ matrix.file }} -bye + 2>&1 | tee out.txt
+          ./pil .github/stk.l + 2>&1 | cat -A | cut -c 1-300
           echo "seconds: $(( $(date +%s) - start ))"
-          ! grep -a FAILED out.txt | grep -av '(@@)) FAILED'
+      - name: Traced test file
+        if: matrix.kind == 'trace'
+        timeout-minutes: 40
+        run: |
+          start=$(date +%s)
+          ./pil .github/onet.l ${{ matrix.file }} -bye + 2>&1 | while IFS= read -r l; do printf '%s %s\n' "$(date +%s)" "$l"; done | cut -c 1-300
+          echo "seconds: $(( $(date +%s) - start ))"

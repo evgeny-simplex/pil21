@@ -63,7 +63,7 @@ declare void @llvm.donothing() nounwind readnone
 @$SpMiPipe = global [2 x i32] [
   i32 0,
   i32 0
-]
+], align 16
 @$Talking = global i32 0
 @$Hear = global i32 0
 @$Tell = global i32 0
@@ -105,7 +105,7 @@ declare void @llvm.donothing() nounwind readnone
   i32 0,
   i32 0,
   i32 0
-]
+], align 16
 @SymTab = global [898 x i64] [
   ; # [0] NIL
   i64 79992034,
@@ -1557,7 +1557,7 @@ declare void @llvm.donothing() nounwind readnone
 @$Cell = global [2 x i64] [
   i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64),
   i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
-]
+], align 16
 @$Version = global [3 x i64] [
   i64 418,
   i64 194,
@@ -1566,7 +1566,7 @@ declare void @llvm.donothing() nounwind readnone
 @$TBuf = global [2 x i8] [
   i8 5,
   i8 84
-]
+], align 16
 @$Month = global [13 x i8] [
   i8 31,
   i8 31,
@@ -1581,7 +1581,7 @@ declare void @llvm.donothing() nounwind readnone
   i8 31,
   i8 30,
   i8 31
-]
+], align 16
 @$Repl = global i1 0
 @$PRepl = global i1 0
 @$Tc = global i1 0

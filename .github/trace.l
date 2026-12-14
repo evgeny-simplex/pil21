@@ -1,4 +1,5 @@
 (de test ("Pat" . "Prg")
+   (out 2 (prinl "TEST " (head 160 (chop (sym (car "Prg"))))))
    (bind (fish pat? "Pat")
       (let "R" (catch '(NIL) (run "Prg"))
          (unless (match "Pat" "R")

@@ -1,6 +1,6 @@
 (setq
    *CMD (cmd)
    *PWD (in '(pwd) (line T)) )
-(load "@.github/keepgoing.l")
+(load "@.github/trace.l")
 (load (pack "@test/" (opt) ".l"))
 (msg 'DONE)

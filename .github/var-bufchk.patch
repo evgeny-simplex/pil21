@@ -1,0 +1,14 @@
+diff --git a/src/io.l b/src/io.l
+index 4560465..c7e09b3 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -1035,8 +1035,8 @@ selectErr)
+                   Pid (i32 (int @))
+                   Y (eval (car (shift X))) ) )
+             (let (TellBuf (val $TellBuf)  Ptr (val $Ptr)  End (val $End))
++               (bufChk Exe (val PipeBufSize))
+                (tellBeg (b8 (val PipeBufSize)))
+-               (stkChk Exe)
+                (loop
+                   (prTell Y)
+                   (? (atom (shift X)))

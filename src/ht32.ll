@@ -1911,7 +1911,7 @@ $8:
 @$CnkCnt = global i32 0
 @$SvGet = global i32()* null
 @$SvPut = global void(i8)* null
-@$CnkBuf = global [4000 x i8] zeroinitializer
+@$CnkBuf = global [4000 x i8] zeroinitializer, align 16
 
 define i32 @chrHex(i32) align 8 {
 $1:
