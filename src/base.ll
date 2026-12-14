@@ -47370,9 +47370,9 @@ $21:
 ; # (loop (sigChk Exe) (? (num? F) (subr F Exe Fun)) (? (pair F) (evE...
   br label %$22
 $22:
-  %85 = phi i64 [%69, %$21], [%140, %$30] ; # Exe
-  %86 = phi i64 [%70, %$21], [%142, %$30] ; # Fun
-  %87 = phi i64 [%76, %$21], [%143, %$30] ; # F
+  %85 = phi i64 [%69, %$21], [%152, %$32] ; # Exe
+  %86 = phi i64 [%70, %$21], [%154, %$32] ; # Fun
+  %87 = phi i64 [%76, %$21], [%155, %$32] ; # F
 ; # (sigChk Exe)
   %88 = load volatile i32, i32* bitcast ([16 x i32]* @$Signal to i32*)
   %89 = icmp ne i32 %88, 0
@@ -47417,77 +47417,96 @@ $28:
   %109 = phi i64 [%100, %$25] ; # Exe
   %110 = phi i64 [%101, %$25] ; # Fun
   %111 = phi i64 [%102, %$25] ; # F
-; # (let V (val F) (? (== V (val V)) (if (sharedLib F) (subr (val F) ...
+; # (let V (val F) (? (and (not (num? V)) (== V (val V))) (if (shared...
 ; # (val F)
   %112 = inttoptr i64 %111 to i64*
   %113 = load i64, i64* %112
-; # (? (== V (val V)) (if (sharedLib F) (subr (val F) Exe F) (undefin...
-; # (val V)
-  %114 = inttoptr i64 %113 to i64*
-  %115 = load i64, i64* %114
-; # (== V (val V))
-  %116 = icmp eq i64 %113, %115
+; # (? (and (not (num? V)) (== V (val V))) (if (sharedLib F) (subr (v...
+; # (and (not (num? V)) (== V (val V)))
+; # (num? V)
+  %114 = and i64 %113, 6
+  %115 = icmp ne i64 %114, 0
+; # (not (num? V))
+  %116 = icmp eq i1 %115, 0
   br i1 %116, label %$31, label %$30
 $31:
   %117 = phi i64 [%109, %$28] ; # Exe
   %118 = phi i64 [%110, %$28] ; # Fun
   %119 = phi i64 [%111, %$28] ; # F
   %120 = phi i64 [%113, %$28] ; # V
+; # (val V)
+  %121 = inttoptr i64 %120 to i64*
+  %122 = load i64, i64* %121
+; # (== V (val V))
+  %123 = icmp eq i64 %120, %122
+  br label %$30
+$30:
+  %124 = phi i64 [%109, %$28], [%117, %$31] ; # Exe
+  %125 = phi i64 [%110, %$28], [%118, %$31] ; # Fun
+  %126 = phi i64 [%111, %$28], [%119, %$31] ; # F
+  %127 = phi i64 [%113, %$28], [%120, %$31] ; # V
+  %128 = phi i1 [0, %$28], [%123, %$31] ; # ->
+  br i1 %128, label %$33, label %$32
+$33:
+  %129 = phi i64 [%124, %$30] ; # Exe
+  %130 = phi i64 [%125, %$30] ; # Fun
+  %131 = phi i64 [%126, %$30] ; # F
+  %132 = phi i64 [%127, %$30] ; # V
 ; # (if (sharedLib F) (subr (val F) Exe F) (undefined F Exe))
 ; # (sharedLib F)
-  %121 = call i1 @sharedLib(i64 %119)
-  br i1 %121, label %$32, label %$33
-$32:
-  %122 = phi i64 [%117, %$31] ; # Exe
-  %123 = phi i64 [%118, %$31] ; # Fun
-  %124 = phi i64 [%119, %$31] ; # F
-  %125 = phi i64 [%120, %$31] ; # V
-; # (val F)
-  %126 = inttoptr i64 %124 to i64*
-  %127 = load i64, i64* %126
-; # (subr (val F) Exe F)
-  %128 = and i64 %127, -3
-  %129 = inttoptr i64 %128 to i64(i64,i64)*
-  %130 = call i64 %129(i64 %122,i64 %124)
-  br label %$34
-$33:
-  %131 = phi i64 [%117, %$31] ; # Exe
-  %132 = phi i64 [%118, %$31] ; # Fun
-  %133 = phi i64 [%119, %$31] ; # F
-  %134 = phi i64 [%120, %$31] ; # V
-; # (undefined F Exe)
-  call void @undefined(i64 %133, i64 %131)
-  unreachable
+  %133 = call i1 @sharedLib(i64 %131)
+  br i1 %133, label %$34, label %$35
 $34:
-  %135 = phi i64 [%122, %$32] ; # Exe
-  %136 = phi i64 [%123, %$32] ; # Fun
-  %137 = phi i64 [%124, %$32] ; # F
-  %138 = phi i64 [%125, %$32] ; # V
-  %139 = phi i64 [%130, %$32] ; # ->
+  %134 = phi i64 [%129, %$33] ; # Exe
+  %135 = phi i64 [%130, %$33] ; # Fun
+  %136 = phi i64 [%131, %$33] ; # F
+  %137 = phi i64 [%132, %$33] ; # V
+; # (val F)
+  %138 = inttoptr i64 %136 to i64*
+  %139 = load i64, i64* %138
+; # (subr (val F) Exe F)
+  %140 = and i64 %139, -3
+  %141 = inttoptr i64 %140 to i64(i64,i64)*
+  %142 = call i64 %141(i64 %134,i64 %136)
+  br label %$36
+$35:
+  %143 = phi i64 [%129, %$33] ; # Exe
+  %144 = phi i64 [%130, %$33] ; # Fun
+  %145 = phi i64 [%131, %$33] ; # F
+  %146 = phi i64 [%132, %$33] ; # V
+; # (undefined F Exe)
+  call void @undefined(i64 %145, i64 %143)
+  unreachable
+$36:
+  %147 = phi i64 [%134, %$34] ; # Exe
+  %148 = phi i64 [%135, %$34] ; # Fun
+  %149 = phi i64 [%136, %$34] ; # F
+  %150 = phi i64 [%137, %$34] ; # V
+  %151 = phi i64 [%142, %$34] ; # ->
   br label %$26
-$30:
-  %140 = phi i64 [%109, %$28] ; # Exe
-  %141 = phi i64 [%110, %$28] ; # Fun
-  %142 = phi i64 [%111, %$28] ; # F
-  %143 = phi i64 [%113, %$28] ; # V
+$32:
+  %152 = phi i64 [%124, %$30] ; # Exe
+  %153 = phi i64 [%125, %$30] ; # Fun
+  %154 = phi i64 [%126, %$30] ; # F
+  %155 = phi i64 [%127, %$30] ; # V
   br label %$22
 $26:
-  %144 = phi i64 [%94, %$27], [%105, %$29], [%135, %$34] ; # Exe
-  %145 = phi i64 [%95, %$27], [%106, %$29], [%136, %$34] ; # Fun
-  %146 = phi i64 [%96, %$27], [%107, %$29], [%137, %$34] ; # F
-  %147 = phi i64 [%99, %$27], [%108, %$29], [%139, %$34] ; # ->
+  %156 = phi i64 [%94, %$27], [%105, %$29], [%147, %$36] ; # Exe
+  %157 = phi i64 [%95, %$27], [%106, %$29], [%148, %$36] ; # Fun
+  %158 = phi i64 [%96, %$27], [%107, %$29], [%149, %$36] ; # F
+  %159 = phi i64 [%99, %$27], [%108, %$29], [%151, %$36] ; # ->
 ; # (drop *Safe)
-  %148 = inttoptr i64 %80 to i64*
-  %149 = getelementptr i64, i64* %148, i32 1
-  %150 = load i64, i64* %149
-  %151 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %150, i64* %151
+  %160 = inttoptr i64 %80 to i64*
+  %161 = getelementptr i64, i64* %160, i32 1
+  %162 = load i64, i64* %161
+  %163 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %162, i64* %163
   br label %$2
 $2:
-  %152 = phi i64 [%5, %$4], [%66, %$11], [%144, %$26] ; # Exe
-  %153 = phi i64 [%6, %$4], [%67, %$11], [%145, %$26] ; # Fun
-  %154 = phi i64 [%5, %$4], [%68, %$11], [%147, %$26] ; # ->
-  ret i64 %154
+  %164 = phi i64 [%5, %$4], [%66, %$11], [%156, %$26] ; # Exe
+  %165 = phi i64 [%6, %$4], [%67, %$11], [%157, %$26] ; # Fun
+  %166 = phi i64 [%5, %$4], [%68, %$11], [%159, %$26] ; # ->
+  ret i64 %166
 }
 
 define void @openErr(i64, i64) align 8 {
