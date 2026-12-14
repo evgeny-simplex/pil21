@@ -948,7 +948,7 @@
 
 
 ### shared library ###
-(when (= *OS "Linux")
+(when (and (= *OS "Linux") (= *CPU (in '("uname" "-m") (line T))))
    (call "make" "-s" "-C" "src" "../lib/picolisp.so")
    (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
    (de tstSo (Exp)
