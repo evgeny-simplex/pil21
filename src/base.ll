@@ -135734,13 +135734,13 @@ $2:
 
 define i64 @ffi(i64, i8*, i64, i64) align 8 {
 $1:
-; # (let (Spec (car Args) Val (ffiCall (cond ((cnt? Fun) (i8* (int Fu...
+; # (let (Spec (car Args) Val (ffiCall (cond ((num? Fun) (i8* (xCnt64...
 ; # (car Args)
   %4 = inttoptr i64 %3 to i64*
   %5 = load i64, i64* %4
-; # (cond ((cnt? Fun) (i8* (int Fun))) ((big? Fun) (i8* (val (dig Fun...
-; # (cnt? Fun)
-  %6 = and i64 %2, 2
+; # (cond ((num? Fun) (i8* (xCnt64 Exe Fun))) ((pair Fun) (argErr Exe...
+; # (num? Fun)
+  %6 = and i64 %2, 6
   %7 = icmp ne i64 %6, 0
   br i1 %7, label %$4, label %$3
 $4:
@@ -135749,9 +135749,9 @@ $4:
   %10 = phi i64 [%2, %$1] ; # Fun
   %11 = phi i64 [%3, %$1] ; # Args
   %12 = phi i64 [%5, %$1] ; # Spec
-; # (int Fun)
-  %13 = lshr i64 %10, 4
-; # (i8* (int Fun))
+; # (xCnt64 Exe Fun)
+  %13 = call i64 @xCnt64(i64 %8, i64 %10)
+; # (i8* (xCnt64 Exe Fun))
   %14 = inttoptr i64 %13 to i8*
   br label %$2
 $3:
@@ -135760,9 +135760,9 @@ $3:
   %17 = phi i64 [%2, %$1] ; # Fun
   %18 = phi i64 [%3, %$1] ; # Args
   %19 = phi i64 [%5, %$1] ; # Spec
-; # (big? Fun)
-  %20 = and i64 %17, 4
-  %21 = icmp ne i64 %20, 0
+; # (pair Fun)
+  %20 = and i64 %17, 15
+  %21 = icmp eq i64 %20, 0
   br i1 %21, label %$6, label %$5
 $6:
   %22 = phi i64 [%15, %$3] ; # Exe
@@ -135770,863 +135770,839 @@ $6:
   %24 = phi i64 [%17, %$3] ; # Fun
   %25 = phi i64 [%18, %$3] ; # Args
   %26 = phi i64 [%19, %$3] ; # Spec
-; # (dig Fun)
-  %27 = add i64 %24, -4
-; # (val (dig Fun))
-  %28 = inttoptr i64 %27 to i64*
-  %29 = load i64, i64* %28
-; # (i8* (val (dig Fun)))
-  %30 = inttoptr i64 %29 to i8*
-  br label %$2
-$5:
-  %31 = phi i64 [%15, %$3] ; # Exe
-  %32 = phi i8* [%16, %$3] ; # Lib
-  %33 = phi i64 [%17, %$3] ; # Fun
-  %34 = phi i64 [%18, %$3] ; # Args
-  %35 = phi i64 [%19, %$3] ; # Spec
-; # (pair Fun)
-  %36 = and i64 %33, 15
-  %37 = icmp eq i64 %36, 0
-  br i1 %37, label %$8, label %$7
-$8:
-  %38 = phi i64 [%31, %$5] ; # Exe
-  %39 = phi i8* [%32, %$5] ; # Lib
-  %40 = phi i64 [%33, %$5] ; # Fun
-  %41 = phi i64 [%34, %$5] ; # Args
-  %42 = phi i64 [%35, %$5] ; # Spec
 ; # (argErr Exe Fun)
-  call void @argErr(i64 %38, i64 %40)
+  call void @argErr(i64 %22, i64 %24)
   unreachable
-$7:
-  %43 = phi i64 [%31, %$5] ; # Exe
-  %44 = phi i8* [%32, %$5] ; # Lib
-  %45 = phi i64 [%33, %$5] ; # Fun
-  %46 = phi i64 [%34, %$5] ; # Args
-  %47 = phi i64 [%35, %$5] ; # Spec
+$5:
+  %27 = phi i64 [%15, %$3] ; # Exe
+  %28 = phi i8* [%16, %$3] ; # Lib
+  %29 = phi i64 [%17, %$3] ; # Fun
+  %30 = phi i64 [%18, %$3] ; # Args
+  %31 = phi i64 [%19, %$3] ; # Spec
 ; # (let Nm (xName Fun) (unless (ffiPrep Lib (bufString Nm (b8 (bufSi...
 ; # (xName Fun)
-  %48 = call i64 @xName(i64 %45)
+  %32 = call i64 @xName(i64 %29)
 ; # (unless (ffiPrep Lib (bufString Nm (b8 (bufSize Nm))) Args) (err ...
 ; # (bufSize Nm)
-  %49 = call i64 @bufSize(i64 %48)
+  %33 = call i64 @bufSize(i64 %32)
 ; # (b8 (bufSize Nm))
-  %50 = alloca i8, i64 %49
+  %34 = alloca i8, i64 %33
 ; # (bufString Nm (b8 (bufSize Nm)))
-  %51 = call i8* @bufString(i64 %48, i8* %50)
+  %35 = call i8* @bufString(i64 %32, i8* %34)
 ; # (ffiPrep Lib (bufString Nm (b8 (bufSize Nm))) Args)
-  %52 = call i8* @ffiPrep(i8* %44, i8* %51, i64 %46)
-  %53 = icmp ne i8* %52, null
-  br i1 %53, label %$10, label %$9
-$9:
-  %54 = phi i64 [%43, %$7] ; # Exe
-  %55 = phi i8* [%44, %$7] ; # Lib
-  %56 = phi i64 [%45, %$7] ; # Fun
-  %57 = phi i64 [%46, %$7] ; # Args
-  %58 = phi i64 [%47, %$7] ; # Spec
-  %59 = phi i64 [%48, %$7] ; # Nm
+  %36 = call i8* @ffiPrep(i8* %28, i8* %35, i64 %30)
+  %37 = icmp ne i8* %36, null
+  br i1 %37, label %$8, label %$7
+$7:
+  %38 = phi i64 [%27, %$5] ; # Exe
+  %39 = phi i8* [%28, %$5] ; # Lib
+  %40 = phi i64 [%29, %$5] ; # Fun
+  %41 = phi i64 [%30, %$5] ; # Args
+  %42 = phi i64 [%31, %$5] ; # Spec
+  %43 = phi i64 [%32, %$5] ; # Nm
 ; # (err Exe 0 ($ "Bad ffi") null)
-  call void @err(i64 %54, i64 0, i8* bitcast ([8 x i8]* @$94 to i8*), i8* null)
+  call void @err(i64 %38, i64 0, i8* bitcast ([8 x i8]* @$94 to i8*), i8* null)
   unreachable
-$10:
-  %60 = phi i64 [%43, %$7] ; # Exe
-  %61 = phi i8* [%44, %$7] ; # Lib
-  %62 = phi i64 [%45, %$7] ; # Fun
-  %63 = phi i64 [%46, %$7] ; # Args
-  %64 = phi i64 [%47, %$7] ; # Spec
-  %65 = phi i64 [%48, %$7] ; # Nm
+$8:
+  %44 = phi i64 [%27, %$5] ; # Exe
+  %45 = phi i8* [%28, %$5] ; # Lib
+  %46 = phi i64 [%29, %$5] ; # Fun
+  %47 = phi i64 [%30, %$5] ; # Args
+  %48 = phi i64 [%31, %$5] ; # Spec
+  %49 = phi i64 [%32, %$5] ; # Nm
 ; # (set Fun (box64 (i64 @)))
 ; # (i64 @)
-  %66 = ptrtoint i8* %52 to i64
+  %50 = ptrtoint i8* %36 to i64
 ; # (box64 (i64 @))
-  %67 = and i64 %66, 17293822569102704640
-  %68 = icmp ne i64 %67, 0
-  br i1 %68, label %$11, label %$12
+  %51 = and i64 %50, 17293822569102704640
+  %52 = icmp ne i64 %51, 0
+  br i1 %52, label %$9, label %$10
+$9:
+  %53 = phi i64 [%50, %$8] ; # N
+  %54 = call i64 @boxNum(i64 %53)
+  br label %$11
+$10:
+  %55 = phi i64 [%50, %$8] ; # N
+  %56 = shl i64 %55, 4
+  %57 = or i64 %56, 2
+  br label %$11
 $11:
-  %69 = phi i64 [%66, %$10] ; # N
-  %70 = call i64 @boxNum(i64 %69)
-  br label %$13
-$12:
-  %71 = phi i64 [%66, %$10] ; # N
-  %72 = shl i64 %71, 4
-  %73 = or i64 %72, 2
-  br label %$13
-$13:
-  %74 = phi i64 [%69, %$11], [%71, %$12] ; # N
-  %75 = phi i64 [%70, %$11], [%73, %$12] ; # ->
-  %76 = inttoptr i64 %62 to i64*
-  store i64 %75, i64* %76
+  %58 = phi i64 [%53, %$9], [%55, %$10] ; # N
+  %59 = phi i64 [%54, %$9], [%57, %$10] ; # ->
+  %60 = inttoptr i64 %46 to i64*
+  store i64 %59, i64* %60
   br label %$2
 $2:
-  %77 = phi i64 [%8, %$4], [%22, %$6], [%60, %$13] ; # Exe
-  %78 = phi i8* [%9, %$4], [%23, %$6], [%61, %$13] ; # Lib
-  %79 = phi i64 [%10, %$4], [%24, %$6], [%62, %$13] ; # Fun
-  %80 = phi i64 [%11, %$4], [%25, %$6], [%63, %$13] ; # Args
-  %81 = phi i64 [%12, %$4], [%26, %$6], [%64, %$13] ; # Spec
-  %82 = phi i8* [%14, %$4], [%30, %$6], [%52, %$13] ; # ->
+  %61 = phi i64 [%8, %$4], [%44, %$11] ; # Exe
+  %62 = phi i8* [%9, %$4], [%45, %$11] ; # Lib
+  %63 = phi i64 [%10, %$4], [%46, %$11] ; # Fun
+  %64 = phi i64 [%11, %$4], [%47, %$11] ; # Args
+  %65 = phi i64 [%12, %$4], [%48, %$11] ; # Spec
+  %66 = phi i8* [%14, %$4], [%36, %$11] ; # ->
 ; # (cdr Args)
-  %83 = inttoptr i64 %80 to i64*
-  %84 = getelementptr i64, i64* %83, i32 1
-  %85 = load i64, i64* %84
-; # (ffiCall (cond ((cnt? Fun) (i8* (int Fun))) ((big? Fun) (i8* (val...
-  %86 = call i64 @ffiCall(i8* %82, i64 %85)
+  %67 = inttoptr i64 %64 to i64*
+  %68 = getelementptr i64, i64* %67, i32 1
+  %69 = load i64, i64* %68
+; # (ffiCall (cond ((num? Fun) (i8* (xCnt64 Exe Fun))) ((pair Fun) (a...
+  %70 = call i64 @ffiCall(i8* %66, i64 %69)
 ; # (cond ((nil? Spec) $Nil) ((== Spec $T) Val) ((== Spec $N) (box Va...
 ; # (nil? Spec)
-  %87 = icmp eq i64 %81, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
-  br i1 %87, label %$16, label %$15
-$16:
-  %88 = phi i64 [%77, %$2] ; # Exe
-  %89 = phi i8* [%78, %$2] ; # Lib
-  %90 = phi i64 [%79, %$2] ; # Fun
-  %91 = phi i64 [%80, %$2] ; # Args
-  %92 = phi i64 [%81, %$2] ; # Spec
-  %93 = phi i64 [%86, %$2] ; # Val
-  br label %$14
-$15:
-  %94 = phi i64 [%77, %$2] ; # Exe
-  %95 = phi i8* [%78, %$2] ; # Lib
-  %96 = phi i64 [%79, %$2] ; # Fun
-  %97 = phi i64 [%80, %$2] ; # Args
-  %98 = phi i64 [%81, %$2] ; # Spec
-  %99 = phi i64 [%86, %$2] ; # Val
+  %71 = icmp eq i64 %65, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
+  br i1 %71, label %$14, label %$13
+$14:
+  %72 = phi i64 [%61, %$2] ; # Exe
+  %73 = phi i8* [%62, %$2] ; # Lib
+  %74 = phi i64 [%63, %$2] ; # Fun
+  %75 = phi i64 [%64, %$2] ; # Args
+  %76 = phi i64 [%65, %$2] ; # Spec
+  %77 = phi i64 [%70, %$2] ; # Val
+  br label %$12
+$13:
+  %78 = phi i64 [%61, %$2] ; # Exe
+  %79 = phi i8* [%62, %$2] ; # Lib
+  %80 = phi i64 [%63, %$2] ; # Fun
+  %81 = phi i64 [%64, %$2] ; # Args
+  %82 = phi i64 [%65, %$2] ; # Spec
+  %83 = phi i64 [%70, %$2] ; # Val
 ; # (== Spec $T)
-  %100 = icmp eq i64 %98, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 280) to i64)
-  br i1 %100, label %$18, label %$17
-$18:
-  %101 = phi i64 [%94, %$15] ; # Exe
-  %102 = phi i8* [%95, %$15] ; # Lib
-  %103 = phi i64 [%96, %$15] ; # Fun
-  %104 = phi i64 [%97, %$15] ; # Args
-  %105 = phi i64 [%98, %$15] ; # Spec
-  %106 = phi i64 [%99, %$15] ; # Val
-  br label %$14
-$17:
-  %107 = phi i64 [%94, %$15] ; # Exe
-  %108 = phi i8* [%95, %$15] ; # Lib
-  %109 = phi i64 [%96, %$15] ; # Fun
-  %110 = phi i64 [%97, %$15] ; # Args
-  %111 = phi i64 [%98, %$15] ; # Spec
-  %112 = phi i64 [%99, %$15] ; # Val
+  %84 = icmp eq i64 %82, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 280) to i64)
+  br i1 %84, label %$16, label %$15
+$16:
+  %85 = phi i64 [%78, %$13] ; # Exe
+  %86 = phi i8* [%79, %$13] ; # Lib
+  %87 = phi i64 [%80, %$13] ; # Fun
+  %88 = phi i64 [%81, %$13] ; # Args
+  %89 = phi i64 [%82, %$13] ; # Spec
+  %90 = phi i64 [%83, %$13] ; # Val
+  br label %$12
+$15:
+  %91 = phi i64 [%78, %$13] ; # Exe
+  %92 = phi i8* [%79, %$13] ; # Lib
+  %93 = phi i64 [%80, %$13] ; # Fun
+  %94 = phi i64 [%81, %$13] ; # Args
+  %95 = phi i64 [%82, %$13] ; # Spec
+  %96 = phi i64 [%83, %$13] ; # Val
 ; # (== Spec $N)
-  %113 = icmp eq i64 %111, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 328) to i64)
-  br i1 %113, label %$20, label %$19
-$20:
-  %114 = phi i64 [%107, %$17] ; # Exe
-  %115 = phi i8* [%108, %$17] ; # Lib
-  %116 = phi i64 [%109, %$17] ; # Fun
-  %117 = phi i64 [%110, %$17] ; # Args
-  %118 = phi i64 [%111, %$17] ; # Spec
-  %119 = phi i64 [%112, %$17] ; # Val
+  %97 = icmp eq i64 %95, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 328) to i64)
+  br i1 %97, label %$18, label %$17
+$18:
+  %98 = phi i64 [%91, %$15] ; # Exe
+  %99 = phi i8* [%92, %$15] ; # Lib
+  %100 = phi i64 [%93, %$15] ; # Fun
+  %101 = phi i64 [%94, %$15] ; # Args
+  %102 = phi i64 [%95, %$15] ; # Spec
+  %103 = phi i64 [%96, %$15] ; # Val
 ; # (box Val)
-  %120 = call i64 @box(i64 %119)
-  br label %$14
-$19:
-  %121 = phi i64 [%107, %$17] ; # Exe
-  %122 = phi i8* [%108, %$17] ; # Lib
-  %123 = phi i64 [%109, %$17] ; # Fun
-  %124 = phi i64 [%110, %$17] ; # Args
-  %125 = phi i64 [%111, %$17] ; # Spec
-  %126 = phi i64 [%112, %$17] ; # Val
+  %104 = call i64 @box(i64 %103)
+  br label %$12
+$17:
+  %105 = phi i64 [%91, %$15] ; # Exe
+  %106 = phi i8* [%92, %$15] ; # Lib
+  %107 = phi i64 [%93, %$15] ; # Fun
+  %108 = phi i64 [%94, %$15] ; # Args
+  %109 = phi i64 [%95, %$15] ; # Spec
+  %110 = phi i64 [%96, %$15] ; # Val
 ; # (== Spec $P)
-  %127 = icmp eq i64 %125, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 312) to i64)
-  br i1 %127, label %$22, label %$21
-$22:
-  %128 = phi i64 [%121, %$19] ; # Exe
-  %129 = phi i8* [%122, %$19] ; # Lib
-  %130 = phi i64 [%123, %$19] ; # Fun
-  %131 = phi i64 [%124, %$19] ; # Args
-  %132 = phi i64 [%125, %$19] ; # Spec
-  %133 = phi i64 [%126, %$19] ; # Val
+  %111 = icmp eq i64 %109, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 312) to i64)
+  br i1 %111, label %$20, label %$19
+$20:
+  %112 = phi i64 [%105, %$17] ; # Exe
+  %113 = phi i8* [%106, %$17] ; # Lib
+  %114 = phi i64 [%107, %$17] ; # Fun
+  %115 = phi i64 [%108, %$17] ; # Args
+  %116 = phi i64 [%109, %$17] ; # Spec
+  %117 = phi i64 [%110, %$17] ; # Val
 ; # (box64 Val)
-  %134 = and i64 %133, 17293822569102704640
-  %135 = icmp ne i64 %134, 0
-  br i1 %135, label %$23, label %$24
-$23:
-  %136 = phi i64 [%133, %$22] ; # N
-  %137 = call i64 @boxNum(i64 %136)
-  br label %$25
-$24:
-  %138 = phi i64 [%133, %$22] ; # N
-  %139 = shl i64 %138, 4
-  %140 = or i64 %139, 2
-  br label %$25
-$25:
-  %141 = phi i64 [%136, %$23], [%138, %$24] ; # N
-  %142 = phi i64 [%137, %$23], [%140, %$24] ; # ->
-  br label %$14
+  %118 = and i64 %117, 17293822569102704640
+  %119 = icmp ne i64 %118, 0
+  br i1 %119, label %$21, label %$22
 $21:
-  %143 = phi i64 [%121, %$19] ; # Exe
-  %144 = phi i8* [%122, %$19] ; # Lib
-  %145 = phi i64 [%123, %$19] ; # Fun
-  %146 = phi i64 [%124, %$19] ; # Args
-  %147 = phi i64 [%125, %$19] ; # Spec
-  %148 = phi i64 [%126, %$19] ; # Val
+  %120 = phi i64 [%117, %$20] ; # N
+  %121 = call i64 @boxNum(i64 %120)
+  br label %$23
+$22:
+  %122 = phi i64 [%117, %$20] ; # N
+  %123 = shl i64 %122, 4
+  %124 = or i64 %123, 2
+  br label %$23
+$23:
+  %125 = phi i64 [%120, %$21], [%122, %$22] ; # N
+  %126 = phi i64 [%121, %$21], [%124, %$22] ; # ->
+  br label %$12
+$19:
+  %127 = phi i64 [%105, %$17] ; # Exe
+  %128 = phi i8* [%106, %$17] ; # Lib
+  %129 = phi i64 [%107, %$17] ; # Fun
+  %130 = phi i64 [%108, %$17] ; # Args
+  %131 = phi i64 [%109, %$17] ; # Spec
+  %132 = phi i64 [%110, %$17] ; # Val
 ; # (== Spec $I)
-  %149 = icmp eq i64 %147, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 360) to i64)
-  br i1 %149, label %$27, label %$26
-$27:
-  %150 = phi i64 [%143, %$21] ; # Exe
-  %151 = phi i8* [%144, %$21] ; # Lib
-  %152 = phi i64 [%145, %$21] ; # Fun
-  %153 = phi i64 [%146, %$21] ; # Args
-  %154 = phi i64 [%147, %$21] ; # Spec
-  %155 = phi i64 [%148, %$21] ; # Val
+  %133 = icmp eq i64 %131, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 360) to i64)
+  br i1 %133, label %$25, label %$24
+$25:
+  %134 = phi i64 [%127, %$19] ; # Exe
+  %135 = phi i8* [%128, %$19] ; # Lib
+  %136 = phi i64 [%129, %$19] ; # Fun
+  %137 = phi i64 [%130, %$19] ; # Args
+  %138 = phi i64 [%131, %$19] ; # Spec
+  %139 = phi i64 [%132, %$19] ; # Val
 ; # (if (ge0 (i32 Val)) (cnt (i64 @)) (sign (cnt (i64 (- @)))))
 ; # (i32 Val)
-  %156 = trunc i64 %155 to i32
+  %140 = trunc i64 %139 to i32
 ; # (ge0 (i32 Val))
-  %157 = icmp sge i32 %156, 0
-  br i1 %157, label %$28, label %$29
-$28:
-  %158 = phi i64 [%150, %$27] ; # Exe
-  %159 = phi i8* [%151, %$27] ; # Lib
-  %160 = phi i64 [%152, %$27] ; # Fun
-  %161 = phi i64 [%153, %$27] ; # Args
-  %162 = phi i64 [%154, %$27] ; # Spec
-  %163 = phi i64 [%155, %$27] ; # Val
-; # (i64 @)
-  %164 = sext i32 %156 to i64
-; # (cnt (i64 @))
-  %165 = shl i64 %164, 4
-  %166 = or i64 %165, 2
-  br label %$30
-$29:
-  %167 = phi i64 [%150, %$27] ; # Exe
-  %168 = phi i8* [%151, %$27] ; # Lib
-  %169 = phi i64 [%152, %$27] ; # Fun
-  %170 = phi i64 [%153, %$27] ; # Args
-  %171 = phi i64 [%154, %$27] ; # Spec
-  %172 = phi i64 [%155, %$27] ; # Val
-; # (- @)
-  %173 = sub i32 0, %156
-; # (i64 (- @))
-  %174 = sext i32 %173 to i64
-; # (cnt (i64 (- @)))
-  %175 = shl i64 %174, 4
-  %176 = or i64 %175, 2
-; # (sign (cnt (i64 (- @))))
-  %177 = or i64 %176, 8
-  br label %$30
-$30:
-  %178 = phi i64 [%158, %$28], [%167, %$29] ; # Exe
-  %179 = phi i8* [%159, %$28], [%168, %$29] ; # Lib
-  %180 = phi i64 [%160, %$28], [%169, %$29] ; # Fun
-  %181 = phi i64 [%161, %$28], [%170, %$29] ; # Args
-  %182 = phi i64 [%162, %$28], [%171, %$29] ; # Spec
-  %183 = phi i64 [%163, %$28], [%172, %$29] ; # Val
-  %184 = phi i64 [%166, %$28], [%177, %$29] ; # ->
-  br label %$14
+  %141 = icmp sge i32 %140, 0
+  br i1 %141, label %$26, label %$27
 $26:
-  %185 = phi i64 [%143, %$21] ; # Exe
-  %186 = phi i8* [%144, %$21] ; # Lib
-  %187 = phi i64 [%145, %$21] ; # Fun
-  %188 = phi i64 [%146, %$21] ; # Args
-  %189 = phi i64 [%147, %$21] ; # Spec
-  %190 = phi i64 [%148, %$21] ; # Val
+  %142 = phi i64 [%134, %$25] ; # Exe
+  %143 = phi i8* [%135, %$25] ; # Lib
+  %144 = phi i64 [%136, %$25] ; # Fun
+  %145 = phi i64 [%137, %$25] ; # Args
+  %146 = phi i64 [%138, %$25] ; # Spec
+  %147 = phi i64 [%139, %$25] ; # Val
+; # (i64 @)
+  %148 = sext i32 %140 to i64
+; # (cnt (i64 @))
+  %149 = shl i64 %148, 4
+  %150 = or i64 %149, 2
+  br label %$28
+$27:
+  %151 = phi i64 [%134, %$25] ; # Exe
+  %152 = phi i8* [%135, %$25] ; # Lib
+  %153 = phi i64 [%136, %$25] ; # Fun
+  %154 = phi i64 [%137, %$25] ; # Args
+  %155 = phi i64 [%138, %$25] ; # Spec
+  %156 = phi i64 [%139, %$25] ; # Val
+; # (- @)
+  %157 = sub i32 0, %140
+; # (i64 (- @))
+  %158 = sext i32 %157 to i64
+; # (cnt (i64 (- @)))
+  %159 = shl i64 %158, 4
+  %160 = or i64 %159, 2
+; # (sign (cnt (i64 (- @))))
+  %161 = or i64 %160, 8
+  br label %$28
+$28:
+  %162 = phi i64 [%142, %$26], [%151, %$27] ; # Exe
+  %163 = phi i8* [%143, %$26], [%152, %$27] ; # Lib
+  %164 = phi i64 [%144, %$26], [%153, %$27] ; # Fun
+  %165 = phi i64 [%145, %$26], [%154, %$27] ; # Args
+  %166 = phi i64 [%146, %$26], [%155, %$27] ; # Spec
+  %167 = phi i64 [%147, %$26], [%156, %$27] ; # Val
+  %168 = phi i64 [%150, %$26], [%161, %$27] ; # ->
+  br label %$12
+$24:
+  %169 = phi i64 [%127, %$19] ; # Exe
+  %170 = phi i8* [%128, %$19] ; # Lib
+  %171 = phi i64 [%129, %$19] ; # Fun
+  %172 = phi i64 [%130, %$19] ; # Args
+  %173 = phi i64 [%131, %$19] ; # Spec
+  %174 = phi i64 [%132, %$19] ; # Val
 ; # (== Spec $U)
-  %191 = icmp eq i64 %189, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 344) to i64)
-  br i1 %191, label %$32, label %$31
-$32:
-  %192 = phi i64 [%185, %$26] ; # Exe
-  %193 = phi i8* [%186, %$26] ; # Lib
-  %194 = phi i64 [%187, %$26] ; # Fun
-  %195 = phi i64 [%188, %$26] ; # Args
-  %196 = phi i64 [%189, %$26] ; # Spec
-  %197 = phi i64 [%190, %$26] ; # Val
+  %175 = icmp eq i64 %173, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 344) to i64)
+  br i1 %175, label %$30, label %$29
+$30:
+  %176 = phi i64 [%169, %$24] ; # Exe
+  %177 = phi i8* [%170, %$24] ; # Lib
+  %178 = phi i64 [%171, %$24] ; # Fun
+  %179 = phi i64 [%172, %$24] ; # Args
+  %180 = phi i64 [%173, %$24] ; # Spec
+  %181 = phi i64 [%174, %$24] ; # Val
 ; # (cnt Val)
-  %198 = shl i64 %197, 4
-  %199 = or i64 %198, 2
-  br label %$14
-$31:
-  %200 = phi i64 [%185, %$26] ; # Exe
-  %201 = phi i8* [%186, %$26] ; # Lib
-  %202 = phi i64 [%187, %$26] ; # Fun
-  %203 = phi i64 [%188, %$26] ; # Args
-  %204 = phi i64 [%189, %$26] ; # Spec
-  %205 = phi i64 [%190, %$26] ; # Val
+  %182 = shl i64 %181, 4
+  %183 = or i64 %182, 2
+  br label %$12
+$29:
+  %184 = phi i64 [%169, %$24] ; # Exe
+  %185 = phi i8* [%170, %$24] ; # Lib
+  %186 = phi i64 [%171, %$24] ; # Fun
+  %187 = phi i64 [%172, %$24] ; # Args
+  %188 = phi i64 [%173, %$24] ; # Spec
+  %189 = phi i64 [%174, %$24] ; # Val
 ; # (== Spec $W)
-  %206 = icmp eq i64 %204, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 376) to i64)
-  br i1 %206, label %$34, label %$33
-$34:
-  %207 = phi i64 [%200, %$31] ; # Exe
-  %208 = phi i8* [%201, %$31] ; # Lib
-  %209 = phi i64 [%202, %$31] ; # Fun
-  %210 = phi i64 [%203, %$31] ; # Args
-  %211 = phi i64 [%204, %$31] ; # Spec
-  %212 = phi i64 [%205, %$31] ; # Val
+  %190 = icmp eq i64 %188, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 376) to i64)
+  br i1 %190, label %$32, label %$31
+$32:
+  %191 = phi i64 [%184, %$29] ; # Exe
+  %192 = phi i8* [%185, %$29] ; # Lib
+  %193 = phi i64 [%186, %$29] ; # Fun
+  %194 = phi i64 [%187, %$29] ; # Args
+  %195 = phi i64 [%188, %$29] ; # Spec
+  %196 = phi i64 [%189, %$29] ; # Val
 ; # (if (ge0 (i16 Val)) (cnt (i64 @)) (sign (cnt (i64 (- @)))))
 ; # (i16 Val)
-  %213 = trunc i64 %212 to i16
+  %197 = trunc i64 %196 to i16
 ; # (ge0 (i16 Val))
-  %214 = icmp sge i16 %213, 0
-  br i1 %214, label %$35, label %$36
-$35:
-  %215 = phi i64 [%207, %$34] ; # Exe
-  %216 = phi i8* [%208, %$34] ; # Lib
-  %217 = phi i64 [%209, %$34] ; # Fun
-  %218 = phi i64 [%210, %$34] ; # Args
-  %219 = phi i64 [%211, %$34] ; # Spec
-  %220 = phi i64 [%212, %$34] ; # Val
-; # (i64 @)
-  %221 = sext i16 %213 to i64
-; # (cnt (i64 @))
-  %222 = shl i64 %221, 4
-  %223 = or i64 %222, 2
-  br label %$37
-$36:
-  %224 = phi i64 [%207, %$34] ; # Exe
-  %225 = phi i8* [%208, %$34] ; # Lib
-  %226 = phi i64 [%209, %$34] ; # Fun
-  %227 = phi i64 [%210, %$34] ; # Args
-  %228 = phi i64 [%211, %$34] ; # Spec
-  %229 = phi i64 [%212, %$34] ; # Val
-; # (- @)
-  %230 = sub i16 0, %213
-; # (i64 (- @))
-  %231 = sext i16 %230 to i64
-; # (cnt (i64 (- @)))
-  %232 = shl i64 %231, 4
-  %233 = or i64 %232, 2
-; # (sign (cnt (i64 (- @))))
-  %234 = or i64 %233, 8
-  br label %$37
-$37:
-  %235 = phi i64 [%215, %$35], [%224, %$36] ; # Exe
-  %236 = phi i8* [%216, %$35], [%225, %$36] ; # Lib
-  %237 = phi i64 [%217, %$35], [%226, %$36] ; # Fun
-  %238 = phi i64 [%218, %$35], [%227, %$36] ; # Args
-  %239 = phi i64 [%219, %$35], [%228, %$36] ; # Spec
-  %240 = phi i64 [%220, %$35], [%229, %$36] ; # Val
-  %241 = phi i64 [%223, %$35], [%234, %$36] ; # ->
-  br label %$14
+  %198 = icmp sge i16 %197, 0
+  br i1 %198, label %$33, label %$34
 $33:
-  %242 = phi i64 [%200, %$31] ; # Exe
-  %243 = phi i8* [%201, %$31] ; # Lib
-  %244 = phi i64 [%202, %$31] ; # Fun
-  %245 = phi i64 [%203, %$31] ; # Args
-  %246 = phi i64 [%204, %$31] ; # Spec
-  %247 = phi i64 [%205, %$31] ; # Val
+  %199 = phi i64 [%191, %$32] ; # Exe
+  %200 = phi i8* [%192, %$32] ; # Lib
+  %201 = phi i64 [%193, %$32] ; # Fun
+  %202 = phi i64 [%194, %$32] ; # Args
+  %203 = phi i64 [%195, %$32] ; # Spec
+  %204 = phi i64 [%196, %$32] ; # Val
+; # (i64 @)
+  %205 = sext i16 %197 to i64
+; # (cnt (i64 @))
+  %206 = shl i64 %205, 4
+  %207 = or i64 %206, 2
+  br label %$35
+$34:
+  %208 = phi i64 [%191, %$32] ; # Exe
+  %209 = phi i8* [%192, %$32] ; # Lib
+  %210 = phi i64 [%193, %$32] ; # Fun
+  %211 = phi i64 [%194, %$32] ; # Args
+  %212 = phi i64 [%195, %$32] ; # Spec
+  %213 = phi i64 [%196, %$32] ; # Val
+; # (- @)
+  %214 = sub i16 0, %197
+; # (i64 (- @))
+  %215 = sext i16 %214 to i64
+; # (cnt (i64 (- @)))
+  %216 = shl i64 %215, 4
+  %217 = or i64 %216, 2
+; # (sign (cnt (i64 (- @))))
+  %218 = or i64 %217, 8
+  br label %$35
+$35:
+  %219 = phi i64 [%199, %$33], [%208, %$34] ; # Exe
+  %220 = phi i8* [%200, %$33], [%209, %$34] ; # Lib
+  %221 = phi i64 [%201, %$33], [%210, %$34] ; # Fun
+  %222 = phi i64 [%202, %$33], [%211, %$34] ; # Args
+  %223 = phi i64 [%203, %$33], [%212, %$34] ; # Spec
+  %224 = phi i64 [%204, %$33], [%213, %$34] ; # Val
+  %225 = phi i64 [%207, %$33], [%218, %$34] ; # ->
+  br label %$12
+$31:
+  %226 = phi i64 [%184, %$29] ; # Exe
+  %227 = phi i8* [%185, %$29] ; # Lib
+  %228 = phi i64 [%186, %$29] ; # Fun
+  %229 = phi i64 [%187, %$29] ; # Args
+  %230 = phi i64 [%188, %$29] ; # Spec
+  %231 = phi i64 [%189, %$29] ; # Val
 ; # (== Spec $C)
-  %248 = icmp eq i64 %246, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
-  br i1 %248, label %$39, label %$38
-$39:
-  %249 = phi i64 [%242, %$33] ; # Exe
-  %250 = phi i8* [%243, %$33] ; # Lib
-  %251 = phi i64 [%244, %$33] ; # Fun
-  %252 = phi i64 [%245, %$33] ; # Args
-  %253 = phi i64 [%246, %$33] ; # Spec
-  %254 = phi i64 [%247, %$33] ; # Val
+  %232 = icmp eq i64 %230, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
+  br i1 %232, label %$37, label %$36
+$37:
+  %233 = phi i64 [%226, %$31] ; # Exe
+  %234 = phi i8* [%227, %$31] ; # Lib
+  %235 = phi i64 [%228, %$31] ; # Fun
+  %236 = phi i64 [%229, %$31] ; # Args
+  %237 = phi i64 [%230, %$31] ; # Spec
+  %238 = phi i64 [%231, %$31] ; # Val
 ; # (if (i32 Val) (mkChar @) $Nil)
 ; # (i32 Val)
-  %255 = trunc i64 %254 to i32
-  %256 = icmp ne i32 %255, 0
-  br i1 %256, label %$40, label %$41
-$40:
-  %257 = phi i64 [%249, %$39] ; # Exe
-  %258 = phi i8* [%250, %$39] ; # Lib
-  %259 = phi i64 [%251, %$39] ; # Fun
-  %260 = phi i64 [%252, %$39] ; # Args
-  %261 = phi i64 [%253, %$39] ; # Spec
-  %262 = phi i64 [%254, %$39] ; # Val
-; # (mkChar @)
-  %263 = call i64 @mkChar(i32 %255)
-  br label %$42
-$41:
-  %264 = phi i64 [%249, %$39] ; # Exe
-  %265 = phi i8* [%250, %$39] ; # Lib
-  %266 = phi i64 [%251, %$39] ; # Fun
-  %267 = phi i64 [%252, %$39] ; # Args
-  %268 = phi i64 [%253, %$39] ; # Spec
-  %269 = phi i64 [%254, %$39] ; # Val
-  br label %$42
-$42:
-  %270 = phi i64 [%257, %$40], [%264, %$41] ; # Exe
-  %271 = phi i8* [%258, %$40], [%265, %$41] ; # Lib
-  %272 = phi i64 [%259, %$40], [%266, %$41] ; # Fun
-  %273 = phi i64 [%260, %$40], [%267, %$41] ; # Args
-  %274 = phi i64 [%261, %$40], [%268, %$41] ; # Spec
-  %275 = phi i64 [%262, %$40], [%269, %$41] ; # Val
-  %276 = phi i64 [%263, %$40], [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$41] ; # ->
-  br label %$14
+  %239 = trunc i64 %238 to i32
+  %240 = icmp ne i32 %239, 0
+  br i1 %240, label %$38, label %$39
 $38:
-  %277 = phi i64 [%242, %$33] ; # Exe
-  %278 = phi i8* [%243, %$33] ; # Lib
-  %279 = phi i64 [%244, %$33] ; # Fun
-  %280 = phi i64 [%245, %$33] ; # Args
-  %281 = phi i64 [%246, %$33] ; # Spec
-  %282 = phi i64 [%247, %$33] ; # Val
+  %241 = phi i64 [%233, %$37] ; # Exe
+  %242 = phi i8* [%234, %$37] ; # Lib
+  %243 = phi i64 [%235, %$37] ; # Fun
+  %244 = phi i64 [%236, %$37] ; # Args
+  %245 = phi i64 [%237, %$37] ; # Spec
+  %246 = phi i64 [%238, %$37] ; # Val
+; # (mkChar @)
+  %247 = call i64 @mkChar(i32 %239)
+  br label %$40
+$39:
+  %248 = phi i64 [%233, %$37] ; # Exe
+  %249 = phi i8* [%234, %$37] ; # Lib
+  %250 = phi i64 [%235, %$37] ; # Fun
+  %251 = phi i64 [%236, %$37] ; # Args
+  %252 = phi i64 [%237, %$37] ; # Spec
+  %253 = phi i64 [%238, %$37] ; # Val
+  br label %$40
+$40:
+  %254 = phi i64 [%241, %$38], [%248, %$39] ; # Exe
+  %255 = phi i8* [%242, %$38], [%249, %$39] ; # Lib
+  %256 = phi i64 [%243, %$38], [%250, %$39] ; # Fun
+  %257 = phi i64 [%244, %$38], [%251, %$39] ; # Args
+  %258 = phi i64 [%245, %$38], [%252, %$39] ; # Spec
+  %259 = phi i64 [%246, %$38], [%253, %$39] ; # Val
+  %260 = phi i64 [%247, %$38], [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$39] ; # ->
+  br label %$12
+$36:
+  %261 = phi i64 [%226, %$31] ; # Exe
+  %262 = phi i8* [%227, %$31] ; # Lib
+  %263 = phi i64 [%228, %$31] ; # Fun
+  %264 = phi i64 [%229, %$31] ; # Args
+  %265 = phi i64 [%230, %$31] ; # Spec
+  %266 = phi i64 [%231, %$31] ; # Val
 ; # (== Spec $B)
-  %283 = icmp eq i64 %281, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 408) to i64)
-  br i1 %283, label %$44, label %$43
-$44:
-  %284 = phi i64 [%277, %$38] ; # Exe
-  %285 = phi i8* [%278, %$38] ; # Lib
-  %286 = phi i64 [%279, %$38] ; # Fun
-  %287 = phi i64 [%280, %$38] ; # Args
-  %288 = phi i64 [%281, %$38] ; # Spec
-  %289 = phi i64 [%282, %$38] ; # Val
+  %267 = icmp eq i64 %265, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 408) to i64)
+  br i1 %267, label %$42, label %$41
+$42:
+  %268 = phi i64 [%261, %$36] ; # Exe
+  %269 = phi i8* [%262, %$36] ; # Lib
+  %270 = phi i64 [%263, %$36] ; # Fun
+  %271 = phi i64 [%264, %$36] ; # Args
+  %272 = phi i64 [%265, %$36] ; # Spec
+  %273 = phi i64 [%266, %$36] ; # Val
 ; # (i8 Val)
-  %290 = trunc i64 %289 to i8
+  %274 = trunc i64 %273 to i8
 ; # (i64 (i8 Val))
-  %291 = zext i8 %290 to i64
+  %275 = zext i8 %274 to i64
 ; # (cnt (i64 (i8 Val)))
-  %292 = shl i64 %291, 4
-  %293 = or i64 %292, 2
-  br label %$14
-$43:
-  %294 = phi i64 [%277, %$38] ; # Exe
-  %295 = phi i8* [%278, %$38] ; # Lib
-  %296 = phi i64 [%279, %$38] ; # Fun
-  %297 = phi i64 [%280, %$38] ; # Args
-  %298 = phi i64 [%281, %$38] ; # Spec
-  %299 = phi i64 [%282, %$38] ; # Val
+  %276 = shl i64 %275, 4
+  %277 = or i64 %276, 2
+  br label %$12
+$41:
+  %278 = phi i64 [%261, %$36] ; # Exe
+  %279 = phi i8* [%262, %$36] ; # Lib
+  %280 = phi i64 [%263, %$36] ; # Fun
+  %281 = phi i64 [%264, %$36] ; # Args
+  %282 = phi i64 [%265, %$36] ; # Spec
+  %283 = phi i64 [%266, %$36] ; # Val
 ; # (== Spec $S)
-  %300 = icmp eq i64 %298, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 296) to i64)
+  %284 = icmp eq i64 %282, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 296) to i64)
+  br i1 %284, label %$44, label %$43
+$44:
+  %285 = phi i64 [%278, %$41] ; # Exe
+  %286 = phi i8* [%279, %$41] ; # Lib
+  %287 = phi i64 [%280, %$41] ; # Fun
+  %288 = phi i64 [%281, %$41] ; # Args
+  %289 = phi i64 [%282, %$41] ; # Spec
+  %290 = phi i64 [%283, %$41] ; # Val
+; # (i8* Val)
+  %291 = inttoptr i64 %290 to i8*
+; # (mkStr (i8* Val))
+  %292 = call i64 @mkStr(i8* %291)
+  br label %$12
+$43:
+  %293 = phi i64 [%278, %$41] ; # Exe
+  %294 = phi i8* [%279, %$41] ; # Lib
+  %295 = phi i64 [%280, %$41] ; # Fun
+  %296 = phi i64 [%281, %$41] ; # Args
+  %297 = phi i64 [%282, %$41] ; # Spec
+  %298 = phi i64 [%283, %$41] ; # Val
+; # (cnt? Spec)
+  %299 = and i64 %297, 2
+  %300 = icmp ne i64 %299, 0
   br i1 %300, label %$46, label %$45
 $46:
-  %301 = phi i64 [%294, %$43] ; # Exe
-  %302 = phi i8* [%295, %$43] ; # Lib
-  %303 = phi i64 [%296, %$43] ; # Fun
-  %304 = phi i64 [%297, %$43] ; # Args
-  %305 = phi i64 [%298, %$43] ; # Spec
-  %306 = phi i64 [%299, %$43] ; # Val
-; # (i8* Val)
-  %307 = inttoptr i64 %306 to i8*
-; # (mkStr (i8* Val))
-  %308 = call i64 @mkStr(i8* %307)
-  br label %$14
-$45:
-  %309 = phi i64 [%294, %$43] ; # Exe
-  %310 = phi i8* [%295, %$43] ; # Lib
-  %311 = phi i64 [%296, %$43] ; # Fun
-  %312 = phi i64 [%297, %$43] ; # Args
-  %313 = phi i64 [%298, %$43] ; # Spec
-  %314 = phi i64 [%299, %$43] ; # Val
-; # (cnt? Spec)
-  %315 = and i64 %313, 2
-  %316 = icmp ne i64 %315, 0
-  br i1 %316, label %$48, label %$47
-$48:
-  %317 = phi i64 [%309, %$45] ; # Exe
-  %318 = phi i8* [%310, %$45] ; # Lib
-  %319 = phi i64 [%311, %$45] ; # Fun
-  %320 = phi i64 [%312, %$45] ; # Args
-  %321 = phi i64 [%313, %$45] ; # Spec
-  %322 = phi i64 [%314, %$45] ; # Val
+  %301 = phi i64 [%293, %$43] ; # Exe
+  %302 = phi i8* [%294, %$43] ; # Lib
+  %303 = phi i64 [%295, %$43] ; # Fun
+  %304 = phi i64 [%296, %$43] ; # Args
+  %305 = phi i64 [%297, %$43] ; # Spec
+  %306 = phi i64 [%298, %$43] ; # Val
 ; # (if (sign? Spec) (natRetFloat (i32 Val) (int Spec)) (natRetDouble...
 ; # (sign? Spec)
-  %323 = and i64 %321, 8
-  %324 = icmp ne i64 %323, 0
-  br i1 %324, label %$49, label %$50
-$49:
-  %325 = phi i64 [%317, %$48] ; # Exe
-  %326 = phi i8* [%318, %$48] ; # Lib
-  %327 = phi i64 [%319, %$48] ; # Fun
-  %328 = phi i64 [%320, %$48] ; # Args
-  %329 = phi i64 [%321, %$48] ; # Spec
-  %330 = phi i64 [%322, %$48] ; # Val
-; # (i32 Val)
-  %331 = trunc i64 %330 to i32
-; # (int Spec)
-  %332 = lshr i64 %329, 4
-; # (natRetFloat (i32 Val) (int Spec))
-  %333 = call i64 @natRetFloat(i32 %331, i64 %332)
-  br label %$51
-$50:
-  %334 = phi i64 [%317, %$48] ; # Exe
-  %335 = phi i8* [%318, %$48] ; # Lib
-  %336 = phi i64 [%319, %$48] ; # Fun
-  %337 = phi i64 [%320, %$48] ; # Args
-  %338 = phi i64 [%321, %$48] ; # Spec
-  %339 = phi i64 [%322, %$48] ; # Val
-; # (int Spec)
-  %340 = lshr i64 %338, 4
-; # (natRetDouble Val (int Spec))
-  %341 = call i64 @natRetDouble(i64 %339, i64 %340)
-  br label %$51
-$51:
-  %342 = phi i64 [%325, %$49], [%334, %$50] ; # Exe
-  %343 = phi i8* [%326, %$49], [%335, %$50] ; # Lib
-  %344 = phi i64 [%327, %$49], [%336, %$50] ; # Fun
-  %345 = phi i64 [%328, %$49], [%337, %$50] ; # Args
-  %346 = phi i64 [%329, %$49], [%338, %$50] ; # Spec
-  %347 = phi i64 [%330, %$49], [%339, %$50] ; # Val
-  %348 = phi i64 [%333, %$49], [%341, %$50] ; # ->
-  br label %$14
+  %307 = and i64 %305, 8
+  %308 = icmp ne i64 %307, 0
+  br i1 %308, label %$47, label %$48
 $47:
-  %349 = phi i64 [%309, %$45] ; # Exe
-  %350 = phi i8* [%310, %$45] ; # Lib
-  %351 = phi i64 [%311, %$45] ; # Fun
-  %352 = phi i64 [%312, %$45] ; # Args
-  %353 = phi i64 [%313, %$45] ; # Spec
-  %354 = phi i64 [%314, %$45] ; # Val
+  %309 = phi i64 [%301, %$46] ; # Exe
+  %310 = phi i8* [%302, %$46] ; # Lib
+  %311 = phi i64 [%303, %$46] ; # Fun
+  %312 = phi i64 [%304, %$46] ; # Args
+  %313 = phi i64 [%305, %$46] ; # Spec
+  %314 = phi i64 [%306, %$46] ; # Val
+; # (i32 Val)
+  %315 = trunc i64 %314 to i32
+; # (int Spec)
+  %316 = lshr i64 %313, 4
+; # (natRetFloat (i32 Val) (int Spec))
+  %317 = call i64 @natRetFloat(i32 %315, i64 %316)
+  br label %$49
+$48:
+  %318 = phi i64 [%301, %$46] ; # Exe
+  %319 = phi i8* [%302, %$46] ; # Lib
+  %320 = phi i64 [%303, %$46] ; # Fun
+  %321 = phi i64 [%304, %$46] ; # Args
+  %322 = phi i64 [%305, %$46] ; # Spec
+  %323 = phi i64 [%306, %$46] ; # Val
+; # (int Spec)
+  %324 = lshr i64 %322, 4
+; # (natRetDouble Val (int Spec))
+  %325 = call i64 @natRetDouble(i64 %323, i64 %324)
+  br label %$49
+$49:
+  %326 = phi i64 [%309, %$47], [%318, %$48] ; # Exe
+  %327 = phi i8* [%310, %$47], [%319, %$48] ; # Lib
+  %328 = phi i64 [%311, %$47], [%320, %$48] ; # Fun
+  %329 = phi i64 [%312, %$47], [%321, %$48] ; # Args
+  %330 = phi i64 [%313, %$47], [%322, %$48] ; # Spec
+  %331 = phi i64 [%314, %$47], [%323, %$48] ; # Val
+  %332 = phi i64 [%317, %$47], [%325, %$48] ; # ->
+  br label %$12
+$45:
+  %333 = phi i64 [%293, %$43] ; # Exe
+  %334 = phi i8* [%294, %$43] ; # Lib
+  %335 = phi i64 [%295, %$43] ; # Fun
+  %336 = phi i64 [%296, %$43] ; # Args
+  %337 = phi i64 [%297, %$43] ; # Spec
+  %338 = phi i64 [%298, %$43] ; # Val
 ; # (and (pair Spec) Val)
 ; # (pair Spec)
-  %355 = and i64 %353, 15
-  %356 = icmp eq i64 %355, 0
-  br i1 %356, label %$53, label %$52
+  %339 = and i64 %337, 15
+  %340 = icmp eq i64 %339, 0
+  br i1 %340, label %$51, label %$50
+$51:
+  %341 = phi i64 [%333, %$45] ; # Exe
+  %342 = phi i8* [%334, %$45] ; # Lib
+  %343 = phi i64 [%335, %$45] ; # Fun
+  %344 = phi i64 [%336, %$45] ; # Args
+  %345 = phi i64 [%337, %$45] ; # Spec
+  %346 = phi i64 [%338, %$45] ; # Val
+  %347 = icmp ne i64 %346, 0
+  br label %$50
+$50:
+  %348 = phi i64 [%333, %$45], [%341, %$51] ; # Exe
+  %349 = phi i8* [%334, %$45], [%342, %$51] ; # Lib
+  %350 = phi i64 [%335, %$45], [%343, %$51] ; # Fun
+  %351 = phi i64 [%336, %$45], [%344, %$51] ; # Args
+  %352 = phi i64 [%337, %$45], [%345, %$51] ; # Spec
+  %353 = phi i64 [%338, %$45], [%346, %$51] ; # Val
+  %354 = phi i1 [0, %$45], [%347, %$51] ; # ->
+  br i1 %354, label %$53, label %$52
 $53:
-  %357 = phi i64 [%349, %$47] ; # Exe
-  %358 = phi i8* [%350, %$47] ; # Lib
-  %359 = phi i64 [%351, %$47] ; # Fun
-  %360 = phi i64 [%352, %$47] ; # Args
-  %361 = phi i64 [%353, %$47] ; # Spec
-  %362 = phi i64 [%354, %$47] ; # Val
-  %363 = icmp ne i64 %362, 0
-  br label %$52
-$52:
-  %364 = phi i64 [%349, %$47], [%357, %$53] ; # Exe
-  %365 = phi i8* [%350, %$47], [%358, %$53] ; # Lib
-  %366 = phi i64 [%351, %$47], [%359, %$53] ; # Fun
-  %367 = phi i64 [%352, %$47], [%360, %$53] ; # Args
-  %368 = phi i64 [%353, %$47], [%361, %$53] ; # Spec
-  %369 = phi i64 [%354, %$47], [%362, %$53] ; # Val
-  %370 = phi i1 [0, %$47], [%363, %$53] ; # ->
-  br i1 %370, label %$55, label %$54
-$55:
-  %371 = phi i64 [%364, %$52] ; # Exe
-  %372 = phi i8* [%365, %$52] ; # Lib
-  %373 = phi i64 [%366, %$52] ; # Fun
-  %374 = phi i64 [%367, %$52] ; # Args
-  %375 = phi i64 [%368, %$52] ; # Spec
-  %376 = phi i64 [%369, %$52] ; # Val
+  %355 = phi i64 [%348, %$50] ; # Exe
+  %356 = phi i8* [%349, %$50] ; # Lib
+  %357 = phi i64 [%350, %$50] ; # Fun
+  %358 = phi i64 [%351, %$50] ; # Args
+  %359 = phi i64 [%352, %$50] ; # Spec
+  %360 = phi i64 [%353, %$50] ; # Val
 ; # (let (Ptr (i8** (push Val)) S (++ Spec) R (natRetBuf S Ptr)) (unl...
 ; # (push Val)
-  %377 = alloca i64, i64 1
-  store i64 %376, i64* %377
+  %361 = alloca i64, i64 1
+  store i64 %360, i64* %361
 ; # (i8** (push Val))
-  %378 = bitcast i64* %377 to i8**
+  %362 = bitcast i64* %361 to i8**
 ; # (++ Spec)
-  %379 = inttoptr i64 %375 to i64*
-  %380 = getelementptr i64, i64* %379, i32 1
-  %381 = load i64, i64* %380
-  %382 = load i64, i64* %379
+  %363 = inttoptr i64 %359 to i64*
+  %364 = getelementptr i64, i64* %363, i32 1
+  %365 = load i64, i64* %364
+  %366 = load i64, i64* %363
 ; # (natRetBuf S Ptr)
-  %383 = call i64 @natRetBuf(i64 %382, i8** %378)
+  %367 = call i64 @natRetBuf(i64 %366, i8** %362)
 ; # (unless (and (nil? R) (== S $C)) (let X (setq R (save (cons R $Ni...
 ; # (and (nil? R) (== S $C))
 ; # (nil? R)
-  %384 = icmp eq i64 %383, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
-  br i1 %384, label %$57, label %$56
-$57:
-  %385 = phi i64 [%371, %$55] ; # Exe
-  %386 = phi i8* [%372, %$55] ; # Lib
-  %387 = phi i64 [%373, %$55] ; # Fun
-  %388 = phi i64 [%374, %$55] ; # Args
-  %389 = phi i64 [%381, %$55] ; # Spec
-  %390 = phi i64 [%376, %$55] ; # Val
-  %391 = phi i8** [%378, %$55] ; # Ptr
-  %392 = phi i64 [%382, %$55] ; # S
-  %393 = phi i64 [%383, %$55] ; # R
+  %368 = icmp eq i64 %367, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
+  br i1 %368, label %$55, label %$54
+$55:
+  %369 = phi i64 [%355, %$53] ; # Exe
+  %370 = phi i8* [%356, %$53] ; # Lib
+  %371 = phi i64 [%357, %$53] ; # Fun
+  %372 = phi i64 [%358, %$53] ; # Args
+  %373 = phi i64 [%365, %$53] ; # Spec
+  %374 = phi i64 [%360, %$53] ; # Val
+  %375 = phi i8** [%362, %$53] ; # Ptr
+  %376 = phi i64 [%366, %$53] ; # S
+  %377 = phi i64 [%367, %$53] ; # R
 ; # (== S $C)
-  %394 = icmp eq i64 %392, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
-  br label %$56
+  %378 = icmp eq i64 %376, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
+  br label %$54
+$54:
+  %379 = phi i64 [%355, %$53], [%369, %$55] ; # Exe
+  %380 = phi i8* [%356, %$53], [%370, %$55] ; # Lib
+  %381 = phi i64 [%357, %$53], [%371, %$55] ; # Fun
+  %382 = phi i64 [%358, %$53], [%372, %$55] ; # Args
+  %383 = phi i64 [%365, %$53], [%373, %$55] ; # Spec
+  %384 = phi i64 [%360, %$53], [%374, %$55] ; # Val
+  %385 = phi i8** [%362, %$53], [%375, %$55] ; # Ptr
+  %386 = phi i64 [%366, %$53], [%376, %$55] ; # S
+  %387 = phi i64 [%367, %$53], [%377, %$55] ; # R
+  %388 = phi i1 [0, %$53], [%378, %$55] ; # ->
+  br i1 %388, label %$57, label %$56
 $56:
-  %395 = phi i64 [%371, %$55], [%385, %$57] ; # Exe
-  %396 = phi i8* [%372, %$55], [%386, %$57] ; # Lib
-  %397 = phi i64 [%373, %$55], [%387, %$57] ; # Fun
-  %398 = phi i64 [%374, %$55], [%388, %$57] ; # Args
-  %399 = phi i64 [%381, %$55], [%389, %$57] ; # Spec
-  %400 = phi i64 [%376, %$55], [%390, %$57] ; # Val
-  %401 = phi i8** [%378, %$55], [%391, %$57] ; # Ptr
-  %402 = phi i64 [%382, %$55], [%392, %$57] ; # S
-  %403 = phi i64 [%383, %$55], [%393, %$57] ; # R
-  %404 = phi i1 [0, %$55], [%394, %$57] ; # ->
-  br i1 %404, label %$59, label %$58
-$58:
-  %405 = phi i64 [%395, %$56] ; # Exe
-  %406 = phi i8* [%396, %$56] ; # Lib
-  %407 = phi i64 [%397, %$56] ; # Fun
-  %408 = phi i64 [%398, %$56] ; # Args
-  %409 = phi i64 [%399, %$56] ; # Spec
-  %410 = phi i64 [%400, %$56] ; # Val
-  %411 = phi i8** [%401, %$56] ; # Ptr
-  %412 = phi i64 [%402, %$56] ; # S
-  %413 = phi i64 [%403, %$56] ; # R
+  %389 = phi i64 [%379, %$54] ; # Exe
+  %390 = phi i8* [%380, %$54] ; # Lib
+  %391 = phi i64 [%381, %$54] ; # Fun
+  %392 = phi i64 [%382, %$54] ; # Args
+  %393 = phi i64 [%383, %$54] ; # Spec
+  %394 = phi i64 [%384, %$54] ; # Val
+  %395 = phi i8** [%385, %$54] ; # Ptr
+  %396 = phi i64 [%386, %$54] ; # S
+  %397 = phi i64 [%387, %$54] ; # R
 ; # (let X (setq R (save (cons R $Nil))) (loop (? (cnt? Spec) (let C ...
 ; # (cons R $Nil)
-  %414 = call i64 @cons(i64 %413, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
+  %398 = call i64 @cons(i64 %397, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
 ; # (save (cons R $Nil))
-  %415 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  %416 = load i64, i64* %415
-  %417 = alloca i64, i64 2, align 16
-  %418 = ptrtoint i64* %417 to i64
-  %419 = inttoptr i64 %418 to i64*
-  store i64 %414, i64* %419
-  %420 = add i64 %418, 8
-  %421 = inttoptr i64 %420 to i64*
-  store i64 %416, i64* %421
-  %422 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %418, i64* %422
+  %399 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  %400 = load i64, i64* %399
+  %401 = alloca i64, i64 2, align 16
+  %402 = ptrtoint i64* %401 to i64
+  %403 = inttoptr i64 %402 to i64*
+  store i64 %398, i64* %403
+  %404 = add i64 %402, 8
+  %405 = inttoptr i64 %404 to i64*
+  store i64 %400, i64* %405
+  %406 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %402, i64* %406
 ; # (loop (? (cnt? Spec) (let C (int Spec) (while (dec 'C) (let Y (na...
-  br label %$60
-$60:
-  %423 = phi i64 [%405, %$58], [%576, %$73] ; # Exe
-  %424 = phi i8* [%406, %$58], [%577, %$73] ; # Lib
-  %425 = phi i64 [%407, %$58], [%578, %$73] ; # Fun
-  %426 = phi i64 [%408, %$58], [%579, %$73] ; # Args
-  %427 = phi i64 [%409, %$58], [%580, %$73] ; # Spec
-  %428 = phi i64 [%410, %$58], [%581, %$73] ; # Val
-  %429 = phi i8** [%411, %$58], [%582, %$73] ; # Ptr
-  %430 = phi i64 [%412, %$58], [%583, %$73] ; # S
-  %431 = phi i64 [%414, %$58], [%584, %$73] ; # R
-  %432 = phi i64 [%414, %$58], [%587, %$73] ; # X
+  br label %$58
+$58:
+  %407 = phi i64 [%389, %$56], [%560, %$71] ; # Exe
+  %408 = phi i8* [%390, %$56], [%561, %$71] ; # Lib
+  %409 = phi i64 [%391, %$56], [%562, %$71] ; # Fun
+  %410 = phi i64 [%392, %$56], [%563, %$71] ; # Args
+  %411 = phi i64 [%393, %$56], [%564, %$71] ; # Spec
+  %412 = phi i64 [%394, %$56], [%565, %$71] ; # Val
+  %413 = phi i8** [%395, %$56], [%566, %$71] ; # Ptr
+  %414 = phi i64 [%396, %$56], [%567, %$71] ; # S
+  %415 = phi i64 [%398, %$56], [%568, %$71] ; # R
+  %416 = phi i64 [%398, %$56], [%571, %$71] ; # X
 ; # (? (cnt? Spec) (let C (int Spec) (while (dec 'C) (let Y (natRetBu...
 ; # (cnt? Spec)
-  %433 = and i64 %427, 2
-  %434 = icmp ne i64 %433, 0
-  br i1 %434, label %$63, label %$61
-$63:
-  %435 = phi i64 [%423, %$60] ; # Exe
-  %436 = phi i8* [%424, %$60] ; # Lib
-  %437 = phi i64 [%425, %$60] ; # Fun
-  %438 = phi i64 [%426, %$60] ; # Args
-  %439 = phi i64 [%427, %$60] ; # Spec
-  %440 = phi i64 [%428, %$60] ; # Val
-  %441 = phi i8** [%429, %$60] ; # Ptr
-  %442 = phi i64 [%430, %$60] ; # S
-  %443 = phi i64 [%431, %$60] ; # R
-  %444 = phi i64 [%432, %$60] ; # X
+  %417 = and i64 %411, 2
+  %418 = icmp ne i64 %417, 0
+  br i1 %418, label %$61, label %$59
+$61:
+  %419 = phi i64 [%407, %$58] ; # Exe
+  %420 = phi i8* [%408, %$58] ; # Lib
+  %421 = phi i64 [%409, %$58] ; # Fun
+  %422 = phi i64 [%410, %$58] ; # Args
+  %423 = phi i64 [%411, %$58] ; # Spec
+  %424 = phi i64 [%412, %$58] ; # Val
+  %425 = phi i8** [%413, %$58] ; # Ptr
+  %426 = phi i64 [%414, %$58] ; # S
+  %427 = phi i64 [%415, %$58] ; # R
+  %428 = phi i64 [%416, %$58] ; # X
 ; # (let C (int Spec) (while (dec 'C) (let Y (natRetBuf S Ptr) (? (an...
 ; # (int Spec)
-  %445 = lshr i64 %439, 4
+  %429 = lshr i64 %423, 4
 ; # (while (dec 'C) (let Y (natRetBuf S Ptr) (? (and (nil? Y) (== S $...
-  br label %$64
-$64:
-  %446 = phi i64 [%435, %$63], [%498, %$69] ; # Exe
-  %447 = phi i8* [%436, %$63], [%499, %$69] ; # Lib
-  %448 = phi i64 [%437, %$63], [%500, %$69] ; # Fun
-  %449 = phi i64 [%438, %$63], [%501, %$69] ; # Args
-  %450 = phi i64 [%439, %$63], [%502, %$69] ; # Spec
-  %451 = phi i64 [%440, %$63], [%503, %$69] ; # Val
-  %452 = phi i8** [%441, %$63], [%504, %$69] ; # Ptr
-  %453 = phi i64 [%442, %$63], [%505, %$69] ; # S
-  %454 = phi i64 [%443, %$63], [%506, %$69] ; # R
-  %455 = phi i64 [%444, %$63], [%510, %$69] ; # X
-  %456 = phi i64 [%445, %$63], [%508, %$69] ; # C
+  br label %$62
+$62:
+  %430 = phi i64 [%419, %$61], [%482, %$67] ; # Exe
+  %431 = phi i8* [%420, %$61], [%483, %$67] ; # Lib
+  %432 = phi i64 [%421, %$61], [%484, %$67] ; # Fun
+  %433 = phi i64 [%422, %$61], [%485, %$67] ; # Args
+  %434 = phi i64 [%423, %$61], [%486, %$67] ; # Spec
+  %435 = phi i64 [%424, %$61], [%487, %$67] ; # Val
+  %436 = phi i8** [%425, %$61], [%488, %$67] ; # Ptr
+  %437 = phi i64 [%426, %$61], [%489, %$67] ; # S
+  %438 = phi i64 [%427, %$61], [%490, %$67] ; # R
+  %439 = phi i64 [%428, %$61], [%494, %$67] ; # X
+  %440 = phi i64 [%429, %$61], [%492, %$67] ; # C
 ; # (dec 'C)
-  %457 = sub i64 %456, 1
-  %458 = icmp ne i64 %457, 0
-  br i1 %458, label %$65, label %$66
-$65:
-  %459 = phi i64 [%446, %$64] ; # Exe
-  %460 = phi i8* [%447, %$64] ; # Lib
-  %461 = phi i64 [%448, %$64] ; # Fun
-  %462 = phi i64 [%449, %$64] ; # Args
-  %463 = phi i64 [%450, %$64] ; # Spec
-  %464 = phi i64 [%451, %$64] ; # Val
-  %465 = phi i8** [%452, %$64] ; # Ptr
-  %466 = phi i64 [%453, %$64] ; # S
-  %467 = phi i64 [%454, %$64] ; # R
-  %468 = phi i64 [%455, %$64] ; # X
-  %469 = phi i64 [%457, %$64] ; # C
+  %441 = sub i64 %440, 1
+  %442 = icmp ne i64 %441, 0
+  br i1 %442, label %$63, label %$64
+$63:
+  %443 = phi i64 [%430, %$62] ; # Exe
+  %444 = phi i8* [%431, %$62] ; # Lib
+  %445 = phi i64 [%432, %$62] ; # Fun
+  %446 = phi i64 [%433, %$62] ; # Args
+  %447 = phi i64 [%434, %$62] ; # Spec
+  %448 = phi i64 [%435, %$62] ; # Val
+  %449 = phi i8** [%436, %$62] ; # Ptr
+  %450 = phi i64 [%437, %$62] ; # S
+  %451 = phi i64 [%438, %$62] ; # R
+  %452 = phi i64 [%439, %$62] ; # X
+  %453 = phi i64 [%441, %$62] ; # C
 ; # (let Y (natRetBuf S Ptr) (? (and (nil? Y) (== S $C))) (setq X (se...
 ; # (natRetBuf S Ptr)
-  %470 = call i64 @natRetBuf(i64 %466, i8** %465)
+  %454 = call i64 @natRetBuf(i64 %450, i8** %449)
 ; # (? (and (nil? Y) (== S $C)))
 ; # (and (nil? Y) (== S $C))
 ; # (nil? Y)
-  %471 = icmp eq i64 %470, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
-  br i1 %471, label %$68, label %$67
-$68:
-  %472 = phi i64 [%459, %$65] ; # Exe
-  %473 = phi i8* [%460, %$65] ; # Lib
-  %474 = phi i64 [%461, %$65] ; # Fun
-  %475 = phi i64 [%462, %$65] ; # Args
-  %476 = phi i64 [%463, %$65] ; # Spec
-  %477 = phi i64 [%464, %$65] ; # Val
-  %478 = phi i8** [%465, %$65] ; # Ptr
-  %479 = phi i64 [%466, %$65] ; # S
-  %480 = phi i64 [%467, %$65] ; # R
-  %481 = phi i64 [%468, %$65] ; # X
-  %482 = phi i64 [%469, %$65] ; # C
-  %483 = phi i64 [%470, %$65] ; # Y
+  %455 = icmp eq i64 %454, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
+  br i1 %455, label %$66, label %$65
+$66:
+  %456 = phi i64 [%443, %$63] ; # Exe
+  %457 = phi i8* [%444, %$63] ; # Lib
+  %458 = phi i64 [%445, %$63] ; # Fun
+  %459 = phi i64 [%446, %$63] ; # Args
+  %460 = phi i64 [%447, %$63] ; # Spec
+  %461 = phi i64 [%448, %$63] ; # Val
+  %462 = phi i8** [%449, %$63] ; # Ptr
+  %463 = phi i64 [%450, %$63] ; # S
+  %464 = phi i64 [%451, %$63] ; # R
+  %465 = phi i64 [%452, %$63] ; # X
+  %466 = phi i64 [%453, %$63] ; # C
+  %467 = phi i64 [%454, %$63] ; # Y
 ; # (== S $C)
-  %484 = icmp eq i64 %479, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
-  br label %$67
+  %468 = icmp eq i64 %463, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
+  br label %$65
+$65:
+  %469 = phi i64 [%443, %$63], [%456, %$66] ; # Exe
+  %470 = phi i8* [%444, %$63], [%457, %$66] ; # Lib
+  %471 = phi i64 [%445, %$63], [%458, %$66] ; # Fun
+  %472 = phi i64 [%446, %$63], [%459, %$66] ; # Args
+  %473 = phi i64 [%447, %$63], [%460, %$66] ; # Spec
+  %474 = phi i64 [%448, %$63], [%461, %$66] ; # Val
+  %475 = phi i8** [%449, %$63], [%462, %$66] ; # Ptr
+  %476 = phi i64 [%450, %$63], [%463, %$66] ; # S
+  %477 = phi i64 [%451, %$63], [%464, %$66] ; # R
+  %478 = phi i64 [%452, %$63], [%465, %$66] ; # X
+  %479 = phi i64 [%453, %$63], [%466, %$66] ; # C
+  %480 = phi i64 [%454, %$63], [%467, %$66] ; # Y
+  %481 = phi i1 [0, %$63], [%468, %$66] ; # ->
+  br i1 %481, label %$64, label %$67
 $67:
-  %485 = phi i64 [%459, %$65], [%472, %$68] ; # Exe
-  %486 = phi i8* [%460, %$65], [%473, %$68] ; # Lib
-  %487 = phi i64 [%461, %$65], [%474, %$68] ; # Fun
-  %488 = phi i64 [%462, %$65], [%475, %$68] ; # Args
-  %489 = phi i64 [%463, %$65], [%476, %$68] ; # Spec
-  %490 = phi i64 [%464, %$65], [%477, %$68] ; # Val
-  %491 = phi i8** [%465, %$65], [%478, %$68] ; # Ptr
-  %492 = phi i64 [%466, %$65], [%479, %$68] ; # S
-  %493 = phi i64 [%467, %$65], [%480, %$68] ; # R
-  %494 = phi i64 [%468, %$65], [%481, %$68] ; # X
-  %495 = phi i64 [%469, %$65], [%482, %$68] ; # C
-  %496 = phi i64 [%470, %$65], [%483, %$68] ; # Y
-  %497 = phi i1 [0, %$65], [%484, %$68] ; # ->
-  br i1 %497, label %$66, label %$69
-$69:
-  %498 = phi i64 [%485, %$67] ; # Exe
-  %499 = phi i8* [%486, %$67] ; # Lib
-  %500 = phi i64 [%487, %$67] ; # Fun
-  %501 = phi i64 [%488, %$67] ; # Args
-  %502 = phi i64 [%489, %$67] ; # Spec
-  %503 = phi i64 [%490, %$67] ; # Val
-  %504 = phi i8** [%491, %$67] ; # Ptr
-  %505 = phi i64 [%492, %$67] ; # S
-  %506 = phi i64 [%493, %$67] ; # R
-  %507 = phi i64 [%494, %$67] ; # X
-  %508 = phi i64 [%495, %$67] ; # C
-  %509 = phi i64 [%496, %$67] ; # Y
+  %482 = phi i64 [%469, %$65] ; # Exe
+  %483 = phi i8* [%470, %$65] ; # Lib
+  %484 = phi i64 [%471, %$65] ; # Fun
+  %485 = phi i64 [%472, %$65] ; # Args
+  %486 = phi i64 [%473, %$65] ; # Spec
+  %487 = phi i64 [%474, %$65] ; # Val
+  %488 = phi i8** [%475, %$65] ; # Ptr
+  %489 = phi i64 [%476, %$65] ; # S
+  %490 = phi i64 [%477, %$65] ; # R
+  %491 = phi i64 [%478, %$65] ; # X
+  %492 = phi i64 [%479, %$65] ; # C
+  %493 = phi i64 [%480, %$65] ; # Y
 ; # (set 2 X (cons Y $Nil))
 ; # (cons Y $Nil)
-  %510 = call i64 @cons(i64 %509, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
-  %511 = inttoptr i64 %507 to i64*
-  %512 = getelementptr i64, i64* %511, i32 1
-  store i64 %510, i64* %512
-  br label %$64
-$66:
-  %513 = phi i64 [%446, %$64], [%485, %$67] ; # Exe
-  %514 = phi i8* [%447, %$64], [%486, %$67] ; # Lib
-  %515 = phi i64 [%448, %$64], [%487, %$67] ; # Fun
-  %516 = phi i64 [%449, %$64], [%488, %$67] ; # Args
-  %517 = phi i64 [%450, %$64], [%489, %$67] ; # Spec
-  %518 = phi i64 [%451, %$64], [%490, %$67] ; # Val
-  %519 = phi i8** [%452, %$64], [%491, %$67] ; # Ptr
-  %520 = phi i64 [%453, %$64], [%492, %$67] ; # S
-  %521 = phi i64 [%454, %$64], [%493, %$67] ; # R
-  %522 = phi i64 [%455, %$64], [%494, %$67] ; # X
-  %523 = phi i64 [%457, %$64], [%495, %$67] ; # C
+  %494 = call i64 @cons(i64 %493, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
+  %495 = inttoptr i64 %491 to i64*
+  %496 = getelementptr i64, i64* %495, i32 1
+  store i64 %494, i64* %496
   br label %$62
-$61:
-  %524 = phi i64 [%423, %$60] ; # Exe
-  %525 = phi i8* [%424, %$60] ; # Lib
-  %526 = phi i64 [%425, %$60] ; # Fun
-  %527 = phi i64 [%426, %$60] ; # Args
-  %528 = phi i64 [%427, %$60] ; # Spec
-  %529 = phi i64 [%428, %$60] ; # Val
-  %530 = phi i8** [%429, %$60] ; # Ptr
-  %531 = phi i64 [%430, %$60] ; # S
-  %532 = phi i64 [%431, %$60] ; # R
-  %533 = phi i64 [%432, %$60] ; # X
+$64:
+  %497 = phi i64 [%430, %$62], [%469, %$65] ; # Exe
+  %498 = phi i8* [%431, %$62], [%470, %$65] ; # Lib
+  %499 = phi i64 [%432, %$62], [%471, %$65] ; # Fun
+  %500 = phi i64 [%433, %$62], [%472, %$65] ; # Args
+  %501 = phi i64 [%434, %$62], [%473, %$65] ; # Spec
+  %502 = phi i64 [%435, %$62], [%474, %$65] ; # Val
+  %503 = phi i8** [%436, %$62], [%475, %$65] ; # Ptr
+  %504 = phi i64 [%437, %$62], [%476, %$65] ; # S
+  %505 = phi i64 [%438, %$62], [%477, %$65] ; # R
+  %506 = phi i64 [%439, %$62], [%478, %$65] ; # X
+  %507 = phi i64 [%441, %$62], [%479, %$65] ; # C
+  br label %$60
+$59:
+  %508 = phi i64 [%407, %$58] ; # Exe
+  %509 = phi i8* [%408, %$58] ; # Lib
+  %510 = phi i64 [%409, %$58] ; # Fun
+  %511 = phi i64 [%410, %$58] ; # Args
+  %512 = phi i64 [%411, %$58] ; # Spec
+  %513 = phi i64 [%412, %$58] ; # Val
+  %514 = phi i8** [%413, %$58] ; # Ptr
+  %515 = phi i64 [%414, %$58] ; # S
+  %516 = phi i64 [%415, %$58] ; # R
+  %517 = phi i64 [%416, %$58] ; # X
 ; # (? (atom Spec))
 ; # (atom Spec)
-  %534 = and i64 %528, 15
-  %535 = icmp ne i64 %534, 0
-  br i1 %535, label %$62, label %$70
-$70:
-  %536 = phi i64 [%524, %$61] ; # Exe
-  %537 = phi i8* [%525, %$61] ; # Lib
-  %538 = phi i64 [%526, %$61] ; # Fun
-  %539 = phi i64 [%527, %$61] ; # Args
-  %540 = phi i64 [%528, %$61] ; # Spec
-  %541 = phi i64 [%529, %$61] ; # Val
-  %542 = phi i8** [%530, %$61] ; # Ptr
-  %543 = phi i64 [%531, %$61] ; # S
-  %544 = phi i64 [%532, %$61] ; # R
-  %545 = phi i64 [%533, %$61] ; # X
+  %518 = and i64 %512, 15
+  %519 = icmp ne i64 %518, 0
+  br i1 %519, label %$60, label %$68
+$68:
+  %520 = phi i64 [%508, %$59] ; # Exe
+  %521 = phi i8* [%509, %$59] ; # Lib
+  %522 = phi i64 [%510, %$59] ; # Fun
+  %523 = phi i64 [%511, %$59] ; # Args
+  %524 = phi i64 [%512, %$59] ; # Spec
+  %525 = phi i64 [%513, %$59] ; # Val
+  %526 = phi i8** [%514, %$59] ; # Ptr
+  %527 = phi i64 [%515, %$59] ; # S
+  %528 = phi i64 [%516, %$59] ; # R
+  %529 = phi i64 [%517, %$59] ; # X
 ; # (let Y (natRetBuf (setq S (++ Spec)) Ptr) (? (and (nil? Y) (== S ...
 ; # (++ Spec)
-  %546 = inttoptr i64 %540 to i64*
-  %547 = getelementptr i64, i64* %546, i32 1
-  %548 = load i64, i64* %547
-  %549 = load i64, i64* %546
+  %530 = inttoptr i64 %524 to i64*
+  %531 = getelementptr i64, i64* %530, i32 1
+  %532 = load i64, i64* %531
+  %533 = load i64, i64* %530
 ; # (natRetBuf (setq S (++ Spec)) Ptr)
-  %550 = call i64 @natRetBuf(i64 %549, i8** %542)
+  %534 = call i64 @natRetBuf(i64 %533, i8** %526)
 ; # (? (and (nil? Y) (== S $C)))
 ; # (and (nil? Y) (== S $C))
 ; # (nil? Y)
-  %551 = icmp eq i64 %550, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
-  br i1 %551, label %$72, label %$71
-$72:
-  %552 = phi i64 [%536, %$70] ; # Exe
-  %553 = phi i8* [%537, %$70] ; # Lib
-  %554 = phi i64 [%538, %$70] ; # Fun
-  %555 = phi i64 [%539, %$70] ; # Args
-  %556 = phi i64 [%548, %$70] ; # Spec
-  %557 = phi i64 [%541, %$70] ; # Val
-  %558 = phi i8** [%542, %$70] ; # Ptr
-  %559 = phi i64 [%549, %$70] ; # S
-  %560 = phi i64 [%544, %$70] ; # R
-  %561 = phi i64 [%545, %$70] ; # X
-  %562 = phi i64 [%550, %$70] ; # Y
+  %535 = icmp eq i64 %534, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
+  br i1 %535, label %$70, label %$69
+$70:
+  %536 = phi i64 [%520, %$68] ; # Exe
+  %537 = phi i8* [%521, %$68] ; # Lib
+  %538 = phi i64 [%522, %$68] ; # Fun
+  %539 = phi i64 [%523, %$68] ; # Args
+  %540 = phi i64 [%532, %$68] ; # Spec
+  %541 = phi i64 [%525, %$68] ; # Val
+  %542 = phi i8** [%526, %$68] ; # Ptr
+  %543 = phi i64 [%533, %$68] ; # S
+  %544 = phi i64 [%528, %$68] ; # R
+  %545 = phi i64 [%529, %$68] ; # X
+  %546 = phi i64 [%534, %$68] ; # Y
 ; # (== S $C)
-  %563 = icmp eq i64 %559, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
-  br label %$71
+  %547 = icmp eq i64 %543, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 392) to i64)
+  br label %$69
+$69:
+  %548 = phi i64 [%520, %$68], [%536, %$70] ; # Exe
+  %549 = phi i8* [%521, %$68], [%537, %$70] ; # Lib
+  %550 = phi i64 [%522, %$68], [%538, %$70] ; # Fun
+  %551 = phi i64 [%523, %$68], [%539, %$70] ; # Args
+  %552 = phi i64 [%532, %$68], [%540, %$70] ; # Spec
+  %553 = phi i64 [%525, %$68], [%541, %$70] ; # Val
+  %554 = phi i8** [%526, %$68], [%542, %$70] ; # Ptr
+  %555 = phi i64 [%533, %$68], [%543, %$70] ; # S
+  %556 = phi i64 [%528, %$68], [%544, %$70] ; # R
+  %557 = phi i64 [%529, %$68], [%545, %$70] ; # X
+  %558 = phi i64 [%534, %$68], [%546, %$70] ; # Y
+  %559 = phi i1 [0, %$68], [%547, %$70] ; # ->
+  br i1 %559, label %$60, label %$71
 $71:
-  %564 = phi i64 [%536, %$70], [%552, %$72] ; # Exe
-  %565 = phi i8* [%537, %$70], [%553, %$72] ; # Lib
-  %566 = phi i64 [%538, %$70], [%554, %$72] ; # Fun
-  %567 = phi i64 [%539, %$70], [%555, %$72] ; # Args
-  %568 = phi i64 [%548, %$70], [%556, %$72] ; # Spec
-  %569 = phi i64 [%541, %$70], [%557, %$72] ; # Val
-  %570 = phi i8** [%542, %$70], [%558, %$72] ; # Ptr
-  %571 = phi i64 [%549, %$70], [%559, %$72] ; # S
-  %572 = phi i64 [%544, %$70], [%560, %$72] ; # R
-  %573 = phi i64 [%545, %$70], [%561, %$72] ; # X
-  %574 = phi i64 [%550, %$70], [%562, %$72] ; # Y
-  %575 = phi i1 [0, %$70], [%563, %$72] ; # ->
-  br i1 %575, label %$62, label %$73
-$73:
-  %576 = phi i64 [%564, %$71] ; # Exe
-  %577 = phi i8* [%565, %$71] ; # Lib
-  %578 = phi i64 [%566, %$71] ; # Fun
-  %579 = phi i64 [%567, %$71] ; # Args
-  %580 = phi i64 [%568, %$71] ; # Spec
-  %581 = phi i64 [%569, %$71] ; # Val
-  %582 = phi i8** [%570, %$71] ; # Ptr
-  %583 = phi i64 [%571, %$71] ; # S
-  %584 = phi i64 [%572, %$71] ; # R
-  %585 = phi i64 [%573, %$71] ; # X
-  %586 = phi i64 [%574, %$71] ; # Y
+  %560 = phi i64 [%548, %$69] ; # Exe
+  %561 = phi i8* [%549, %$69] ; # Lib
+  %562 = phi i64 [%550, %$69] ; # Fun
+  %563 = phi i64 [%551, %$69] ; # Args
+  %564 = phi i64 [%552, %$69] ; # Spec
+  %565 = phi i64 [%553, %$69] ; # Val
+  %566 = phi i8** [%554, %$69] ; # Ptr
+  %567 = phi i64 [%555, %$69] ; # S
+  %568 = phi i64 [%556, %$69] ; # R
+  %569 = phi i64 [%557, %$69] ; # X
+  %570 = phi i64 [%558, %$69] ; # Y
 ; # (set 2 X (cons Y $Nil))
 ; # (cons Y $Nil)
-  %587 = call i64 @cons(i64 %586, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
-  %588 = inttoptr i64 %585 to i64*
-  %589 = getelementptr i64, i64* %588, i32 1
-  store i64 %587, i64* %589
-  br label %$60
-$62:
-  %590 = phi i64 [%513, %$66], [%524, %$61], [%564, %$71] ; # Exe
-  %591 = phi i8* [%514, %$66], [%525, %$61], [%565, %$71] ; # Lib
-  %592 = phi i64 [%515, %$66], [%526, %$61], [%566, %$71] ; # Fun
-  %593 = phi i64 [%516, %$66], [%527, %$61], [%567, %$71] ; # Args
-  %594 = phi i64 [%517, %$66], [%528, %$61], [%568, %$71] ; # Spec
-  %595 = phi i64 [%518, %$66], [%529, %$61], [%569, %$71] ; # Val
-  %596 = phi i8** [%519, %$66], [%530, %$61], [%570, %$71] ; # Ptr
-  %597 = phi i64 [%520, %$66], [%531, %$61], [%571, %$71] ; # S
-  %598 = phi i64 [%521, %$66], [%532, %$61], [%572, %$71] ; # R
-  %599 = phi i64 [%522, %$66], [%533, %$61], [%573, %$71] ; # X
+  %571 = call i64 @cons(i64 %570, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
+  %572 = inttoptr i64 %569 to i64*
+  %573 = getelementptr i64, i64* %572, i32 1
+  store i64 %571, i64* %573
+  br label %$58
+$60:
+  %574 = phi i64 [%497, %$64], [%508, %$59], [%548, %$69] ; # Exe
+  %575 = phi i8* [%498, %$64], [%509, %$59], [%549, %$69] ; # Lib
+  %576 = phi i64 [%499, %$64], [%510, %$59], [%550, %$69] ; # Fun
+  %577 = phi i64 [%500, %$64], [%511, %$59], [%551, %$69] ; # Args
+  %578 = phi i64 [%501, %$64], [%512, %$59], [%552, %$69] ; # Spec
+  %579 = phi i64 [%502, %$64], [%513, %$59], [%553, %$69] ; # Val
+  %580 = phi i8** [%503, %$64], [%514, %$59], [%554, %$69] ; # Ptr
+  %581 = phi i64 [%504, %$64], [%515, %$59], [%555, %$69] ; # S
+  %582 = phi i64 [%505, %$64], [%516, %$59], [%556, %$69] ; # R
+  %583 = phi i64 [%506, %$64], [%517, %$59], [%557, %$69] ; # X
 ; # (drop *Safe)
-  %600 = inttoptr i64 %418 to i64*
-  %601 = getelementptr i64, i64* %600, i32 1
-  %602 = load i64, i64* %601
-  %603 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %602, i64* %603
-  br label %$59
-$59:
-  %604 = phi i64 [%395, %$56], [%590, %$62] ; # Exe
-  %605 = phi i8* [%396, %$56], [%591, %$62] ; # Lib
-  %606 = phi i64 [%397, %$56], [%592, %$62] ; # Fun
-  %607 = phi i64 [%398, %$56], [%593, %$62] ; # Args
-  %608 = phi i64 [%399, %$56], [%594, %$62] ; # Spec
-  %609 = phi i64 [%400, %$56], [%595, %$62] ; # Val
-  %610 = phi i8** [%401, %$56], [%596, %$62] ; # Ptr
-  %611 = phi i64 [%402, %$56], [%597, %$62] ; # S
-  %612 = phi i64 [%403, %$56], [%598, %$62] ; # R
-  br label %$14
-$54:
-  %613 = phi i64 [%364, %$52] ; # Exe
-  %614 = phi i8* [%365, %$52] ; # Lib
-  %615 = phi i64 [%366, %$52] ; # Fun
-  %616 = phi i64 [%367, %$52] ; # Args
-  %617 = phi i64 [%368, %$52] ; # Spec
-  %618 = phi i64 [%369, %$52] ; # Val
+  %584 = inttoptr i64 %402 to i64*
+  %585 = getelementptr i64, i64* %584, i32 1
+  %586 = load i64, i64* %585
+  %587 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %586, i64* %587
+  br label %$57
+$57:
+  %588 = phi i64 [%379, %$54], [%574, %$60] ; # Exe
+  %589 = phi i8* [%380, %$54], [%575, %$60] ; # Lib
+  %590 = phi i64 [%381, %$54], [%576, %$60] ; # Fun
+  %591 = phi i64 [%382, %$54], [%577, %$60] ; # Args
+  %592 = phi i64 [%383, %$54], [%578, %$60] ; # Spec
+  %593 = phi i64 [%384, %$54], [%579, %$60] ; # Val
+  %594 = phi i8** [%385, %$54], [%580, %$60] ; # Ptr
+  %595 = phi i64 [%386, %$54], [%581, %$60] ; # S
+  %596 = phi i64 [%387, %$54], [%582, %$60] ; # R
+  br label %$12
+$52:
+  %597 = phi i64 [%348, %$50] ; # Exe
+  %598 = phi i8* [%349, %$50] ; # Lib
+  %599 = phi i64 [%350, %$50] ; # Fun
+  %600 = phi i64 [%351, %$50] ; # Args
+  %601 = phi i64 [%352, %$50] ; # Spec
+  %602 = phi i64 [%353, %$50] ; # Val
 ; # (natErr Spec)
-  call void @natErr(i64 %617)
+  call void @natErr(i64 %601)
   unreachable
-$14:
-  %619 = phi i64 [%88, %$16], [%101, %$18], [%114, %$20], [%128, %$25], [%178, %$30], [%192, %$32], [%235, %$37], [%270, %$42], [%284, %$44], [%301, %$46], [%342, %$51], [%604, %$59] ; # Exe
-  %620 = phi i8* [%89, %$16], [%102, %$18], [%115, %$20], [%129, %$25], [%179, %$30], [%193, %$32], [%236, %$37], [%271, %$42], [%285, %$44], [%302, %$46], [%343, %$51], [%605, %$59] ; # Lib
-  %621 = phi i64 [%90, %$16], [%103, %$18], [%116, %$20], [%130, %$25], [%180, %$30], [%194, %$32], [%237, %$37], [%272, %$42], [%286, %$44], [%303, %$46], [%344, %$51], [%606, %$59] ; # Fun
-  %622 = phi i64 [%91, %$16], [%104, %$18], [%117, %$20], [%131, %$25], [%181, %$30], [%195, %$32], [%238, %$37], [%273, %$42], [%287, %$44], [%304, %$46], [%345, %$51], [%607, %$59] ; # Args
-  %623 = phi i64 [%92, %$16], [%105, %$18], [%118, %$20], [%132, %$25], [%182, %$30], [%196, %$32], [%239, %$37], [%274, %$42], [%288, %$44], [%305, %$46], [%346, %$51], [%608, %$59] ; # Spec
-  %624 = phi i64 [%93, %$16], [%106, %$18], [%119, %$20], [%133, %$25], [%183, %$30], [%197, %$32], [%240, %$37], [%275, %$42], [%289, %$44], [%306, %$46], [%347, %$51], [%609, %$59] ; # Val
-  %625 = phi i64 [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$16], [%106, %$18], [%120, %$20], [%142, %$25], [%184, %$30], [%199, %$32], [%241, %$37], [%276, %$42], [%293, %$44], [%308, %$46], [%348, %$51], [%612, %$59] ; # ->
-  ret i64 %625
+$12:
+  %603 = phi i64 [%72, %$14], [%85, %$16], [%98, %$18], [%112, %$23], [%162, %$28], [%176, %$30], [%219, %$35], [%254, %$40], [%268, %$42], [%285, %$44], [%326, %$49], [%588, %$57] ; # Exe
+  %604 = phi i8* [%73, %$14], [%86, %$16], [%99, %$18], [%113, %$23], [%163, %$28], [%177, %$30], [%220, %$35], [%255, %$40], [%269, %$42], [%286, %$44], [%327, %$49], [%589, %$57] ; # Lib
+  %605 = phi i64 [%74, %$14], [%87, %$16], [%100, %$18], [%114, %$23], [%164, %$28], [%178, %$30], [%221, %$35], [%256, %$40], [%270, %$42], [%287, %$44], [%328, %$49], [%590, %$57] ; # Fun
+  %606 = phi i64 [%75, %$14], [%88, %$16], [%101, %$18], [%115, %$23], [%165, %$28], [%179, %$30], [%222, %$35], [%257, %$40], [%271, %$42], [%288, %$44], [%329, %$49], [%591, %$57] ; # Args
+  %607 = phi i64 [%76, %$14], [%89, %$16], [%102, %$18], [%116, %$23], [%166, %$28], [%180, %$30], [%223, %$35], [%258, %$40], [%272, %$42], [%289, %$44], [%330, %$49], [%592, %$57] ; # Spec
+  %608 = phi i64 [%77, %$14], [%90, %$16], [%103, %$18], [%117, %$23], [%167, %$28], [%181, %$30], [%224, %$35], [%259, %$40], [%273, %$42], [%290, %$44], [%331, %$49], [%593, %$57] ; # Val
+  %609 = phi i64 [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$14], [%90, %$16], [%104, %$18], [%126, %$23], [%168, %$28], [%183, %$30], [%225, %$35], [%260, %$40], [%277, %$42], [%292, %$44], [%332, %$49], [%596, %$57] ; # ->
+  ret i64 %609
 }
 
 define i64 @_Nat(i64) align 8 {
@@ -136812,7 +136788,7 @@ $14:
 
 define i64 @_Native(i64) align 8 {
 $1:
-; # (let (X (cdr Exe) Y (eval (++ X)) Lib (cond ((cnt? Y) (i8* (int Y...
+; # (let (X (cdr Exe) Y (eval (++ X)) Lib (cond ((num? Y) (i8* (xCnt6...
 ; # (cdr Exe)
   %1 = inttoptr i64 %0 to i64*
   %2 = getelementptr i64, i64* %1, i32 1
@@ -136846,306 +136822,286 @@ $5:
 $2:
   %19 = phi i64 [%10, %$4], [%14, %$6], [%17, %$5] ; # X
   %20 = phi i64 [%10, %$4], [%16, %$6], [%18, %$5] ; # ->
-; # (cond ((cnt? Y) (i8* (int Y))) ((big? Y) (i8* (val (dig Y)))) ((p...
-; # (cnt? Y)
-  %21 = and i64 %20, 2
+; # (cond ((num? Y) (i8* (xCnt64 Exe Y))) ((pair Y) (argErr Exe Y)) (...
+; # (num? Y)
+  %21 = and i64 %20, 6
   %22 = icmp ne i64 %21, 0
   br i1 %22, label %$9, label %$8
 $9:
   %23 = phi i64 [%0, %$2] ; # Exe
   %24 = phi i64 [%6, %$2] ; # X
   %25 = phi i64 [%20, %$2] ; # Y
-; # (int Y)
-  %26 = lshr i64 %25, 4
-; # (i8* (int Y))
+; # (xCnt64 Exe Y)
+  %26 = call i64 @xCnt64(i64 %23, i64 %25)
+; # (i8* (xCnt64 Exe Y))
   %27 = inttoptr i64 %26 to i8*
   br label %$7
 $8:
   %28 = phi i64 [%0, %$2] ; # Exe
   %29 = phi i64 [%6, %$2] ; # X
   %30 = phi i64 [%20, %$2] ; # Y
-; # (big? Y)
-  %31 = and i64 %30, 4
-  %32 = icmp ne i64 %31, 0
+; # (pair Y)
+  %31 = and i64 %30, 15
+  %32 = icmp eq i64 %31, 0
   br i1 %32, label %$11, label %$10
 $11:
   %33 = phi i64 [%28, %$8] ; # Exe
   %34 = phi i64 [%29, %$8] ; # X
   %35 = phi i64 [%30, %$8] ; # Y
-; # (dig Y)
-  %36 = add i64 %35, -4
-; # (val (dig Y))
-  %37 = inttoptr i64 %36 to i64*
-  %38 = load i64, i64* %37
-; # (i8* (val (dig Y)))
-  %39 = inttoptr i64 %38 to i8*
-  br label %$7
-$10:
-  %40 = phi i64 [%28, %$8] ; # Exe
-  %41 = phi i64 [%29, %$8] ; # X
-  %42 = phi i64 [%30, %$8] ; # Y
-; # (pair Y)
-  %43 = and i64 %42, 15
-  %44 = icmp eq i64 %43, 0
-  br i1 %44, label %$13, label %$12
-$13:
-  %45 = phi i64 [%40, %$10] ; # Exe
-  %46 = phi i64 [%41, %$10] ; # X
-  %47 = phi i64 [%42, %$10] ; # Y
 ; # (argErr Exe Y)
-  call void @argErr(i64 %45, i64 %47)
+  call void @argErr(i64 %33, i64 %35)
   unreachable
-$12:
-  %48 = phi i64 [%40, %$10] ; # Exe
-  %49 = phi i64 [%41, %$10] ; # X
-  %50 = phi i64 [%42, %$10] ; # Y
+$10:
+  %36 = phi i64 [%28, %$8] ; # Exe
+  %37 = phi i64 [%29, %$8] ; # X
+  %38 = phi i64 [%30, %$8] ; # Y
 ; # (xName Y)
-  %51 = call i64 @xName(i64 %50)
+  %39 = call i64 @xName(i64 %38)
 ; # (| 2 (>> -4 (char "@")))
 ; # (== (xName Y) (| 2 (>> -4 (char "@"))))
-  %52 = icmp eq i64 %51, 1026
-  br i1 %52, label %$15, label %$14
-$15:
-  %53 = phi i64 [%48, %$12] ; # Exe
-  %54 = phi i64 [%49, %$12] ; # X
-  %55 = phi i64 [%50, %$12] ; # Y
+  %40 = icmp eq i64 %39, 1026
+  br i1 %40, label %$13, label %$12
+$13:
+  %41 = phi i64 [%36, %$10] ; # Exe
+  %42 = phi i64 [%37, %$10] ; # X
+  %43 = phi i64 [%38, %$10] ; # Y
 ; # (set Y ZERO)
-  %56 = inttoptr i64 %55 to i64*
-  store i64 2, i64* %56
+  %44 = inttoptr i64 %43 to i64*
+  store i64 2, i64* %44
   br label %$7
-$14:
-  %57 = phi i64 [%48, %$12] ; # Exe
-  %58 = phi i64 [%49, %$12] ; # X
-  %59 = phi i64 [%50, %$12] ; # Y
+$12:
+  %45 = phi i64 [%36, %$10] ; # Exe
+  %46 = phi i64 [%37, %$10] ; # X
+  %47 = phi i64 [%38, %$10] ; # Y
 ; # (unless (dlOpen (pathString @ (b8 (pathSize @)))) (err Exe Y ($ "...
 ; # (pathSize @)
-  %60 = call i64 @pathSize(i64 %51)
+  %48 = call i64 @pathSize(i64 %39)
 ; # (b8 (pathSize @))
-  %61 = alloca i8, i64 %60
+  %49 = alloca i8, i64 %48
 ; # (pathString @ (b8 (pathSize @)))
-  %62 = call i8* @pathString(i64 %51, i8* %61)
+  %50 = call i8* @pathString(i64 %39, i8* %49)
 ; # (dlOpen (pathString @ (b8 (pathSize @))))
-  %63 = call i8* @dlOpen(i8* %62)
-  %64 = icmp ne i8* %63, null
-  br i1 %64, label %$17, label %$16
-$16:
-  %65 = phi i64 [%57, %$14] ; # Exe
-  %66 = phi i64 [%58, %$14] ; # X
-  %67 = phi i64 [%59, %$14] ; # Y
+  %51 = call i8* @dlOpen(i8* %50)
+  %52 = icmp ne i8* %51, null
+  br i1 %52, label %$15, label %$14
+$14:
+  %53 = phi i64 [%45, %$12] ; # Exe
+  %54 = phi i64 [%46, %$12] ; # X
+  %55 = phi i64 [%47, %$12] ; # Y
 ; # (dlerror)
-  %68 = call i8* @dlerror()
+  %56 = call i8* @dlerror()
 ; # (err Exe Y ($ "[DLL] %s") (dlerror))
-  call void @err(i64 %65, i64 %67, i8* bitcast ([9 x i8]* @$95 to i8*), i8* %68)
+  call void @err(i64 %53, i64 %55, i8* bitcast ([9 x i8]* @$95 to i8*), i8* %56)
   unreachable
-$17:
-  %69 = phi i64 [%57, %$14] ; # Exe
-  %70 = phi i64 [%58, %$14] ; # X
-  %71 = phi i64 [%59, %$14] ; # Y
+$15:
+  %57 = phi i64 [%45, %$12] ; # Exe
+  %58 = phi i64 [%46, %$12] ; # X
+  %59 = phi i64 [%47, %$12] ; # Y
 ; # (set Y (box64 (i64 @)))
 ; # (i64 @)
-  %72 = ptrtoint i8* %63 to i64
+  %60 = ptrtoint i8* %51 to i64
 ; # (box64 (i64 @))
-  %73 = and i64 %72, 17293822569102704640
-  %74 = icmp ne i64 %73, 0
-  br i1 %74, label %$18, label %$19
+  %61 = and i64 %60, 17293822569102704640
+  %62 = icmp ne i64 %61, 0
+  br i1 %62, label %$16, label %$17
+$16:
+  %63 = phi i64 [%60, %$15] ; # N
+  %64 = call i64 @boxNum(i64 %63)
+  br label %$18
+$17:
+  %65 = phi i64 [%60, %$15] ; # N
+  %66 = shl i64 %65, 4
+  %67 = or i64 %66, 2
+  br label %$18
 $18:
-  %75 = phi i64 [%72, %$17] ; # N
-  %76 = call i64 @boxNum(i64 %75)
-  br label %$20
-$19:
-  %77 = phi i64 [%72, %$17] ; # N
-  %78 = shl i64 %77, 4
-  %79 = or i64 %78, 2
-  br label %$20
-$20:
-  %80 = phi i64 [%75, %$18], [%77, %$19] ; # N
-  %81 = phi i64 [%76, %$18], [%79, %$19] ; # ->
-  %82 = inttoptr i64 %71 to i64*
-  store i64 %81, i64* %82
+  %68 = phi i64 [%63, %$16], [%65, %$17] ; # N
+  %69 = phi i64 [%64, %$16], [%67, %$17] ; # ->
+  %70 = inttoptr i64 %59 to i64*
+  store i64 %69, i64* %70
   br label %$7
 $7:
-  %83 = phi i64 [%23, %$9], [%33, %$11], [%53, %$15], [%69, %$20] ; # Exe
-  %84 = phi i64 [%24, %$9], [%34, %$11], [%54, %$15], [%70, %$20] ; # X
-  %85 = phi i64 [%25, %$9], [%35, %$11], [%55, %$15], [%71, %$20] ; # Y
-  %86 = phi i8* [%27, %$9], [%39, %$11], [null, %$15], [%63, %$20] ; # ->
+  %71 = phi i64 [%23, %$9], [%41, %$13], [%57, %$18] ; # Exe
+  %72 = phi i64 [%24, %$9], [%42, %$13], [%58, %$18] ; # X
+  %73 = phi i64 [%25, %$9], [%43, %$13], [%59, %$18] ; # Y
+  %74 = phi i8* [%27, %$9], [null, %$13], [%51, %$18] ; # ->
 ; # (++ X)
-  %87 = inttoptr i64 %84 to i64*
-  %88 = getelementptr i64, i64* %87, i32 1
-  %89 = load i64, i64* %88
-  %90 = load i64, i64* %87
+  %75 = inttoptr i64 %72 to i64*
+  %76 = getelementptr i64, i64* %75, i32 1
+  %77 = load i64, i64* %76
+  %78 = load i64, i64* %75
 ; # (eval (++ X))
-  %91 = and i64 %90, 6
-  %92 = icmp ne i64 %91, 0
-  br i1 %92, label %$23, label %$22
-$23:
-  %93 = phi i64 [%90, %$7] ; # X
-  br label %$21
-$22:
-  %94 = phi i64 [%90, %$7] ; # X
-  %95 = and i64 %94, 8
-  %96 = icmp ne i64 %95, 0
-  br i1 %96, label %$25, label %$24
-$25:
-  %97 = phi i64 [%94, %$22] ; # X
-  %98 = inttoptr i64 %97 to i64*
-  %99 = load i64, i64* %98
-  br label %$21
-$24:
-  %100 = phi i64 [%94, %$22] ; # X
-  %101 = call i64 @evList(i64 %100)
-  br label %$21
+  %79 = and i64 %78, 6
+  %80 = icmp ne i64 %79, 0
+  br i1 %80, label %$21, label %$20
 $21:
-  %102 = phi i64 [%93, %$23], [%97, %$25], [%100, %$24] ; # X
-  %103 = phi i64 [%93, %$23], [%99, %$25], [%101, %$24] ; # ->
+  %81 = phi i64 [%78, %$7] ; # X
+  br label %$19
+$20:
+  %82 = phi i64 [%78, %$7] ; # X
+  %83 = and i64 %82, 8
+  %84 = icmp ne i64 %83, 0
+  br i1 %84, label %$23, label %$22
+$23:
+  %85 = phi i64 [%82, %$20] ; # X
+  %86 = inttoptr i64 %85 to i64*
+  %87 = load i64, i64* %86
+  br label %$19
+$22:
+  %88 = phi i64 [%82, %$20] ; # X
+  %89 = call i64 @evList(i64 %88)
+  br label %$19
+$19:
+  %90 = phi i64 [%81, %$21], [%85, %$23], [%88, %$22] ; # X
+  %91 = phi i64 [%81, %$21], [%87, %$23], [%89, %$22] ; # ->
 ; # (save (eval (++ X)))
-  %104 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  %105 = load i64, i64* %104
-  %106 = alloca i64, i64 2, align 16
-  %107 = ptrtoint i64* %106 to i64
-  %108 = inttoptr i64 %107 to i64*
-  store i64 %103, i64* %108
-  %109 = add i64 %107, 8
-  %110 = inttoptr i64 %109 to i64*
-  store i64 %105, i64* %110
-  %111 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %107, i64* %111
+  %92 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  %93 = load i64, i64* %92
+  %94 = alloca i64, i64 2, align 16
+  %95 = ptrtoint i64* %94 to i64
+  %96 = inttoptr i64 %95 to i64*
+  store i64 %91, i64* %96
+  %97 = add i64 %95, 8
+  %98 = inttoptr i64 %97 to i64*
+  store i64 %93, i64* %98
+  %99 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %95, i64* %99
 ; # (++ X)
-  %112 = inttoptr i64 %89 to i64*
-  %113 = getelementptr i64, i64* %112, i32 1
-  %114 = load i64, i64* %113
-  %115 = load i64, i64* %112
+  %100 = inttoptr i64 %77 to i64*
+  %101 = getelementptr i64, i64* %100, i32 1
+  %102 = load i64, i64* %101
+  %103 = load i64, i64* %100
 ; # (eval (++ X))
-  %116 = and i64 %115, 6
-  %117 = icmp ne i64 %116, 0
-  br i1 %117, label %$28, label %$27
-$28:
-  %118 = phi i64 [%115, %$21] ; # X
-  br label %$26
-$27:
-  %119 = phi i64 [%115, %$21] ; # X
-  %120 = and i64 %119, 8
-  %121 = icmp ne i64 %120, 0
-  br i1 %121, label %$30, label %$29
-$30:
-  %122 = phi i64 [%119, %$27] ; # X
-  %123 = inttoptr i64 %122 to i64*
-  %124 = load i64, i64* %123
-  br label %$26
-$29:
-  %125 = phi i64 [%119, %$27] ; # X
-  %126 = call i64 @evList(i64 %125)
-  br label %$26
+  %104 = and i64 %103, 6
+  %105 = icmp ne i64 %104, 0
+  br i1 %105, label %$26, label %$25
 $26:
-  %127 = phi i64 [%118, %$28], [%122, %$30], [%125, %$29] ; # X
-  %128 = phi i64 [%118, %$28], [%124, %$30], [%126, %$29] ; # ->
+  %106 = phi i64 [%103, %$19] ; # X
+  br label %$24
+$25:
+  %107 = phi i64 [%103, %$19] ; # X
+  %108 = and i64 %107, 8
+  %109 = icmp ne i64 %108, 0
+  br i1 %109, label %$28, label %$27
+$28:
+  %110 = phi i64 [%107, %$25] ; # X
+  %111 = inttoptr i64 %110 to i64*
+  %112 = load i64, i64* %111
+  br label %$24
+$27:
+  %113 = phi i64 [%107, %$25] ; # X
+  %114 = call i64 @evList(i64 %113)
+  br label %$24
+$24:
+  %115 = phi i64 [%106, %$26], [%110, %$28], [%113, %$27] ; # X
+  %116 = phi i64 [%106, %$26], [%112, %$28], [%114, %$27] ; # ->
 ; # (cons (eval (++ X)) $Nil)
-  %129 = call i64 @cons(i64 %128, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
+  %117 = call i64 @cons(i64 %116, i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64))
 ; # (save (cons (eval (++ X)) $Nil))
-  %130 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  %131 = load i64, i64* %130
-  %132 = alloca i64, i64 2, align 16
-  %133 = ptrtoint i64* %132 to i64
-  %134 = inttoptr i64 %133 to i64*
-  store i64 %129, i64* %134
-  %135 = add i64 %133, 8
-  %136 = inttoptr i64 %135 to i64*
-  store i64 %131, i64* %136
-  %137 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %133, i64* %137
+  %118 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  %119 = load i64, i64* %118
+  %120 = alloca i64, i64 2, align 16
+  %121 = ptrtoint i64* %120 to i64
+  %122 = inttoptr i64 %121 to i64*
+  store i64 %117, i64* %122
+  %123 = add i64 %121, 8
+  %124 = inttoptr i64 %123 to i64*
+  store i64 %119, i64* %124
+  %125 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %121, i64* %125
 ; # (while (pair X) (let Z (push (save (eval (++ X))) $Nil) (set 2 L ...
-  br label %$31
-$31:
-  %138 = phi i64 [%83, %$26], [%147, %$34] ; # Exe
-  %139 = phi i64 [%114, %$26], [%156, %$34] ; # X
-  %140 = phi i64 [%85, %$26], [%149, %$34] ; # Y
-  %141 = phi i8* [%86, %$26], [%150, %$34] ; # Lib
-  %142 = phi i64 [%103, %$26], [%151, %$34] ; # Fun
-  %143 = phi i64 [%129, %$26], [%152, %$34] ; # Args
-  %144 = phi i64 [%129, %$26], [%180, %$34] ; # L
+  br label %$29
+$29:
+  %126 = phi i64 [%71, %$24], [%135, %$32] ; # Exe
+  %127 = phi i64 [%102, %$24], [%144, %$32] ; # X
+  %128 = phi i64 [%73, %$24], [%137, %$32] ; # Y
+  %129 = phi i8* [%74, %$24], [%138, %$32] ; # Lib
+  %130 = phi i64 [%91, %$24], [%139, %$32] ; # Fun
+  %131 = phi i64 [%117, %$24], [%140, %$32] ; # Args
+  %132 = phi i64 [%117, %$24], [%168, %$32] ; # L
 ; # (pair X)
-  %145 = and i64 %139, 15
-  %146 = icmp eq i64 %145, 0
-  br i1 %146, label %$32, label %$33
-$32:
-  %147 = phi i64 [%138, %$31] ; # Exe
-  %148 = phi i64 [%139, %$31] ; # X
-  %149 = phi i64 [%140, %$31] ; # Y
-  %150 = phi i8* [%141, %$31] ; # Lib
-  %151 = phi i64 [%142, %$31] ; # Fun
-  %152 = phi i64 [%143, %$31] ; # Args
-  %153 = phi i64 [%144, %$31] ; # L
+  %133 = and i64 %127, 15
+  %134 = icmp eq i64 %133, 0
+  br i1 %134, label %$30, label %$31
+$30:
+  %135 = phi i64 [%126, %$29] ; # Exe
+  %136 = phi i64 [%127, %$29] ; # X
+  %137 = phi i64 [%128, %$29] ; # Y
+  %138 = phi i8* [%129, %$29] ; # Lib
+  %139 = phi i64 [%130, %$29] ; # Fun
+  %140 = phi i64 [%131, %$29] ; # Args
+  %141 = phi i64 [%132, %$29] ; # L
 ; # (let Z (push (save (eval (++ X))) $Nil) (set 2 L Z) (setq L Z))
 ; # (++ X)
-  %154 = inttoptr i64 %148 to i64*
-  %155 = getelementptr i64, i64* %154, i32 1
-  %156 = load i64, i64* %155
-  %157 = load i64, i64* %154
+  %142 = inttoptr i64 %136 to i64*
+  %143 = getelementptr i64, i64* %142, i32 1
+  %144 = load i64, i64* %143
+  %145 = load i64, i64* %142
 ; # (eval (++ X))
-  %158 = and i64 %157, 6
-  %159 = icmp ne i64 %158, 0
-  br i1 %159, label %$36, label %$35
-$36:
-  %160 = phi i64 [%157, %$32] ; # X
-  br label %$34
-$35:
-  %161 = phi i64 [%157, %$32] ; # X
-  %162 = and i64 %161, 8
-  %163 = icmp ne i64 %162, 0
-  br i1 %163, label %$38, label %$37
-$38:
-  %164 = phi i64 [%161, %$35] ; # X
-  %165 = inttoptr i64 %164 to i64*
-  %166 = load i64, i64* %165
-  br label %$34
-$37:
-  %167 = phi i64 [%161, %$35] ; # X
-  %168 = call i64 @evList(i64 %167)
-  br label %$34
+  %146 = and i64 %145, 6
+  %147 = icmp ne i64 %146, 0
+  br i1 %147, label %$34, label %$33
 $34:
-  %169 = phi i64 [%160, %$36], [%164, %$38], [%167, %$37] ; # X
-  %170 = phi i64 [%160, %$36], [%166, %$38], [%168, %$37] ; # ->
-; # (save (eval (++ X)))
-  %171 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  %172 = load i64, i64* %171
-  %173 = alloca i64, i64 2, align 16
-  %174 = ptrtoint i64* %173 to i64
-  %175 = inttoptr i64 %174 to i64*
-  store i64 %170, i64* %175
-  %176 = add i64 %174, 8
-  %177 = inttoptr i64 %176 to i64*
-  store i64 %172, i64* %177
-  %178 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %174, i64* %178
-; # (push (save (eval (++ X))) $Nil)
-  %179 = alloca i64, i64 2, align 16
-  %180 = ptrtoint i64* %179 to i64
-  %181 = inttoptr i64 %180 to i64*
-  store i64 %170, i64* %181
-  %182 = add i64 %180, 8
-  %183 = inttoptr i64 %182 to i64*
-  store i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), i64* %183
-; # (set 2 L Z)
-  %184 = inttoptr i64 %153 to i64*
-  %185 = getelementptr i64, i64* %184, i32 1
-  store i64 %180, i64* %185
-  br label %$31
+  %148 = phi i64 [%145, %$30] ; # X
+  br label %$32
 $33:
-  %186 = phi i64 [%138, %$31] ; # Exe
-  %187 = phi i64 [%139, %$31] ; # X
-  %188 = phi i64 [%140, %$31] ; # Y
-  %189 = phi i8* [%141, %$31] ; # Lib
-  %190 = phi i64 [%142, %$31] ; # Fun
-  %191 = phi i64 [%143, %$31] ; # Args
-  %192 = phi i64 [%144, %$31] ; # L
+  %149 = phi i64 [%145, %$30] ; # X
+  %150 = and i64 %149, 8
+  %151 = icmp ne i64 %150, 0
+  br i1 %151, label %$36, label %$35
+$36:
+  %152 = phi i64 [%149, %$33] ; # X
+  %153 = inttoptr i64 %152 to i64*
+  %154 = load i64, i64* %153
+  br label %$32
+$35:
+  %155 = phi i64 [%149, %$33] ; # X
+  %156 = call i64 @evList(i64 %155)
+  br label %$32
+$32:
+  %157 = phi i64 [%148, %$34], [%152, %$36], [%155, %$35] ; # X
+  %158 = phi i64 [%148, %$34], [%154, %$36], [%156, %$35] ; # ->
+; # (save (eval (++ X)))
+  %159 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  %160 = load i64, i64* %159
+  %161 = alloca i64, i64 2, align 16
+  %162 = ptrtoint i64* %161 to i64
+  %163 = inttoptr i64 %162 to i64*
+  store i64 %158, i64* %163
+  %164 = add i64 %162, 8
+  %165 = inttoptr i64 %164 to i64*
+  store i64 %160, i64* %165
+  %166 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %162, i64* %166
+; # (push (save (eval (++ X))) $Nil)
+  %167 = alloca i64, i64 2, align 16
+  %168 = ptrtoint i64* %167 to i64
+  %169 = inttoptr i64 %168 to i64*
+  store i64 %158, i64* %169
+  %170 = add i64 %168, 8
+  %171 = inttoptr i64 %170 to i64*
+  store i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), i64* %171
+; # (set 2 L Z)
+  %172 = inttoptr i64 %141 to i64*
+  %173 = getelementptr i64, i64* %172, i32 1
+  store i64 %168, i64* %173
+  br label %$29
+$31:
+  %174 = phi i64 [%126, %$29] ; # Exe
+  %175 = phi i64 [%127, %$29] ; # X
+  %176 = phi i64 [%128, %$29] ; # Y
+  %177 = phi i8* [%129, %$29] ; # Lib
+  %178 = phi i64 [%130, %$29] ; # Fun
+  %179 = phi i64 [%131, %$29] ; # Args
+  %180 = phi i64 [%132, %$29] ; # L
 ; # (ffi Exe Lib Fun Args)
-  %193 = tail call i64 @ffi(i64 %186, i8* %189, i64 %190, i64 %191)
+  %181 = tail call i64 @ffi(i64 %174, i8* %177, i64 %178, i64 %179)
 ; # (drop *Safe)
-  %194 = inttoptr i64 %107 to i64*
-  %195 = getelementptr i64, i64* %194, i32 1
-  %196 = load i64, i64* %195
-  %197 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %196, i64* %197
-  ret i64 %193
+  %182 = inttoptr i64 %95 to i64*
+  %183 = getelementptr i64, i64* %182, i32 1
+  %184 = load i64, i64* %183
+  %185 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %184, i64* %185
+  ret i64 %181
 }
 
 define i64 @_Struct(i64) align 8 {

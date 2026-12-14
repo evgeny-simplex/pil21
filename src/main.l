@@ -1455,8 +1455,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          Val
          (ffiCall
             (cond
-               ((cnt? Fun) (i8* (int Fun)))
-               ((big? Fun) (i8* (val (dig Fun))))
+               ((num? Fun) (i8* (xCnt64 Exe Fun)))
                ((pair Fun) (argErr Exe Fun))
                (T
                   (let Nm (xName Fun)
@@ -1530,8 +1529,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          Y (eval (++ X))  # Eval library 'cnt1|sym1'
          Lib
          (cond
-            ((cnt? Y) (i8* (int Y)))
-            ((big? Y) (i8* (val (dig Y))))
+            ((num? Y) (i8* (xCnt64 Exe Y)))
             ((pair Y) (argErr Exe Y))
             ((== (xName Y) (| 2 (>> -4 (char "@"))))
                (set Y ZERO)
