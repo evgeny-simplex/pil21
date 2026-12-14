@@ -1,0 +1,14 @@
+diff --git a/test/src/main.l b/test/src/main.l
+index 21314f548670bb8aaca08c437c0d6c10c1e89295..bcfd9b82496bca1fecfe672b43df272a199b9ed0 100644
+--- a/test/src/main.l
++++ b/test/src/main.l
+@@ -244,8 +244,7 @@
+ (test 2000 (%@ "sqrtf" -1000 (4000 . -1000)))
+ (test "ä" (buf P 2 (byte P 195) (byte (inc P) 164) (struct P 'C)))
+ (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
+-(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+-   (test (** 2 61) (%@ "llabs" 'N (- (** 2 61)))) )
++(test (** 2 61) (%@ "llabs" 'L (cons (- (** 2 61)) 'L)))
+ (test -9223372036854775807 (%@ "strtoll" 'L "-9223372036854775807" 0 10))
+ (let W (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 8 4)
+    (buf P 8

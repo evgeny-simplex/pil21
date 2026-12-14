@@ -1,0 +1,79 @@
+diff --git a/src/dec.l b/src/dec.l
+index 88ae19510d093abefe16538ff6f80883d5c624bf..a49752c0fd43beae65c537aa22e8b0ec719ff01e 100644
+--- a/src/dec.l
++++ b/src/dec.l
+@@ -292,7 +292,10 @@ socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
+ (var SoRst i8 NIL)
+ 
+ # Native lib.c
+-(local) (dlOpen ffiPrep ffiCall)
++(local) (LongSize PtrSize dlOpen ffiPrep ffiCall)
++
++(var LongSize i32 NIL)  # sizeof(long)
++(var PtrSize i32 NIL)  # sizeof(void*)
+ 
+ (de T i8* dlOpen (i8*))
+ (de T i8* ffiPrep (i8* i8* i64))
+diff --git a/src/lib.c b/src/lib.c
+index 2c9f1976ed006d4e362c74dc7c5887bf15866004..b77ae2406b61321e9d6c0cae319b1dac8e826617 100644
+--- a/src/lib.c
++++ b/src/lib.c
+@@ -624,6 +624,9 @@ typedef struct ffi {
+    ffi_type *args[0];
+ } ffi;
+ 
++const int32_t LongSize = sizeof(long);
++const int32_t PtrSize = sizeof(void*);
++
+ void *dlOpen(char *lib) {
+    return dlopen(lib, RTLD_LAZY | RTLD_GLOBAL);
+ }
+diff --git a/src/main.l b/src/main.l
+index 66e7036c3bd0c57b68e435b4b99fe596025389ff..9ea63b569b8ccc5b5cfd8c1000b0e57cef3dfa39 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -1378,14 +1378,28 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+          (let P (i64* (val Ptr))
+             (set Ptr (i8* (inc P)))
+             (val P) ) )
+-      ((== Spec $N)  # 'N' Number (signed 64 bit)
++      ((== Spec $N)  # 'N' Number (C long)
++         (box
++            (if (== 4 (val LongSize))
++               (let P (i32* (val Ptr))
++                  (set Ptr (i8* (inc P)))
++                  (i64 (val P)) )
++               (let P (i64* (val Ptr))
++                  (set Ptr (i8* (inc P)))
++                  (val P) ) ) ) )
++      ((== Spec $P)  # 'P' Pointer (unsigned)
++         (box64
++            (if (== 4 (val PtrSize))
++               (let P (i32* (val Ptr))
++                  (set Ptr (i8* (inc P)))
++                  (i64u (val P)) )
++               (let P (i64* (val Ptr))
++                  (set Ptr (i8* (inc P)))
++                  (val P) ) ) ) )
++      ((== Spec $L)  # 'L' Long (signed 64 bit)
+          (let P (i64* (val Ptr))
+             (set Ptr (i8* (inc P)))
+             (box (val P)) ) )
+-      ((== Spec $P)  # 'P' Pointer (unsigned 64 bit)
+-         (let P (i64* (val Ptr))
+-            (set Ptr (i8* (inc P)))
+-            (box64 (val P)) ) )
+       ((== Spec $I)  # 'I' Integer (signed 32 bit)
+          (if
+             (ge0
+@@ -1465,8 +1479,8 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+       (cond
+          ((nil? Spec) $Nil)
+          ((== Spec $T) Val)  # 'T' Direct Lisp value
+-         ((== Spec $N) (box Val))  # 'N' Number (signed 64 bit)
+-         ((== Spec $P) (box64 Val))  # 'P' Pointer (unsigned 64 bit)
++         ((== Spec $N) (box Val))  # 'N' Number (C long)
++         ((== Spec $P) (box64 Val))  # 'P' Pointer (unsigned)
+          ((== Spec $I)  # 'I' Integer (signed 32 bit)
+             (if (ge0 (i32 Val))
+                (cnt (i64 @))

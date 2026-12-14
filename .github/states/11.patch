@@ -1,0 +1,25 @@
+diff --git a/lib/ulimit.l b/lib/ulimit.l
+index 5315f147ba3d5db1326087668409cd4cc7fe3e69..567251f2255f85462beecfeb583fb87f9cf206d6 100644
+--- a/lib/ulimit.l
++++ b/lib/ulimit.l
+@@ -23,8 +23,8 @@
+          ((=0
+                (%@ "setrlimit" 'I Res
+                   (list NIL (16)
+-                     (cons (* Val U) 8)
+-                     (cons (cadr Lim) 8) ) ) )
++                     (cons (* Val U) 'P)
++                     (cons (cadr Lim) 'P) ) ) )
+             (error) )
+          (NIL Val) ) ) )
+ 
+diff --git a/lib/xxhash.l b/lib/xxhash.l
+index 09a7bd8ebf32c80e35b875df433bc76dfa2f1435..d327c095e3902f3bc56708947cd595aedeef3ae3 100644
+--- a/lib/xxhash.l
++++ b/lib/xxhash.l
+@@ -9,4 +9,4 @@
+       (in File
+          (while (gt0 (%@ "read" 'I (fd) Buf 32768))
+             (native "libxxhash.so" "XXH64_update" 'I *Xxh64 Buf @) ) ) )
+-   (native "libxxhash.so" "XXH64_digest" 'N *Xxh64) )
++   (native "libxxhash.so" "XXH64_digest" 'L *Xxh64) )

@@ -1,0 +1,17 @@
+diff --git a/test/lib/misc.l b/test/lib/misc.l
+index 1d8392d5fa18944fbe33f9c108ea2849d594ba42..3519ab166565f343619201170e45d26d2b4ab341 100644
+--- a/test/lib/misc.l
++++ b/test/lib/misc.l
+@@ -213,3 +213,12 @@
+ (test "d" (basename "a/b/c/d/"))
+ (test NIL (dirname "/"))
+ (test NIL (basename "/"))
++
++
++### ulimit ###
++(test (100 100)
++   (in
++      (list *CMD (pack *PWD "/lib.l") (pack *PWD "/lib/ulimit.l")
++         "-println (ulimit~files 100) (car (ulimit~files))"
++         "-bye" )
++      (list (read) (read)) ) )

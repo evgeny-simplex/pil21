@@ -1,0 +1,92 @@
+diff --git a/test/src/big.l b/test/src/big.l
+index fcaf26b372b065fe44a1829e11528d82fb0e4793..92004982dce9059bf143a26b0d70d83f4d54ec64 100644
+--- a/test/src/big.l
++++ b/test/src/big.l
+@@ -349,15 +349,14 @@
+ (test "11,805,916,207,174,113,034.24" (format (>> -70 1) 2 "." ","))
+ (test "1180591620717411303424" (sym (>> -70 1)))
+ (test "-5" (sym -5))
+-(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+-   (for X
+-      '((1234567 2 "12345.67")
+-         (-5 3 "-0.005")
+-         (1180591620717411303424 2 "11805916207174113034.24") )
+-      (let ((N S R) X  L (list N))
+-         (out (tmp "fmt")
+-            (native "@" "fmtNum" NIL (struct (adr L) 'N) S (char ".") 0 0) )
+-         (test R (in (tmp "fmt") (line T))) ) ) )
++(for X
++   '((1234567 2 "12345.67")
++      (-5 3 "-0.005")
++      (1180591620717411303424 2 "11805916207174113034.24") )
++   (let ((N S R) X  L (list N))
++      (out (tmp "fmt")
++         (native "@" "fmtNum" NIL (cons (struct (adr L) 'L) 'L) (cons S 'L) (char ".") 0 0) )
++      (test R (in (tmp "fmt") (line T))) ) )
+ 
+ 
+ ### carries over digit boundaries ###
+@@ -383,8 +382,7 @@
+ (test 0 (sqrt 1267650600228229401496703205376 0))
+ (test 4 (length -123))
+ (test 32 (length -1267650600228229401496703205376))
+-(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+-   (test -9000000000000000000 (native "@" "atoll" 'N "-9000000000000000000")) )
++(test -9000000000000000000 (native "@" "atoll" 'L "-9000000000000000000"))
+ (test 576460752303423488 (>> 1 1152921504606846976))
+ (test 10633823966279326983230456482242756608 (>> 1 21267647932558653966460912964485513216))
+ (test -18446744073709551611 (- 5 18446744073709551616))
+diff --git a/test/src/main.l b/test/src/main.l
+index bcfd9b82496bca1fecfe672b43df272a199b9ed0..ef24f390b06e902f071097754793fbd7499979ef 100644
+--- a/test/src/main.l
++++ b/test/src/main.l
+@@ -537,14 +537,13 @@
+    (sort
+       (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
+          (make (while (line T) (link @))) ) ) )
+-(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+-   (out (tmp "dbg.l")
+-      (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
+-      (prinl "(bye)") )
+-   (test '("7 abc" "T")
+-      (sort
+-         (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
+-            (make (while (line T) (link @))) ) ) ) )
++(out (tmp "dbg.l")
++   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P (7 . L) (cons (adr 'abc) 'L))))")
++   (prinl "(bye)") )
++(test '("7 abc" "T")
++   (sort
++      (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
++         (make (while (line T) (link @))) ) ) )
+ 
+ 
+ ### signals ###
+@@ -786,8 +785,7 @@
+    (test T (and (dir "." (= 1 1)) T))
+    (test T (and (info "." 7) T))
+    (test T (and (info "." (= 1 1)) T))
+-   (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+-      (test 7 (%@ (car '("llabs")) 'N -7)) )
++   (test 7 (%@ (car '("llabs")) 'L (-7 . L)))
+    (buf P 8
+       (let D (7 . 8)
+          (test 7 (struct P 'N D)) ) )
+@@ -817,12 +815,12 @@
+ (test 7 (%@ "labs" 'N -7))
+ (test 7 (%@ `"labs" 'N -7))
+ (test 7 (%@ (+ 18446744073709551616 "labs") 'N -7))
++(test 7 (native 0 "llabs" 'L (-7 . L)))
++(test 7 (native 18446744073709551616 "llabs" 'L (-7 . L)))
++(test 7 (native "@" `"llabs" 'L (-7 . L)))
+ (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+-   (test 7 (native 0 "llabs" 'N -7))
+-   (test 7 (native 18446744073709551616 "llabs" 'N -7))
+-   (test 7 (native "@" `"llabs" 'N -7))
+-   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10))
+-   (test "A" (%@ "llabs" 'C 65)) )
++   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10)) )
++(test "A" (%@ "llabs" 'C (65 . L)))
+ (test NIL (struct 7 NIL))
+ (buf P 8
+    (byte (+ 18446744073709551616 P) -7)

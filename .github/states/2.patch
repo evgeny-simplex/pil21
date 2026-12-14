@@ -1,0 +1,49 @@
+diff --git a/src/glob.l b/src/glob.l
+index 296a1adcea6670a9fcaffd8ec08877d13fcbf114..ce83db35b83714dc9507854b3920ca09aa4be729 100644
+--- a/src/glob.l
++++ b/src/glob.l
+@@ -127,6 +127,7 @@
+    ($W "W" $Nil)
+    ($C "C" $Nil)
+    ($B "B" $Nil)
++   ($L "L" $Nil)
+    ($Db1 0 $Nil)              # Database root symbol '{1}'
+    ($Solo "*Solo" ZERO)
+    ($At "@" $Nil)
+diff --git a/src/lib.c b/src/lib.c
+index 928a0b7d5baea842017e4ee74b2c3b9eb98b2d9f..2c9f1976ed006d4e362c74dc7c5887bf15866004 100644
+--- a/src/lib.c
++++ b/src/lib.c
+@@ -651,6 +651,8 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
+       rtype = &ffi_type_sint16;
+    else if (x == (uint64_t)(SymTab + B))
+       rtype = &ffi_type_uint8;
++   else if (x == (uint64_t)(SymTab + L))
++      rtype = &ffi_type_sint64;
+    else if (cnt(x))
+       rtype = (x & 8)? &ffi_type_float : &ffi_type_double;
+    else
+diff --git a/src/main.l b/src/main.l
+index eaedd32e4a5bfb8209b13a4caadd6e443ca2c1dd..66e7036c3bd0c57b68e435b4b99fe596025389ff 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -1482,6 +1482,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+             (cnt (i64 (i8 Val))) )
+          ((== Spec $S)  # 'S' String (UTF-8)
+             (mkStr (i8* Val)) )
++         ((== Spec $L) (box Val))  # 'L' Long (signed 64 bit)
+          ((cnt? Spec)  # [+-]1.0 Scaled fixpoint number
+             (if (sign? Spec)
+                (natRetFloat (i32 Val) (int Spec))
+diff --git a/src/pico.h b/src/pico.h
+index 685eb0789b16946511a9ba5af423d3c9c38731b8..1f6f7140a7ffef3e36b13d8d8bb06124027af0f2 100644
+--- a/src/pico.h
++++ b/src/pico.h
+@@ -63,6 +63,7 @@ extern uint64_t SymTab[];
+ #define W (23*2+1)
+ #define C (24*2+1)
+ #define B (25*2+1)
++#define L (26*2+1)
+ 
+ uint64_t boxNum(uint64_t);
+ int64_t bufSize(uint64_t);
