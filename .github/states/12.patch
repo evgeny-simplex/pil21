@@ -1,35 +1,50 @@
 diff --git a/doc/native.html b/doc/native.html
-index e2b6aceb7828c35ed37718d99d3ee3473ea13bb2..1a5d26fdd4665bc7df5b9a3ba0996485197792a3 100644
+index e2b6aceb7828c35ed37718d99d3ee3473ea13bb2..007f77e7b7f1fe82b6860d165b0506503eb3b853 100644
 --- a/doc/native.html
 +++ b/doc/native.html
-@@ -236,11 +236,13 @@ the examples so far. This means that either the C function returns
+@@ -236,9 +236,10 @@ the examples so far. This means that either the C function returns
  of <code>native</code> will be <code>NIL</code> in that case.
  
  <p>If the result specification is one of the symbols <code>B</code>,
 -<code>I</code> or <code>N</code>, an integer number is returned, by interpreting
 -the result as a <code>char</code> (8 bit unsigned byte), <code>int</code> (32
 -bit signed integer), or <code>long</code> number (64 bit signed integer),
--respectively. Other (signed or unsigned numbers, and of different sizes) can be
--produced from these types with logical and arithmetic operations if necessary.
-+<code>I</code>, <code>N</code> or <code>Q</code>, an integer number is returned,
++<code>I</code>, <code>L</code> or <code>N</code>, an integer number is returned,
 +by interpreting the result as a <code>char</code> (8 bit unsigned byte),
 +<code>int</code> (32 bit signed integer), <code>long</code> number (signed, 32
-+or 64 bit as the C compiler's <code>long</code>), or <code>long long</code>
-+number (64 bit signed integer), respectively. Other (signed or unsigned
-+numbers, and of different sizes) can be produced from these types with logical
-+and arithmetic operations if necessary.
++or 64 bit as the C compiler's <code>long</code>), or 64 bit signed integer,
+ respectively. Other (signed or unsigned numbers, and of different sizes) can be
+ produced from these types with logical and arithmetic operations if necessary.
  
- <p>If the result specification is the symbol <code>C</code>, the result is
- interpreted as a 16 bit number, and a single-char transient symbol (string) is
-@@ -259,6 +261,7 @@ convert a returned <code>double</code> (if the number is positive) or
+@@ -258,7 +259,8 @@ convert a returned <code>double</code> (if the number is positive) or
+ 
  <pre>
  (native "lib.so" "fun" 'I)             # int fun(void);
- (native "lib.so" "fun" 'N)             # long fun(void);
-+(native "lib.so" "fun" 'Q)             # long long fun(void);
+-(native "lib.so" "fun" 'N)             # long fun(void);
++(native "lib.so" "fun" 'L)             # long fun(void);
++(native "lib.so" "fun" 'N)             # int64_t fun(void);
  (native "lib.so" "fun" 'P)             # void *fun(void);
  (native "lib.so" "fun" 'S)             # char *fun(void);
  (native "lib.so" "fun" 1.0)            # double fun(void);
-@@ -310,13 +313,16 @@ the arguments to the C function.
+@@ -288,7 +290,7 @@ denote arrays of the given type.
+                                        # } *fun(void);
+ 
+ (native "lib.so" "fun"                 # struct {
+-   '(((B . 4) I) (S . 12) (N . 8)) )   #    struct {unsigned char c[4]; int i;}
++   '(((B . 4) I) (S . 12) (L . 8)) )   #    struct {unsigned char c[4]; int i;}
+                                        #    char *names[12];
+                                        #    long num[8];
+                                        # } *fun(void);
+@@ -296,7 +298,7 @@ denote arrays of the given type.
+ 
+ <p>If a returned structure has an element which is a <i>pointer</i> to some
+ other structure (i.e. not an embedded structure like in the last example above),
+-this pointer must be first obtained with a <code>N</code> pattern, which can
++this pointer must be first obtained with a <code>P</code> pattern, which can
+ then be passed to <code><a href="refS.html#struct">struct</a></code> for further
+ extraction.
+ 
+@@ -310,13 +312,15 @@ the arguments to the C function.
  
  <h4><a id="primArg">Primitive Types</a></h4>
  
@@ -38,19 +53,53 @@ index e2b6aceb7828c35ed37718d99d3ee3473ea13bb2..1a5d26fdd4665bc7df5b9a3ba0996485
 -are: As numbers.
 +<p>Integer arguments (up to the size of a C <code>long</code>, signed or
 +unsigned <code>char</code>, <code>short</code>, <code>int</code> or
-+<code>long</code>) can be passed as they are: As numbers. A 64-bit integer
-+(<code>long long</code>) is passed as a cons pair with <code>Q</code> in the
-+CDR.
++<code>long</code>) can be passed as they are: As numbers. A 64-bit integer is
++passed as a cons pair with <code>N</code> in the CDR.
  
  <pre>
  (native "lib.so" "fun" NIL 123)        # void fun(int);
  (native "lib.so" "fun" NIL 1 2 3)      # void fun(int, long, short);
-+(native "lib.so" "fun" NIL (123 . Q))  # void fun(long long);
++(native "lib.so" "fun" NIL (123 . N))  # void fun(int64_t);
  </pre>
  
  <p>String arguments can be specified as symbols. <code>native</code> allocates
+@@ -613,7 +617,7 @@ example code for calculating Complex One-Dimensional DFTs:
+       (Len (length Lst)
+          In (native "libfftw3.so" "fftw_malloc" 'P (* Len 16))
+          Out (native "libfftw3.so" "fftw_malloc" 'P (* Len 16))
+-         P (native "libfftw3.so" "fftw_plan_dft_1d" 'N
++         P (native "libfftw3.so" "fftw_plan_dft_1d" 'P
+             Len In Out FFTW_FORWARD FFTW_ESTIMATE ) )
+       (struct In NIL (cons 1.0 (apply append Lst)))
+       (native "libfftw3.so" "fftw_execute" NIL P)
+diff --git a/doc/refB.html b/doc/refB.html
+index 210b6bbe8dace3285f3e496a85184a8370200ba0..9c511417933f34fb429ec471f10a18b003a999b0 100644
+--- a/doc/refB.html
++++ b/doc/refB.html
+@@ -473,7 +473,7 @@ href="refA.html#adr">adr</a></code>.
+ : (hex (byte (>> -4 (adr (2)))))
+ -> "22"                             # Short number '2'
+ 
+-: (setq P (native "@" "malloc" 'N 8))  # Set pointer to a new buffer
++: (setq P (native "@" "malloc" 'P 8))  # Set pointer to a new buffer
+ -> 25084048
+ : (byte P (char "A"))                  # Store byte 'A'
+ -> 65
+diff --git a/doc/refL.html b/doc/refL.html
+index e7e9a2fcd68c49b660e81e86ae87b643019c5c5b..9a910c512777548e397599889e54f55668e7b255 100644
+--- a/doc/refL.html
++++ b/doc/refL.html
+@@ -316,7 +316,7 @@ href="refS.html#struct">struct</a></code>.
+ (load "@lib/clang.l")
+ 
+ (clang "ltest" NIL
+-   (cbTest (Fun) cbTest 'N Fun) )
++   (cbTest (Fun) cbTest 'L Fun) )
+ 
+ long cbTest(int(*fun)(int,int,int,int,int)) {
+    return fun(1,2,3,4,5);
 diff --git a/doc/refN.html b/doc/refN.html
-index b05a63a8994fee97d1ed6404f6ae0f07512eebbe..3e86c62b079e1196de860c8262dde5a4f5689b4c 100644
+index b05a63a8994fee97d1ed6404f6ae0f07512eebbe..d5e46e2805b22f5bf6f48a7088affbe0af3ce385 100644
 --- a/doc/refN.html
 +++ b/doc/refN.html
 @@ -177,8 +177,9 @@ atoms
@@ -59,20 +108,30 @@ index b05a63a8994fee97d1ed6404f6ae0f07512eebbe..3e86c62b079e1196de860c8262dde5a4
     U     unsigned    # Unsigned integer (32 bit)
 -   N     long        # Number (signed 64 bit)
 -   P     void*       # Pointer (unsigned 64 bit)
-+   N     long        # Number (signed, 32 or 64 bit as C long)
-+   Q     long long   # Number (signed 64 bit)
++   N     int64_t     # Number (signed 64 bit)
++   L     long        # Long (signed, 32 or 64 bit as C long)
 +   P     void*       # Pointer (unsigned, 32 or 64 bit)
     S     string      # String (UTF-8)
    -1.0   float       # Scaled fixpoint number
    +1.0   double      # Scaled fixpoint number
-@@ -196,7 +197,9 @@ structures, e.g.
+@@ -189,14 +190,16 @@ atoms
+ structures, e.g.
+ 
+ <pre>
+-   (N . 4)        # long[4];           -> (1 2 3 4)
+-   (N (C . 4))    # {long; char[4];}   -> (1234 ("a" "b" "c" NIL))
+-   (N (B . 7))    # {long; byte[7];}   -> (1234 (1 2 3 4 5 6 7))
++   (L . 4)        # long[4];           -> (1 2 3 4)
++   (L (C . 4))    # {long; char[4];}   -> (1234 ("a" "b" "c" NIL))
++   (L (B . 7))    # {long; byte[7];}   -> (1234 (1 2 3 4 5 6 7))
+ </pre>
  
  <p>Arguments can be
  <ul>
 -<li>integers (up to 64-bit) or pointers, passed as numbers
 +<li>integers (up to the size of a C <code>long</code>) or pointers, passed as
 +   numbers
-+<li>64-bit integers, passed as cons pairs with <code>Q</code> in the CDR
++<li>64-bit integers, passed as cons pairs with <code>N</code> in the CDR
  <li>strings, passed as symbols
  <li>Lisp expressions, passed as cons pairs with <code>T</code> in the CAR
  <li>fixpoint numbers, passed as cons pairs consisting of a the value and the
@@ -80,9 +139,22 @@ index b05a63a8994fee97d1ed6404f6ae0f07512eebbe..3e86c62b079e1196de860c8262dde5a4
           integer
        <li>a pair <code>(num . cnt)</code> where '<code>num</code>' is stored in
           a field of '<code>cnt</code>' bytes
-+      <li>a pair <code>(num . N)</code>, <code>(num . P)</code> or
-+         <code>(num . Q)</code> where '<code>num</code>' is stored as a C
-+         <code>long</code>, a pointer or a 64-bit number
++      <li>a pair <code>(num . N)</code>, <code>(num . L)</code> or
++         <code>(num . P)</code> where '<code>num</code>' is stored as a 64-bit
++         number, a C <code>long</code> or a pointer
        <li>a pair <code>(sym . cnt)</code> where '<code>sym</code>' is stored as
           a null-terminated string in a field of '<code>cnt</code>' bytes
        <li>a list <code>(1.0 num ...)</code> where the '<code>num</code>'
+diff --git a/doc/refS.html b/doc/refS.html
+index a03a95ffd66faaf161e7a6f577dfbf9a51ed40ca..e19ace78349a435859343a4b8d530d1fbc390e93 100644
+--- a/doc/refS.html
++++ b/doc/refS.html
+@@ -1002,7 +1002,7 @@ Calls</a>.
+ ## } value;
+ 
+ # Allocate structure
+-: (setq P (%@ "malloc" 'N 56))
++: (setq P (%@ "malloc" 'P 56))
+ -> 498324676928
+ 
+ # Store two integers, three doubles, one long, and four characters

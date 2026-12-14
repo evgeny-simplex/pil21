@@ -1,5 +1,5 @@
 diff --git a/test/src/big.l b/test/src/big.l
-index fcaf26b372b065fe44a1829e11528d82fb0e4793..7f1477a1e796a3074486ce44cb5846912625dfb3 100644
+index fcaf26b372b065fe44a1829e11528d82fb0e4793..81b3de0520c1ace1ebd86de868c3b1901da7cfb8 100644
 --- a/test/src/big.l
 +++ b/test/src/big.l
 @@ -349,15 +349,14 @@
@@ -21,7 +21,7 @@ index fcaf26b372b065fe44a1829e11528d82fb0e4793..7f1477a1e796a3074486ce44cb584691
 +      (1180591620717411303424 2 "11805916207174113034.24") )
 +   (let ((N S R) X  L (list N))
 +      (out (tmp "fmt")
-+         (native "@" "fmtNum" NIL (cons (struct (adr L) 'Q) 'Q) (cons S 'Q) (char ".") 0 0) )
++         (native "@" "fmtNum" NIL (cons (struct (adr L) 'N) 'N) (cons S 'N) (char ".") 0 0) )
 +      (test R (in (tmp "fmt") (line T))) ) )
  
  
@@ -32,15 +32,15 @@ index fcaf26b372b065fe44a1829e11528d82fb0e4793..7f1477a1e796a3074486ce44cb584691
  (test 32 (length -1267650600228229401496703205376))
 -(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
 -   (test -9000000000000000000 (native "@" "atoll" 'N "-9000000000000000000")) )
-+(test -9000000000000000000 (native "@" "atoll" 'Q "-9000000000000000000"))
++(test -9000000000000000000 (native "@" "atoll" 'N "-9000000000000000000"))
  (test 576460752303423488 (>> 1 1152921504606846976))
  (test 10633823966279326983230456482242756608 (>> 1 21267647932558653966460912964485513216))
  (test -18446744073709551611 (- 5 18446744073709551616))
 diff --git a/test/src/main.l b/test/src/main.l
-index 8d5791f0b50c2c02f857f5cb754ca13fb5ce80f9..e573a96060d4a71c7901cca2b4fbda5f1f2ae574 100644
+index 832cc278d959fa4120c462630fa093d0cffeae19..85e18dd8f06200026cf1b850f681c1b2697be25f 100644
 --- a/test/src/main.l
 +++ b/test/src/main.l
-@@ -537,14 +537,13 @@
+@@ -540,14 +540,13 @@
     (sort
        (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
           (make (while (line T) (link @))) ) ) )
@@ -53,7 +53,7 @@ index 8d5791f0b50c2c02f857f5cb754ca13fb5ce80f9..e573a96060d4a71c7901cca2b4fbda5f
 -         (in (list "sh" "-c" (pack *CMD " " (tmp "dbg.l") " 2>&1"))
 -            (make (while (line T) (link @))) ) ) ) )
 +(out (tmp "dbg.l")
-+   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P (7 . Q) (cons (adr 'abc) 'Q))))")
++   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P (7 . N) (cons (adr 'abc) 'N))))")
 +   (prinl "(bye)") )
 +(test '("7 abc" "T")
 +   (sort
@@ -62,23 +62,23 @@ index 8d5791f0b50c2c02f857f5cb754ca13fb5ce80f9..e573a96060d4a71c7901cca2b4fbda5f
  
  
  ### signals ###
-@@ -786,8 +785,7 @@
+@@ -789,8 +788,7 @@
     (test T (and (dir "." (= 1 1)) T))
     (test T (and (info "." 7) T))
     (test T (and (info "." (= 1 1)) T))
 -   (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
 -      (test 7 (%@ (car '("llabs")) 'N -7)) )
-+   (test 7 (%@ (car '("llabs")) 'Q (-7 . Q)))
++   (test 7 (%@ (car '("llabs")) 'N (-7 . N)))
     (buf P 8
        (let D (7 . 8)
           (test 7 (struct P 'N D)) ) )
-@@ -817,12 +815,12 @@
- (test 7 (%@ "labs" 'N -7))
- (test 7 (%@ `"labs" 'N -7))
- (test 7 (%@ (+ 18446744073709551616 "labs") 'N -7))
-+(test 7 (native 0 "llabs" 'Q (-7 . Q)))
-+(test 7 (native 18446744073709551616 "llabs" 'Q (-7 . Q)))
-+(test 7 (native "@" `"llabs" 'Q (-7 . Q)))
+@@ -820,12 +818,12 @@
+ (test 7 (%@ "labs" 'L -7))
+ (test 7 (%@ `"labs" 'L -7))
+ (test 7 (%@ (+ 18446744073709551616 "labs") 'L -7))
++(test 7 (native 0 "llabs" 'N (-7 . N)))
++(test 7 (native 18446744073709551616 "llabs" 'N (-7 . N)))
++(test 7 (native "@" `"llabs" 'N (-7 . N)))
  (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
 -   (test 7 (native 0 "llabs" 'N -7))
 -   (test 7 (native 18446744073709551616 "llabs" 'N -7))
@@ -86,7 +86,7 @@ index 8d5791f0b50c2c02f857f5cb754ca13fb5ce80f9..e573a96060d4a71c7901cca2b4fbda5f
 -   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10))
 -   (test "A" (%@ "llabs" 'C 65)) )
 +   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10)) )
-+(test "A" (%@ "llabs" 'C (65 . Q)))
++(test "A" (%@ "llabs" 'C (65 . N)))
  (test NIL (struct 7 NIL))
  (buf P 8
     (byte (+ 18446744073709551616 P) -7)

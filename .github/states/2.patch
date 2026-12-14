@@ -1,49 +1,156 @@
 diff --git a/src/glob.l b/src/glob.l
-index 296a1adcea6670a9fcaffd8ec08877d13fcbf114..47135d6dff1a845613d29f78e8311a4eece0e83a 100644
+index 296a1adcea6670a9fcaffd8ec08877d13fcbf114..ce83db35b83714dc9507854b3920ca09aa4be729 100644
 --- a/src/glob.l
 +++ b/src/glob.l
 @@ -127,6 +127,7 @@
     ($W "W" $Nil)
     ($C "C" $Nil)
     ($B "B" $Nil)
-+   ($Q "Q" $Nil)
++   ($L "L" $Nil)
     ($Db1 0 $Nil)              # Database root symbol '{1}'
     ($Solo "*Solo" ZERO)
     ($At "@" $Nil)
 diff --git a/src/lib.c b/src/lib.c
-index 928a0b7d5baea842017e4ee74b2c3b9eb98b2d9f..8aa66b7c407c75a9ba8ff36863469a01837abfdc 100644
+index 928a0b7d5baea842017e4ee74b2c3b9eb98b2d9f..852bb8e714f8b5ef4592d8315ad2c761ca11c529 100644
 --- a/src/lib.c
 +++ b/src/lib.c
-@@ -651,6 +651,8 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
-       rtype = &ffi_type_sint16;
-    else if (x == (uint64_t)(SymTab + B))
-       rtype = &ffi_type_uint8;
-+   else if (x == (uint64_t)(SymTab + Q))
+@@ -640,6 +640,8 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
+    else if (x == (uint64_t)(SymTab + T))
+       rtype = &ffi_type_sint64;
+    else if (x == (uint64_t)(SymTab + N))
 +      rtype = &ffi_type_sint64;
-    else if (cnt(x))
-       rtype = (x & 8)? &ffi_type_float : &ffi_type_double;
-    else
++   else if (x == (uint64_t)(SymTab + L))
+       rtype = &ffi_type_slong;
+    else if (x == (uint64_t)(SymTab + P))
+       rtype = &ffi_type_ulong;
 diff --git a/src/main.l b/src/main.l
-index eaedd32e4a5bfb8209b13a4caadd6e443ca2c1dd..eda68d79b20a6572ca8229c6d9b72d6c12b40194 100644
+index eaedd32e4a5bfb8209b13a4caadd6e443ca2c1dd..47dbe2a4c4d87a0fcad132a35ff5600ea3a8e056 100644
 --- a/src/main.l
 +++ b/src/main.l
 @@ -1482,6 +1482,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
              (cnt (i64 (i8 Val))) )
           ((== Spec $S)  # 'S' String (UTF-8)
              (mkStr (i8* Val)) )
-+         ((== Spec $Q) (box Val))
++         ((== Spec $L) (box Val))
           ((cnt? Spec)  # [+-]1.0 Scaled fixpoint number
              (if (sign? Spec)
                 (natRetFloat (i32 Val) (int Spec))
 diff --git a/src/pico.h b/src/pico.h
-index 685eb0789b16946511a9ba5af423d3c9c38731b8..ed33728050c86ca7dc77d2d3d44fd26914231938 100644
+index 685eb0789b16946511a9ba5af423d3c9c38731b8..1f6f7140a7ffef3e36b13d8d8bb06124027af0f2 100644
 --- a/src/pico.h
 +++ b/src/pico.h
 @@ -63,6 +63,7 @@ extern uint64_t SymTab[];
  #define W (23*2+1)
  #define C (24*2+1)
  #define B (25*2+1)
-+#define Q (26*2+1)
++#define L (26*2+1)
  
  uint64_t boxNum(uint64_t);
  int64_t bufSize(uint64_t);
+diff --git a/test/src/apply.l b/test/src/apply.l
+index c933cd15322c4e72e9fa9a824e70fa3f40ad7973..07c945921f141c34289cf22515674a236320f580 100644
+--- a/test/src/apply.l
++++ b/test/src/apply.l
+@@ -226,11 +226,11 @@
+ 
+ ### tabComplete ###
+ (let complete NIL
+-   (test 0 (native "@" "tabComplete" 'N "a")) )
++   (test 0 (native "@" "tabComplete" 'P "a")) )
+ (let complete '((S) (and (str? S) (pack S "bc")))
+    (test "abc" (native "@" "tabComplete" 'S "a"))
+-   (test 0 (native "@" "tabComplete" 'N ""))
+-   (test 0 (native "@" "tabComplete" 'N 0)) )
++   (test 0 (native "@" "tabComplete" 'P ""))
++   (test 0 (native "@" "tabComplete" 'P 0)) )
+ (put 'tstCpl 'a 1)
+ (let complete '((S) 'tstCpl)
+    (test "tstCpl" (native "@" "tabComplete" 'S "a")) )
+diff --git a/test/src/db.l b/test/src/db.l
+index bf9ac260aaf236ae26d2a75d37bbffa1dec04298..84bd251b27a2c653e26d8aa1359d65fbf7aa8b2d 100644
+--- a/test/src/db.l
++++ b/test/src/db.l
+@@ -383,7 +383,7 @@
+    (buf P 6
+       (for I 6
+          (byte (+ P (dec I)) (& (>> (* 8 (dec I)) N) 255)) )
+-      (%@ "pwrite" 'N F P 6 Pos) ) )
++      (%@ "pwrite" 'L F P 6 Pos) ) )
+ (de tstDbck (Nm . Prg)
+    (pool (tmp Nm) (0))
+    (let X (new T)
+@@ -499,7 +499,7 @@
+ (commit)
+ (pool)
+ (let F (open (tmp "trunc@"))
+-   (%@ "pwrite" 'N F "^A" 1 128)
++   (%@ "pwrite" 'L F "^A" 1 128)
+    (close F) )
+ (test "Bad DB file"
+    (in
+diff --git a/test/src/io.l b/test/src/io.l
+index 2daeb3d484d8928d0a6f6cfd6933d8a5422f7acb..c6e68ef41007e697859218219d350d925df05988 100644
+--- a/test/src/io.l
++++ b/test/src/io.l
+@@ -753,7 +753,7 @@
+ (test NIL (pipe (prin "abcq") (out (tmp "echo2") (echo "abcd" "bce" "cf"))))
+ (test "abcq" (in (tmp "echo2") (line T)))
+ (test "NIL" (pipe (print (rewind)) (line T)))
+-(setq *TstBuf (native "@" "malloc" 'N 64))
++(setq *TstBuf (native "@" "malloc" 'P 64))
+ (test 2 (plio `*TstBuf 64 7))
+ (test 7 (plio *TstBuf))
+ (native "@" "free" NIL *TstBuf)
+@@ -810,7 +810,7 @@
+    (in
+       (list *CMD
+          "-out \"/dev/null\" (out \"/dev/null\" (in \"/dev/null\"))"
+-         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'N W \"a\" 1) (println (= R (wait 10 T R))))"
++         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'L W \"a\" 1) (println (= R (wait 10 T R))))"
+          "-bye" )
+       (list (read) (read)) ) )
+ 
+@@ -1187,7 +1187,7 @@
+    (test "Size overflow"
+       (in
+          (list *CMD
+-            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'N (struct (%@ \"dlsym\" 'N 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
++            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'L (struct (%@ \"dlsym\" 'P 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
+             "-println (catch '(\"Size overflow\") (wait 2000))"
+             "-bye" )
+          (read) ) )
+diff --git a/test/src/main.l b/test/src/main.l
+index af82d55d642b4c3b01a348fad9dedd3fdf26092f..5135d97378d631cffe22db43dc3f653d7749470d 100644
+--- a/test/src/main.l
++++ b/test/src/main.l
+@@ -448,7 +448,7 @@
+ (test 44 (native "@" "abs" 'B 300))
+ (test 7 (native "@" "abs" 'U -7))
+ (test -12 (native "@" "atoi" 'I "-12"))
+-(test -12 (native "@" "atol" 'N "-12"))
++(test -12 (native "@" "atol" 'L "-12"))
+ (test 12 (native "@" "atol" 'P "12"))
+ (test 1500 (native "@" "atof" 1000 "1.5"))
+ (test 2500 (native "@" "strtof" -1000 "2.5" 0))
+@@ -734,7 +734,7 @@
+    (test -7 (struct P 'W))
+    (struct P NIL (-7 . 4))
+    (test -7 (struct P 'I))
+-   (struct P NIL (cons (native "@" "strdup" 'N "ab") 8))
++   (struct P NIL (cons (native "@" "strdup" 'P "ab") 8))
+    (test '("ab") (struct P '(S))) )
+ (test '("7" "-> (\"pp\")" "-> 3")
+    (in (list "sh" "-c" (pack "printf '(+ 1 2) 7 T (prinl 7) # c\\n(setq *Prompt (list \"pp\"))\\n(+ 1 2)\\n(bye)\\n' | " *CMD))
+@@ -798,9 +798,9 @@
+ (test -1 ((prog 'ext:FD) -1))
+ (test "Undefined" (catch '("Undefined") ((intern "/nonexistent/tst:fun"))))
+ (test NIL ((quote @ (arg 0)) 1))
+-(test 7 (%@ "labs" 'N -7))
+-(test 7 (%@ `"labs" 'N -7))
+-(test 7 (%@ (+ 18446744073709551616 "labs") 'N -7))
++(test 7 (%@ "labs" 'L -7))
++(test 7 (%@ `"labs" 'L -7))
++(test 7 (%@ (+ 18446744073709551616 "labs") 'L -7))
+ (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+    (test 7 (native 0 "llabs" 'N -7))
+    (test 7 (native 18446744073709551616 "llabs" 'N -7))

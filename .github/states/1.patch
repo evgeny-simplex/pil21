@@ -1,12 +1,13 @@
 diff --git a/test/src/main.l b/test/src/main.l
-index e7ade3984b1c53a15a75749e381b9b1a1702d6da..dd929a8495e79644d621056746842da7b67b67c3 100644
+index e7ade3984b1c53a15a75749e381b9b1a1702d6da..af82d55d642b4c3b01a348fad9dedd3fdf26092f 100644
 --- a/test/src/main.l
 +++ b/test/src/main.l
-@@ -246,6 +246,7 @@
+@@ -246,6 +246,8 @@
  (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
  (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
     (test (** 2 61) (%@ "llabs" 'N (- (** 2 61)))) )
-+(test -9223372036854775807 (%@ "strtoll" 'Q "-9223372036854775807" 0 10))
++(test -9223372036854775807 (%@ "strtoll" 'N "-9223372036854775807" 0 10))
++(test -5 (%@ "strtol" 'L "-5" 0 10))
  (for F
     '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
        "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )

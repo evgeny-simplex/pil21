@@ -1,5 +1,5 @@
 diff --git a/src/main.l b/src/main.l
-index d1cf1d426e4a906aa837934178618ef6d3642355..20aa2ca238136bbd57bf10aeb8fb7c32dcf99014 100644
+index 566f3b318788d6837ec4452f66db558fb53f6c69..b3adc8a0cf2ed61d99feb7895b48bf811d3dc556 100644
 --- a/src/main.l
 +++ b/src/main.l
 @@ -1321,6 +1321,10 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
@@ -7,9 +7,9 @@ index d1cf1d426e4a906aa837934178618ef6d3642355..20aa2ca238136bbd57bf10aeb8fb7c32
           1 )
        (let X (++ Val)  # 'num', 'sym' or [-]1.0
 +         (cond
-+            ((== Val $N) (setq Val (cnt (i64 (val LongSize)))))
-+            ((== Val $P) (setq Val (cnt (i64 (val PtrSize)))))
-+            ((== Val $Q) (setq Val (cnt 8))) )
++            ((== Val $N) (setq Val (cnt 8)))
++            ((== Val $L) (setq Val (cnt (i64 (val LongSize)))))
++            ((== Val $P) (setq Val (cnt (i64 (val PtrSize))))) )
           (if (cnt? Val)  # 'cnt' or 'lst'
              (let Siz (int Val)
                 (cond

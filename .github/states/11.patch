@@ -1,3 +1,14 @@
+diff --git a/lib/net.l b/lib/net.l
+index 7f833d4e26a22fd8fb73c1e1fa249bd05958ed0d..dbc4bcb3b30fe92af865febbe37c1c70e7812a4a 100644
+--- a/lib/net.l
++++ b/lib/net.l
+@@ -192,5 +192,5 @@
+                         (%@ "freeaddrinfo" 'I Lst)
+                         Val )
+                      (setq P (struct (+ P ai_next) 'P)) ) ) ) )
+-         ((ge0 (%@ "recv" 'N X Buf UDPMAX 0))
++         ((ge0 (%@ "recv" 'L X Buf UDPMAX 0))
+             (plio Buf) ) ) ) )
 diff --git a/lib/ulimit.l b/lib/ulimit.l
 index 5315f147ba3d5db1326087668409cd4cc7fe3e69..567251f2255f85462beecfeb583fb87f9cf206d6 100644
 --- a/lib/ulimit.l
@@ -13,13 +24,23 @@ index 5315f147ba3d5db1326087668409cd4cc7fe3e69..567251f2255f85462beecfeb583fb87f
              (error) )
           (NIL Val) ) ) )
  
-diff --git a/lib/xxhash.l b/lib/xxhash.l
-index 09a7bd8ebf32c80e35b875df433bc76dfa2f1435..e508359d897428b0a21e292124e6bed2735039cc 100644
---- a/lib/xxhash.l
-+++ b/lib/xxhash.l
-@@ -9,4 +9,4 @@
-       (in File
-          (while (gt0 (%@ "read" 'I (fd) Buf 32768))
-             (native "libxxhash.so" "XXH64_update" 'I *Xxh64 Buf @) ) ) )
--   (native "libxxhash.so" "XXH64_digest" 'N *Xxh64) )
-+   (native "libxxhash.so" "XXH64_digest" 'Q *Xxh64) )
+diff --git a/lib/vip.l b/lib/vip.l
+index 6d75ae5592bfa1719564e305e66363606164e326..9bb225e3e391e10e11c664acfa4b34b471032f92 100644
+--- a/lib/vip.l
++++ b/lib/vip.l
+@@ -52,13 +52,13 @@ reset posChar getText s-expr command vipA vipZ vi)
+          (pack
+             (mkLoc
+                (if (info File)
+-                  (if (=0 (%@ "realpath" 'N File '(R (`PATH_MAX C . `PATH_MAX))))
++                  (if (=0 (%@ "realpath" 'P File '(R (`PATH_MAX C . `PATH_MAX))))
+                      F R )
+                   (let L (rot (split F "/"))
+                      (if
+                         (and
+                            (cdr L)
+-                           (n0 (%@ "realpath" 'N (glue "/" @) '(R (`PATH_MAX C . `PATH_MAX)))) )
++                           (n0 (%@ "realpath" 'P (glue "/" @) '(R (`PATH_MAX C . `PATH_MAX)))) )
+                         (conc R (list "/") (car L))
+                         F ) ) ) ) ) ) ) )
+ 

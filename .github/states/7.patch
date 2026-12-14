@@ -1,5 +1,5 @@
 diff --git a/test/src/main.l b/test/src/main.l
-index 7de204db6e94e6b4f0a3daa9128555f4958e803d..8d5791f0b50c2c02f857f5cb754ca13fb5ce80f9 100644
+index 7fb1d72423c378e69680afe0f64eeac15f3cea53..832cc278d959fa4120c462630fa093d0cffeae19 100644
 --- a/test/src/main.l
 +++ b/test/src/main.l
 @@ -244,8 +244,7 @@
@@ -8,7 +8,7 @@ index 7de204db6e94e6b4f0a3daa9128555f4958e803d..8d5791f0b50c2c02f857f5cb754ca13f
  (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
 -(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
 -   (test (** 2 61) (%@ "llabs" 'N (- (** 2 61)))) )
-+(test (** 2 61) (%@ "llabs" 'Q (cons (- (** 2 61)) 'Q)))
- (test -9223372036854775807 (%@ "strtoll" 'Q "-9223372036854775807" 0 10))
++(test (** 2 61) (%@ "llabs" 'N (cons (- (** 2 61)) 'N)))
+ (test -9223372036854775807 (%@ "strtoll" 'N "-9223372036854775807" 0 10))
+ (test -5 (%@ "strtol" 'L "-5" 0 10))
  (let W (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 8 4)
-    (buf P 8
