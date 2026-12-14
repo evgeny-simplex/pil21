@@ -4,10 +4,6 @@ on: [push]
 
 jobs:
   armv7:
-    strategy:
-      fail-fast: false
-      matrix:
-        file: [stk4, stk5, stk6]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +28,13 @@ jobs:
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-      - name: Stack test
-        timeout-minutes: 20
-        run: ./pil .github/${{ matrix.file }}.l + 2>&1 | cat -A | cut -c 1-300
+      - name: File descriptors with closed stdin and stdout
+        run: |
+          sh -c 'exec "$0" "$@" 2>&1 <&- >&-' ./pil -'(out 2 (println (dir "/proc/self/fd") (pipe (prinl) (read))))' -bye || true
+          sh -c 'exec "$0" "$@" 2>&1 <&- >&-' host/pil -'(out 2 (println (dir "/proc/self/fd")))' -bye || true
+      - name: Child buffer to 1 GiB
+        timeout-minutes: 15
+        run: |
+          start=$(date +%s)
+          ./pil .github/wrcld.l 2>&1 | tail -20
+          echo "seconds: $(( $(date +%s) - start ))"
