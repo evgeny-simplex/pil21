@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        var: [base, pipebuf]
+        file: [stk4, stk5, stk6]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -28,13 +28,10 @@ jobs:
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Variant
-        if: matrix.var != 'base'
-        run: git apply .github/var-${{ matrix.var }}.patch
       - name: Build for armv7
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
       - name: Stack test
         timeout-minutes: 20
-        run: ./pil .github/stk.l + 2>&1 | cat -A | cut -c 1-300
+        run: ./pil .github/${{ matrix.file }}.l + 2>&1 | cat -A | cut -c 1-300
