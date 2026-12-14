@@ -8,18 +8,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - kind: stk
+          - kind: script
             var: base
-          - kind: stk
-            var: bufchk
-          - kind: stk
-            var: margin
-          - kind: trace
+            file: stk2
+          - kind: script
             var: base
-            file: src/big
-          - kind: trace
-            var: base
-            file: src/main
+            file: stk3
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -47,17 +41,9 @@ jobs:
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-      - name: Stack test
-        if: matrix.kind == 'stk'
-        timeout-minutes: 25
+      - name: Script
+        timeout-minutes: 20
         run: |
           start=$(date +%s)
-          ./pil .github/stk.l + 2>&1 | cat -A | cut -c 1-300
-          echo "seconds: $(( $(date +%s) - start ))"
-      - name: Traced test file
-        if: matrix.kind == 'trace'
-        timeout-minutes: 40
-        run: |
-          start=$(date +%s)
-          ./pil .github/onet.l ${{ matrix.file }} -bye + 2>&1 | while IFS= read -r l; do printf '%s %s\n' "$(date +%s)" "$l"; done | cut -c 1-300
+          ./pil .github/${{ matrix.file }}.l + 2>&1 | cat -A | cut -c 1-300
           echo "seconds: $(( $(date +%s) - start ))"

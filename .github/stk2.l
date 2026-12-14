@@ -1,0 +1,20 @@
+(de tstOver Prg
+   (catch '("Stack overflow") (co 'tstStk (run Prg) NIL)) )
+(de tstTell (N)
+   (if (=0 N) (tell 'list 1) (tstTell (dec N))) )
+(let P (fork)
+   (unless P
+      (wait 20000)
+      (bye) )
+   (msg 'top)
+   (tell 'list 1)
+   (msg 'co)
+   (co 'tstX (tell 'list 1))
+   (msg 'over1)
+   (msg (tstOver (tstTell 1)))
+   (for N 4000
+      (T (tstOver (tstTell N)) (msg 'overflow N))
+      (when (=0 (% N 50)) (msg N)) )
+   (kill P) )
+(msg 'end)
+(bye)
