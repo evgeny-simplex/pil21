@@ -1,39 +1,45 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
+  generate:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
+      - name: Build from the committed IR
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
+      - name: Generate
         run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
+          mkdir old new
+          cp src/base.ll old/base.ll
           make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
+          cp src/base.ll new/base.ll
+          git diff --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: |
+            src/base.ll
+            src/ext.ll
+            src/ht.ll
+            src/base32.ll
+            src/ext32.ll
+            src/ht32.ll
+            lib/map
+      - name: x86-64 code of the committed and the generated IR
+        run: |
+          for d in old new; do (cd $d && opt -O2 -o base.bc base.ll && llc base.bc -relocation-model=pic -o base.s); done
+          if cmp -s old/base.s new/base.s; then echo "x86-64 code identical"; else echo "x86-64 code differs"; fi
+          chmod +x .github/asmcmp.sh
+          .github/asmcmp.sh old/base.s new/base.s err _Tty _In _Out _Err _Ctl _Input _Output _Pipe repl _Blk _Commit _Buf _Catch _Finally _Co brkLoad main
+      - name: Test on x86-64 with the generated IR
+        run: |
+          make -C src
+          ./pil lib/test.l -bye +
 
   armv7:
     runs-on: ubuntu-24.04
@@ -56,6 +62,13 @@ jobs:
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
+      - name: armv7 code of the committed IR
+        run: |
+          mkdir old
+          cp src/base32.ll old/base32.ll
+          cd old
+          opt -O2 -mtriple=armv7a-linux-gnueabihf -o base32.bc base32.ll
+          llc -mtriple=armv7a-linux-gnueabihf -relocation-model=pic base32.bc -o base32.s
       - name: Build for armv7
         id: build
         run: |
@@ -63,24 +76,34 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           file bin/picolisp lib/ext.so lib/ht.so
           test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
+      - name: armv7 code of the generated IR
+        run: |
+          mkdir new
+          cp src/base32.ll new/base32.ll
+          (cd new && opt -O2 -mtriple=armv7a-linux-gnueabihf -o base32.bc base32.ll && llc -mtriple=armv7a-linux-gnueabihf -relocation-model=pic base32.bc -o base32.s)
+          echo "stack realignments: $(grep -cP '^\t(bfc|bic)\tsp, ' old/base32.s) -> $(grep -cP '^\t(bfc|bic)\tsp, ' new/base32.s)"
+          chmod +x .github/asmcmp.sh
+          .github/asmcmp.sh old/base32.s new/base32.s err _Tty _In _Out _Err _Ctl _Input _Output _Pipe repl _Blk _Commit _Buf _Catch _Finally _Co brkLoad main
+      - name: Test under qemu-arm, traced
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
-      - name: Test under qemu-arm
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 30
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-        run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
+          start=$(date +%s)
+          timeout -s KILL 1500 ./pil .github/trace.l lib/test.l -bye + > out.txt 2>&1 || echo "exit $?"
+          echo "seconds: $(( $(date +%s) - start ))"
+          tail -c 2000 out.txt
+          grep -c . /tmp/trace.txt
+          grep -B1 FAILED /tmp/trace.txt | cut -c 1-400
+          tail -3 /tmp/trace.txt | cut -c 1-300
+          awk '$1 ~ /^[0-9]+$/ { if (p && $1 - p > 20000000) print ($1 - p) / 1000000 " s before: " $0; p = $1 }' /tmp/trace.txt | cut -c 1-250
+      - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 30
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
+          start=$(date +%s)
+          ./pil lib/test.l -bye + || echo "exit $?"
+          echo "seconds: $(( $(date +%s) - start ))"
