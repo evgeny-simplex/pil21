@@ -627,11 +627,15 @@
 (test "Coroutine not found"
    (co 'tstCoErr
       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
+(for N (64 16)
+   (test 'done
+      (in
+         (list *CMD (pack "-stack " N)
+            "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
+            "-bye" )
+         (read) ) ) )
 (test 'done
-   (in
-      (list *CMD
-         "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
-         "-bye" )
+   (in (list *CMD "-stack 4" "-println (co 'tstS4 (let F '(() 'done) (F)))" "-bye")
       (read) ) )
 
 
