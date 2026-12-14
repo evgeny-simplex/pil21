@@ -935,12 +935,12 @@
 
 ### shared library ###
 (when (= *OS "Linux")
-   (call "make" "-s" "-C" "src" "../lib/picolisp.so")
-   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (call "make" "-s" "-C" (path "@src") "../lib/picolisp.so")
+   (call "cc" "-o" (tmp "soTest") (path "@soTest.c") (path "@lib/picolisp.so") (path "@lib/ext.so") (path "@lib/ht.so"))
    (de tstSo (Exp)
-      (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
+      (in (list "sh" "-c" (pack "cd '" (path "@.") "' &&LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null") (tmp "soTest") Exp)
          (line T) ) )
    (test "-> 3" (tstSo "(+ 1 2)"))
    (test "-> NIL"
       (tstSo
-         (pack "(let F " (in "src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )
+         (pack "(let F " (in "@src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )
