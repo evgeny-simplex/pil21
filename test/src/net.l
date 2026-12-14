@@ -23,3 +23,13 @@
          (wait 400)
          (udp "localhost" "UdpPort" '(a b c))
          (bye) ) ) )
+(test NIL
+   (use L
+      (%@ "socketpair" 'I 1 2 0 '(L (8 I . 2)))
+      (prog1
+         (buf B 1
+            (byte B 1)
+            (%@ "write" 'I (cadr L) B 1)
+            (udp (car L)) )
+         (close (car L))
+         (close (cadr L)) ) ) )
