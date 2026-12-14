@@ -193,4 +193,4 @@
                         Val )
                      (setq P (struct (+ P ai_next) 'P)) ) ) ) )
          ((ge0 (%@ "recv" 'N X Buf UDPMAX 0))
-            (plio Buf) ) ) ) )
+            (plio Buf @) ) ) ) )
