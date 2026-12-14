@@ -1168,7 +1168,7 @@
 (de loadCoEnv ((i8* . Crt) Ret2)
    (let Crt: (coroutine (set $Current Crt))
       (memcpy (env) (Crt: (env)) (env T) T)
-      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+      (set $StkLimit (ofs (Crt: lim) (stkMargin (val $StkSize))))
       (getCrtEnv (Crt:))
       (set $At (Crt: at))
       (Crt: at 0)  # Running
@@ -1202,7 +1202,7 @@
          $Make 0
          $Yoke 0
          $Current (Dst:)
-         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 4)) )
+         $StkLimit (ofs (Dst: lim) (stkMargin (val $StkSize))) )
       (when (symb? Tag)
          (put Tag ZERO (| (i64 (Dst:)) 2)) )
       (set $Ret (run X)  $Ret2 0)
