@@ -246,6 +246,8 @@
 (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
 (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
    (test (** 2 61) (%@ "llabs" 'N (- (** 2 61)))) )
+(test -9223372036854775807 (%@ "strtoll" 'N "-9223372036854775807" 0 10))
+(test -5 (%@ "strtol" 'L "-5" 0 10))
 (for F
    '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
       "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
