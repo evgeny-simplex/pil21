@@ -476,9 +476,7 @@ box64 eval run)
    (let M (+ (shr Siz 6) 4096)
       (if (> M (shr Siz 1)) (shr Siz 1) M) ) )
 
-(inline bufChk (Exe N)
-   (when (> (+ (i64 (val $StkLimit)) N) (i64 (stack)))
-      (stkErr Exe) ) )
+(de i64 bufChk (any i64))
 
 (inline sigChk (Exe)
    (when (volatile $Signal)

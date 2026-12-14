@@ -994,6 +994,7 @@
             (inc 'Len 20)
             (setq N (val (big N))) ) )  # Add length of 'digit'
       (setq Len (/ Len 18))  # Divide by 18 (rounded), word count
+      (bufChk 0 (* 16 Len))
       (let (Acc (b64 Len)  TopA Acc)
          # Build BCD
          (let (Inc (b64 Len)  TopI Inc)

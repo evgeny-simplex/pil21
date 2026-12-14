@@ -361,6 +361,11 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       ($ "Stack overflow")
       null ) )
 
+(de i64 bufChk (Exe (i64 . N))
+   (when (> (+ (i64 (val $StkLimit)) N) (i64 (stack)))
+      (stkErr Exe) )
+   N )
+
 (de NIL argErr (Exe X)
    (err Exe X ($ "Bad argument") null) )
 
@@ -531,7 +536,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de _Prompt (Exe)
    (let (X (cdr Exe)  Nm (xName (evSym X)))
       (prog2
-         (set $LinePrmt (set $ContPrmt (bufString Nm (b8 (bufSize Nm)))))
+         (set $LinePrmt (set $ContPrmt (bufString Nm (b8 (bufChk Exe (bufSize Nm))))))
          (run (cdr X))
          (set $LinePrmt (set $ContPrmt null)) ) ) )
 
@@ -771,7 +776,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
 (de i1 sharedLib (Sym)
    (let
       (Nm (xName Sym)
-         S (bufString Nm (b8 (bufSize Nm)))
+         S (bufString Nm (b8 (bufChk 0 (bufSize Nm))))
          P (strchr S (char ":")) )
       (and
          P
@@ -779,7 +784,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          (val 2 P)
          (let N (val $PilLen)
             (set P 0)
-            (let (Len (strlen S)  Q (b8 (+ N Len (+ 4 3 1))))
+            (let (Len (strlen S)  Q (b8 (bufChk 0 (+ N Len (+ 4 3 1)))))
                (if (strchr S (char "/"))
                   (strcpy Q S)
                   (when N
@@ -1060,7 +1065,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (let
       (X (cdr Exe)
          Nm (xName (evSym X))
-         Msg (bufString Nm (b8 (bufSize Nm))) )
+         Msg (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
       (err 0
          (if (atom (shift X))
             0
@@ -1073,13 +1078,13 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (let
       (X (cdr Exe)
          Nm (xName (evSym X))
-         S (bufString Nm (b8 (bufSize Nm))) )
+         S (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
       (if (atom (shift X))
          (mkStr (getenv S))
          (let (Y (evSym X)  Nm2 (xName Y))
             (if
                (setenv S
-                  (bufString Nm2 (b8 (bufSize Nm2)))
+                  (bufString Nm2 (b8 (bufChk Exe (bufSize Nm2))))
                   1 )
                $Nil
                Y ) ) ) ) )
@@ -1098,7 +1103,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          P (getcwd null 0) )
       (if P
          (prog1
-            (if (lt0 (chdir (dirString Nm (b8 (pathSize Nm)))))
+            (if (lt0 (chdir (dirString Nm (b8 (bufChk Exe (pathSize Nm))))))
                $Nil
                (mkStr P) )
             (free P) )
@@ -1146,7 +1151,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             $T )
          (T
             (let Nm (xName (xSym X))
-               (if (reopenTty (bufString Nm (b8 (bufSize Nm))))
+               (if (reopenTty (bufString Nm (b8 (bufChk Exe (bufSize Nm)))))
                   (let
                      (In: (inFile (val (val $InFiles)))  # Stdin
                         Out: (outFile (val 2 (val $OutFiles))) )  # Stdout
@@ -1173,7 +1178,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       (if
          (getDir
             (let Nm (xName (evSym X))
-               (dirString Nm (b8 (pathSize Nm))) ) )
+               (dirString Nm (b8 (bufChk Exe (pathSize Nm)))) ) )
          (let (P @  F (eval (car (shift X))))
             (when (nil? F)
                (while (== (val P) (char "."))
@@ -1197,7 +1202,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (fileInfo
                (nil? (eval (car (shift X))))
                (== ZERO @)
-               (dirString Nm (b8 (pathSize Nm)))
+               (dirString Nm (b8 (bufChk Exe (pathSize Nm))))
                Size ) )
          $Nil
          (let N @
@@ -1459,7 +1464,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                ((pair Fun) (argErr Exe Fun))
                (T
                   (let Nm (xName Fun)
-                     (unless (ffiPrep Lib (bufString Nm (b8 (bufSize Nm))) Args)
+                     (unless (ffiPrep Lib (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) Args)
                         (err Exe 0 ($ "Bad ffi") null) )
                      (set Fun (box64 (i64 @)))
                      @ ) ) )
@@ -1535,7 +1540,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                (set Y ZERO)
                null )  # RTLD_DEFAULT
             (T
-               (unless (dlOpen (pathString @ (b8 (pathSize @))))
+               (unless (dlOpen (pathString @ (b8 (bufChk Exe (pathSize @)))))
                   (err Exe Y ($ "[DLL] %s") (dlerror)) )
                (set Y (box64 (i64 @)))
                @ ) )
@@ -1835,7 +1840,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (clear_history)
             (while (pair Z)
                (let (Nm (xName (xSym (++ Z)))  Stk (stack))
-                  (add_history (bufString Nm (b8 (bufSize Nm))) )
+                  (add_history (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
                   (stack Stk) ) )
             Y ) ) ) )
 
@@ -2021,7 +2026,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
                   (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
                   (print E)
                   (let Nm (name (val (tail (endString))))
-                     (any (strdup (bufString Nm (b8 (bufSize Nm))))) ) ) )
+                     (any (strdup (bufString Nm (b8 (bufChk 0 (bufSize Nm)))))) ) ) )
             (T  # 3: reflect
                (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
       (longjmp SoRst 1) ) )
