@@ -169,6 +169,13 @@
 (test (1 8)
    (let (((A . NIL) NIL NIL D) '((1 2 3) (4 5 6) 7 8 9))
       (list A D) ) )
+(for E
+   '((let ((A (B . T)) (1 2)) A)
+      (let ((A T) (1 2)) A)
+      (let ((A 7) (1 2)) A) )
+   (let S (sym E)
+      (test T (bool (catch '("Protected" "Variable expected") (eval E))))
+      (test S (sym E)) ) )
 
 ### and ###
 (test 7 (and T 123 7))
