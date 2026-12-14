@@ -1,0 +1,12 @@
+diff --git a/src/io.l b/src/io.l
+index 4560465fe084dc78d24dc9e0b548aca652cb9a0f..8e8a92a340177d0da58a1ac7bf7d57f5edeb850b 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -279,6 +279,7 @@ selectErr)
+    (case (call $GetBin)
+       (NIX $Nil)  # NIL
+       (BEG
++         (stkChk 0)
+          (ifn (binRead)
+             0
+             (let (X (cons @ $Nil)  R (save X))

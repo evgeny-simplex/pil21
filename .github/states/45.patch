@@ -1,0 +1,17 @@
+diff --git a/src/flow.l b/src/flow.l
+index 7d93d93283f27a23d70abe8351ced860b114438a..ade83a30b9a0d0db37193abc5bdfae8ec9c5301c 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1311,6 +1311,12 @@
+                                  (unless (== Tag ((coroutine Crt) tag))
+                                     (coErr Exe Tag) )
+                                  (: 1
++                                    (let P ((coroutine Crt) (env $CtlFrames i8*))
++                                       (while (and P (<> P ((coroutine Crt) ctl)))
++                                          (let Ctl: (ctFrame P)
++                                             (when (ge0 (Ctl: fd))
++                                                (close @) )
++                                             (setq P (Ctl: link)) ) ) )
+                                     (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
+                                        (while (and P (<> P ((coroutine Crt) err)))
+                                           (let Err: (ctFrame P)

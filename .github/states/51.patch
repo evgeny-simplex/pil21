@@ -1,0 +1,13 @@
+diff --git a/src/io.l b/src/io.l
+index 66fb47884ffa836c771b71158d3ff82f615a510d..689ac337bef88ebb81711491cd4a5c65ff5ad417 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -2644,7 +2644,7 @@ selectErr)
+                   (binPrint Y)
+                   (cnt (- (val $Ptr) P)) )
+                (set $GetBin (fun (i32) getPlio))
+-               (binRead) )
++               (if (binRead) @ $Nil) )
+             (set $Ptr Ptr  $End End) ) ) ) )
+ 
+ # (rd ['sym]) -> any
