@@ -666,6 +666,8 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
          p->args[i] = &ffi_type_slong;
       else if (sym(x) || car(x) == (uint64_t)(SymTab + T))
          p->args[i] = sym(x)? &ffi_type_pointer : &ffi_type_uint64;
+      else if (cdr(x) == (uint64_t)(SymTab + N))
+         p->args[i] = &ffi_type_sint64;
       else if (cnt(cdr(x)))
          p->args[i] = (cdr(x) & 8)? &ffi_type_float : &ffi_type_double;
       else
@@ -700,7 +702,9 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
       }
       else if (car(x) == (uint64_t)(SymTab + T))  // Direct Lisp value
          value[i] = cdr(x);
-      else if (cnt(y = cdr(x))) {  // Fixpoint
+      else if ((y = cdr(x)) == (uint64_t)(SymTab + N))
+         value[i] = number(car(x));
+      else if (cnt(y)) {  // Fixpoint
          if (y & 8)
             bufFloat(car(x), y >> 4, (float*)&value[i]);
          else
@@ -733,7 +737,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
    ffi_call(&p->cif, p->fun, &rc, ptr);
    for (i = 0;  i < nargs;  ++i, lst = cdr(lst)) {
       x = car(lst);
-      if (!atom(x)  &&  !num(y = cdr(x))  &&  (z = car(x)) != (uint64_t)(SymTab + Nil)  &&  z != (uint64_t)(SymTab + T))
+      if (!atom(x)  &&  !atom(y = cdr(x))  &&  (z = car(x)) != (uint64_t)(SymTab + Nil)  &&  z != (uint64_t)(SymTab + T))
          set(z, natRetBuf(cdr(car(y)), (char**)&value[i]));
    }
    return p->cif.rtype == &ffi_type_slong? (long)rc : rc;
