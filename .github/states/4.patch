@@ -1,5 +1,5 @@
 diff --git a/src/dec.l b/src/dec.l
-index 88ae19510d093abefe16538ff6f80883d5c624bf..a49752c0fd43beae65c537aa22e8b0ec719ff01e 100644
+index 88ae19510d093abefe16538ff6f80883d5c624bf..2e0d66715730e97ac70b05108543b2206f0d4330 100644
 --- a/src/dec.l
 +++ b/src/dec.l
 @@ -292,7 +292,10 @@ socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
@@ -9,13 +9,13 @@ index 88ae19510d093abefe16538ff6f80883d5c624bf..a49752c0fd43beae65c537aa22e8b0ec
 -(local) (dlOpen ffiPrep ffiCall)
 +(local) (LongSize PtrSize dlOpen ffiPrep ffiCall)
 +
-+(var LongSize i32 NIL)  # sizeof(long)
-+(var PtrSize i32 NIL)  # sizeof(void*)
++(var LongSize i32 NIL)
++(var PtrSize i32 NIL)
  
  (de T i8* dlOpen (i8*))
  (de T i8* ffiPrep (i8* i8* i64))
 diff --git a/src/lib.c b/src/lib.c
-index 2c9f1976ed006d4e362c74dc7c5887bf15866004..b77ae2406b61321e9d6c0cae319b1dac8e826617 100644
+index 8aa66b7c407c75a9ba8ff36863469a01837abfdc..07cf8e54d82b505ad1bc5ed672c55ade6e5f4966 100644
 --- a/src/lib.c
 +++ b/src/lib.c
 @@ -624,6 +624,9 @@ typedef struct ffi {
@@ -29,7 +29,7 @@ index 2c9f1976ed006d4e362c74dc7c5887bf15866004..b77ae2406b61321e9d6c0cae319b1dac
     return dlopen(lib, RTLD_LAZY | RTLD_GLOBAL);
  }
 diff --git a/src/main.l b/src/main.l
-index 66e7036c3bd0c57b68e435b4b99fe596025389ff..9ea63b569b8ccc5b5cfd8c1000b0e57cef3dfa39 100644
+index eda68d79b20a6572ca8229c6d9b72d6c12b40194..d1cf1d426e4a906aa837934178618ef6d3642355 100644
 --- a/src/main.l
 +++ b/src/main.l
 @@ -1378,14 +1378,28 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
@@ -55,7 +55,7 @@ index 66e7036c3bd0c57b68e435b4b99fe596025389ff..9ea63b569b8ccc5b5cfd8c1000b0e57c
 +               (let P (i64* (val Ptr))
 +                  (set Ptr (i8* (inc P)))
 +                  (val P) ) ) ) )
-+      ((== Spec $L)  # 'L' Long (signed 64 bit)
++      ((== Spec $Q)
           (let P (i64* (val Ptr))
              (set Ptr (i8* (inc P)))
              (box (val P)) ) )

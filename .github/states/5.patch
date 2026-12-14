@@ -1,19 +1,19 @@
 diff --git a/test/src/main.l b/test/src/main.l
-index 175e2a451ac93971aacb2d11d994bd7f9278c374..21314f548670bb8aaca08c437c0d6c10c1e89295 100644
+index 79162cff329f85feb7540a5488f00463c87f179f..7de204db6e94e6b4f0a3daa9128555f4958e803d 100644
 --- a/test/src/main.l
 +++ b/test/src/main.l
 @@ -257,6 +257,14 @@
        (test 4294967295 (struct P 'P))
        (struct P NIL (-5 . 8))
-       (test -5 (struct P 'L)) ) )
+       (test -5 (struct P 'Q)) ) )
 +(buf P 16
 +   (struct P NIL (0 . 8) (0 . 8))
 +   (struct P NIL (-5 . N) (7 . N))
 +   (test (-5 7) (struct P '(N N)))
 +   (struct P NIL (4294967295 . P) (1 . P))
 +   (test (4294967295 1) (struct P '(P P)))
-+   (struct P NIL (cons (** 2 62) 'L) (-7 . L))
-+   (test (list (** 2 62) -7) (struct P '(L L))) )
++   (struct P NIL (cons (** 2 62) 'Q) (-7 . Q))
++   (test (list (** 2 62) -7) (struct P '(Q Q))) )
  (for F
     '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
        "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )

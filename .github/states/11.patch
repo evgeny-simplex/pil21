@@ -14,7 +14,7 @@ index 5315f147ba3d5db1326087668409cd4cc7fe3e69..567251f2255f85462beecfeb583fb87f
           (NIL Val) ) ) )
  
 diff --git a/lib/xxhash.l b/lib/xxhash.l
-index 09a7bd8ebf32c80e35b875df433bc76dfa2f1435..d327c095e3902f3bc56708947cd595aedeef3ae3 100644
+index 09a7bd8ebf32c80e35b875df433bc76dfa2f1435..e508359d897428b0a21e292124e6bed2735039cc 100644
 --- a/lib/xxhash.l
 +++ b/lib/xxhash.l
 @@ -9,4 +9,4 @@
@@ -22,4 +22,4 @@ index 09a7bd8ebf32c80e35b875df433bc76dfa2f1435..d327c095e3902f3bc56708947cd595ae
           (while (gt0 (%@ "read" 'I (fd) Buf 32768))
              (native "libxxhash.so" "XXH64_update" 'I *Xxh64 Buf @) ) ) )
 -   (native "libxxhash.so" "XXH64_digest" 'N *Xxh64) )
-+   (native "libxxhash.so" "XXH64_digest" 'L *Xxh64) )
++   (native "libxxhash.so" "XXH64_digest" 'Q *Xxh64) )

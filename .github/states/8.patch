@@ -1,12 +1,12 @@
 diff --git a/src/lib.c b/src/lib.c
-index b77ae2406b61321e9d6c0cae319b1dac8e826617..e783fdf93598f9b00ea83a8ea86134a910f07dfa 100644
+index 07cf8e54d82b505ad1bc5ed672c55ade6e5f4966..8774b59a1d1bc9360a7bb4c865be32091b420adb 100644
 --- a/src/lib.c
 +++ b/src/lib.c
 @@ -666,6 +666,8 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
           p->args[i] = &ffi_type_slong;
        else if (sym(x) || car(x) == (uint64_t)(SymTab + T))
           p->args[i] = sym(x)? &ffi_type_pointer : &ffi_type_uint64;
-+      else if (cdr(x) == (uint64_t)(SymTab + L))
++      else if (cdr(x) == (uint64_t)(SymTab + Q))
 +         p->args[i] = &ffi_type_sint64;
        else if (cnt(cdr(x)))
           p->args[i] = (cdr(x) & 8)? &ffi_type_float : &ffi_type_double;
@@ -16,7 +16,7 @@ index b77ae2406b61321e9d6c0cae319b1dac8e826617..e783fdf93598f9b00ea83a8ea86134a9
        else if (car(x) == (uint64_t)(SymTab + T))  // Direct Lisp value
           value[i] = cdr(x);
 -      else if (cnt(y = cdr(x))) {  // Fixpoint
-+      else if ((y = cdr(x)) == (uint64_t)(SymTab + L))  // 64-bit number
++      else if ((y = cdr(x)) == (uint64_t)(SymTab + Q))
 +         value[i] = number(car(x));
 +      else if (cnt(y)) {  // Fixpoint
           if (y & 8)
