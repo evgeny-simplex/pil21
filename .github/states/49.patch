@@ -1,5 +1,5 @@
 diff --git a/test/src/flow.l b/test/src/flow.l
-index 36cf6cecb6f34019f397a22a839c12521c0ff278..1d2a6678bce12fcd9c8eb2634356c712061b3c1f 100644
+index 36cf6cecb6f34019f397a22a839c12521c0ff278..4861d9990876a379535f820488fe966def9d4d4f 100644
 --- a/test/src/flow.l
 +++ b/test/src/flow.l
 @@ -589,10 +589,25 @@
@@ -7,7 +7,7 @@ index 36cf6cecb6f34019f397a22a839c12521c0ff278..1d2a6678bce12fcd9c8eb2634356c712
                    (list (pack (need 100000 "x")))
                    (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
 -(for F '(call exec)
-+(for F '(call exec '(@ (in (rest))) '(@ (out (rest))))
++(for F '(call exec '(L (in L)) '(L (out L)))
     (test '("Stack overflow" "Stack overflow" "Stack overflow")
 -      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" F ")") "-bye")
 +      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" (sym F) ")") "-bye")
