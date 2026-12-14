@@ -963,7 +963,7 @@
             (prog1
                (run X)
                (set Y (val P)  $Bind (val 3 P)) ) )
-         (let (P (val $Bind)  Q P)
+         (let (P (val $Bind)  Q P  Bad 0)
             (loop
                (let Z (++ Y)
                   (if (atom Z)  # Single symbol
@@ -978,8 +978,10 @@
                                  (set U Tos)
                                  (setq Tos U) ) )
                            (unless (nil? (car Z))  # Skip NIL
-                              (let S (needChkVar Exe @)
-                                 (set $Bind (setq P (push (val S) S P))) ) )
+                              (let S @
+                                 (if (or (num? S) (and (>= S $Nil) (>= $T S)))
+                                    (setq Bad S)
+                                    (set $Bind (setq P (push (val S) S P))) ) ) )
                            (loop
                               (? (pair (cdr Z))  # Right subtree
                                  (let U Z  # Go right
@@ -987,8 +989,10 @@
                                     (set 2 U Tos)
                                     (setq Tos (| U 8)) ) )
                               (unless (nil? @)  # Dotted structure symbol
-                                 (let S (needChkVar Exe @)
-                                    (set $Bind (setq P (push (val S) S P))) ) )
+                                 (let S @
+                                    (if (or (num? S) (and (>= S $Nil) (>= $T S)))
+                                       (setq Bad S)
+                                       (set $Bind (setq P (push (val S) S P))) ) ) )
                               (loop
                                  (unless Tos
                                     (goto 1) )
@@ -1002,6 +1006,8 @@
                                     (set 2 U Z)
                                     (setq Z U) ) ) ) ) )
                      (: 1
+                        (when Bad
+                           (needChkVar Exe Bad) )
                         (setDestruct Z (eval (car Y))) ) ) )
                (? (atom (shift Y))) )
             (prog1
