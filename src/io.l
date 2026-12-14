@@ -2618,8 +2618,10 @@ selectErr)
 
 (de i32 getPlio ()
    (let P (val $Ptr)
-      (set $Ptr (inc P))
-      (i32 (val P)) ) )
+      (if (== P (val $End))
+         -1
+         (set $Ptr (inc P))
+         (i32 (val P)) ) ) )
 
 (de void putPlio ((i8 . B))
    (let P (val $Ptr)
@@ -2638,14 +2640,16 @@ selectErr)
             $Extn (val $ExtN)  # Set external symbol offset
             $Ptr P )
          (prog1
-            (if (pair X)
+            (if (pair (cdr X))
                (let (N (evCnt Exe X)  Y (eval (car (shift X))))
                   (set
                      $PutBin (fun (void i8) putPlio)
                      $End (ofs P N) )
                   (binPrint Y)
                   (cnt (- (val $Ptr) P)) )
-               (set $GetBin (fun (i32) getPlio))
+               (set
+                  $GetBin (fun (i32) getPlio)
+                  $End (if (pair X) (ofs P (evCnt Exe X)) (i8* null)) )
                (if (binRead) @ $Nil) )
             (set $Ptr Ptr  $End End) ) ) ) )
 
