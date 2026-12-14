@@ -605,10 +605,30 @@
                   (need 10000 "x")
                   (list (pack (need 100000 "x")))
                   (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
-(for F '(call exec)
+(for F '(call exec '(L (in L)) '(L (out L)))
    (test '("Stack overflow" "Stack overflow" "Stack overflow")
-      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" F ")") "-bye")
+      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" (sym F) ")") "-bye")
          (read) ) ) )
+(out (tmp "bufs2.l")
+   (println
+      '(println
+         (co 'tstBufs2
+            (mapcar
+               '((E) (catch '("Stack overflow") (eval E)))
+               (list
+                  (list 'path (pack (need 100000 "x")))
+                  (list 'format (>> -1000000 1))
+                  (list 'native "@" "strlen" ''N (pack (need 100000 "x")))
+                  (list 'native "@" "memset" NIL ''(NIL (100000)) 0 0)
+                  (list 'pool `(tmp "blk") (10)) ) ) ) ) ) )
+(test (need 5 "Stack overflow")
+   (in (list *CMD (tmp "bufs2.l") "-bye")
+      (read) ) )
+(let N (let F (open "/dev/null") (close F) F)
+   (co 'tstPipeBuf
+      (catch '("Stack overflow") (in (list (pack (need 100000 "x")))))
+      (catch '("Stack overflow") (out (list (pack (need 100000 "x"))))) )
+   (test N (let F (open "/dev/null") (close F) F)) )
 
 
 ### kill ###
