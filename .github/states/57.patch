@@ -1,0 +1,40 @@
+diff --git a/src/io.l b/src/io.l
+index 4bee124dc03dbbe1d055548e6722add01b76e864..943caa6d8285006fa2bf589f22c95373cad5a900 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -1116,8 +1116,6 @@ selectErr)
+             (Pfd (b32 2)
+                Av (b8* (inc (length X)))
+                Cmd (xName (xSym (car X))) )
+-            (when (lt0 (pipe Pfd))
+-               (pipeErr Exe) )
+             (set Av (pathString Cmd (b8 (bufChk Exe (pathSize Cmd)))))
+             (let A Av
+                (while (pair (shift X))
+@@ -1125,6 +1123,8 @@ selectErr)
+                      (set (inc 'A)
+                         (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) ) ) )
+                (set (inc 'A) null) )
++            (when (lt0 (pipe Pfd))
++               (pipeErr Exe) )
+             (cond
+                ((lt0 (fork)) (forkErr Exe))
+                ((=0 @)  # In child
+@@ -1184,8 +1184,6 @@ selectErr)
+             (Pfd (b32 2)
+                Av (b8* (inc (length X)))
+                Cmd (xName (xSym (car X))) )
+-            (when (lt0 (pipe Pfd))
+-               (pipeErr Exe) )
+             (set Av (pathString Cmd (b8 (bufChk Exe (pathSize Cmd)))))
+             (let A Av
+                (while (pair (shift X))
+@@ -1193,6 +1191,8 @@ selectErr)
+                      (set (inc 'A)
+                         (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) ) ) )
+                (set (inc 'A) null) )
++            (when (lt0 (pipe Pfd))
++               (pipeErr Exe) )
+             (cond
+                ((lt0 (fork)) (forkErr Exe))
+                ((=0 @)  # In child

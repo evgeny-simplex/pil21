@@ -1,33 +1,70 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  states:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        n: [54, 55, 56, 57, 58, 59]
+        os: [ubuntu-24.04]
+        include:
+          - n: 59
+            os: ubuntu-24.04-arm
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Build on Linux
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
+      - name: Apply states
         run: |
+          for i in $(seq 54 ${{ matrix.n }}); do
+            git apply .github/states/$i.patch
+          done
+      - name: Generate and rebuild
+        run: |
+          make -C src -B base.ll ext.ll ht.ll
+          make -C src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-${{ matrix.os }}-${{ matrix.n }}
+          path: |
+            src/base.ll
+            src/ext.ll
+            src/ht.ll
+            lib/map
+      - name: Test, keeping going after failures
+        run: |
+          ./pil .github/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
+      - name: Test
+        run: ./pil lib/test.l -bye +
+  macos:
+    needs: states
+    if: always()
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply states
+        run: |
+          for i in $(seq 54 59); do
+            git apply .github/states/$i.patch
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated-ubuntu-24.04-59
+          path: gen
+      - name: Build on macOS
+        run: |
+          cp gen/src/base.ll gen/src/ext.ll gen/src/ht.ll src/
+          cp gen/lib/map lib/map
           brew install llvm readline libffi openssl pkgconf
           export PATH="$(brew --prefix llvm)/bin:$PATH"
           touch src/*.ll
           make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
       - name: Test
         run: ./pil lib/test.l -bye +

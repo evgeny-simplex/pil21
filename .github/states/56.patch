@@ -1,0 +1,16 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 2c901605b737ac4e204231bb3e04bee561995f07..40e1aedefb6eda3c0585ef640c948e74bb1c440c 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -618,6 +618,11 @@
+ (test (need 5 "Stack overflow")
+    (in (list *CMD (tmp "bufs2.l") "-bye")
+       (read) ) )
++(let N (let F (open "/dev/null") (close F) F)
++   (co 'tstPipeBuf
++      (catch '("Stack overflow") (in (list (pack (need 100000 "x")))))
++      (catch '("Stack overflow") (out (list (pack (need 100000 "x"))))) )
++   (test N (let F (open "/dev/null") (close F) F)) )
+ 
+ 
+ ### kill ###

@@ -1,0 +1,47 @@
+diff --git a/src/flow.l b/src/flow.l
+index 7c7482aed449af991b3a06e16fc810038ed96054..8ec677751762d00439157e6287955d7ac29e303f 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1314,8 +1314,9 @@
+                                     (let P ((coroutine Crt) (env $CtlFrames i8*))
+                                        (while (and P (<> P ((coroutine Crt) ctl)))
+                                           (let Ctl: (ctFrame P)
+-                                             (when (ge0 (Ctl: fd))
+-                                                (close @) )
++                                             (if (ge0 (Ctl: fd))
++                                                (close @)
++                                                (unLock (- -1 (Ctl: fd)) 0 0) )
+                                              (setq P (Ctl: link)) ) ) )
+                                     (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
+                                        (while (and P (<> P ((coroutine Crt) err)))
+diff --git a/src/io.l b/src/io.l
+index 42a218837e79a75d998764417b6a9dd7447837c1..4bee124dc03dbbe1d055548e6722add01b76e864 100644
+--- a/src/io.l
++++ b/src/io.l
+@@ -752,7 +752,7 @@ selectErr)
+    (let Ct: (ctFrame (val $CtlFrames))
+       (if (ge0 (Ct: fd))
+          (close @)
+-         (unLock (currFd 0) 0 0) )
++         (unLock (- -1 (Ct: fd)) 0 0) )
+       (set $CtlFrames (Ct: link)) ) )
+ 
+ # (path 'any) -> sym
+@@ -1236,11 +1236,13 @@ selectErr)
+    (let Ct: (ctFrame Ct)
+       (cond
+          ((nil? (needSymb Exe X))
+-            (Ct: fd -1)
+-            (rdLockWait (currFd Exe) 0) )
++            (let Fd (currFd Exe)
++               (Ct: fd (- -1 Fd))
++               (rdLockWait Fd 0) ) )
+          ((t? X)
+-            (Ct: fd -1)
+-            (wrLockWait (currFd Exe) 0) )
++            (let Fd (currFd Exe)
++               (Ct: fd (- -1 Fd))
++               (wrLockWait Fd 0) ) )
+          (T
+             (let
+                (Nm (xName X)

@@ -1,0 +1,84 @@
+diff --git a/src/dec.l b/src/dec.l
+index c06ce0e7dcc65ed600c3085df349f51602bf25c9..43149ec6c9d97ac0910d45140525bf4e1ebbefc2 100644
+--- a/src/dec.l
++++ b/src/dec.l
+@@ -463,12 +463,16 @@ box64 eval run)
+             (and (pair X) (evList X)) ) ) ) )
+ 
+ # Runtime checks
+-(local) (stkChk bufChk sigChk)
++(local) (stkChk stkMargin bufChk sigChk)
+ 
+ (inline stkChk (Exe)
+    (when (> (val $StkLimit) (stack))
+       (stkErr Exe) ) )
+ 
++(inline stkMargin (Siz)
++   (let M (+ (shr Siz 6) 4096)
++      (if (> M (shr Siz 1)) (shr Siz 1) M) ) )
++
+ (de i64 bufChk (any i64))
+ 
+ (inline sigChk (Exe)
+diff --git a/src/flow.l b/src/flow.l
+index 8ec677751762d00439157e6287955d7ac29e303f..8f5eec1f202f7a2c6def819be3d122bbf69050c6 100644
+--- a/src/flow.l
++++ b/src/flow.l
+@@ -1174,7 +1174,7 @@
+ (de loadCoEnv ((i8* . Crt) Ret2)
+    (let Crt: (coroutine (set $Current Crt))
+       (memcpy (env) (Crt: (env)) (env T) T)
+-      (set $StkLimit (ofs (Crt: lim) (+ (shr (val $StkSize) 6) 4096)))
++      (set $StkLimit (ofs (Crt: lim) (stkMargin (val $StkSize))))
+       (getCrtEnv (Crt:))
+       (set $At (Crt: at))
+       (Crt: at 0)  # Running
+@@ -1208,7 +1208,7 @@
+          $Make 0
+          $Yoke 0
+          $Current (Dst:)
+-         $StkLimit (ofs (Dst: lim) (+ (shr (val $StkSize) 6) 4096)) )
++         $StkLimit (ofs (Dst: lim) (stkMargin (val $StkSize))) )
+       (when (symb? Tag)
+          (put Tag ZERO (| (i64 (Dst:)) 2)) )
+       (set $Ret (run X)  $Ret2 0)
+diff --git a/src/main.l b/src/main.l
+index a3b7894c958f048830b5de877528bb3efbaa0094..10c435b096c64cdba633c0bc111f7094beda6488 100644
+--- a/src/main.l
++++ b/src/main.l
+@@ -104,7 +104,7 @@ _getStdin _putStdout)
+                (unless (== Src Dst)
+                   (stop Src)
+                   (let Crt: (coroutine (set $Current Dst))
+-                     (set $StkLimit (ofs (Crt: lim) (+ (shr (val $StkSize) 6) 4096)))
++                     (set $StkLimit (ofs (Crt: lim) (stkMargin (val $StkSize))))
+                      (set $At (Crt: at))
+                      (Crt: at 0) ) ) )  # Running
+             (getCaEnv (Ca:))
+@@ -129,7 +129,7 @@ _getStdin _putStdout)
+          (unless (== Src Dst)
+             (stop Src)
+             (let Crt: (coroutine (set $Current Dst))
+-               (set $StkLimit (ofs (Crt: lim) (+ (shr (val $StkSize) 6) 4096)))
++               (set $StkLimit (ofs (Crt: lim) (stkMargin (val $StkSize))))
+                (getCrtEnv (Crt:))
+                (set $At (Crt: at))
+                (Crt: at 0) ) ) ) ) )  # Running
+@@ -288,7 +288,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+                               (unless (val $StkLimit)
+                                  (set $StkLimit
+                                     (if (val $Current)
+-                                       (ofs ((coroutine @) lim) (+ (shr (val $StkSize) 6) 4096))
++                                       (ofs ((coroutine @) lim) (stkMargin (val $StkSize)))
+                                        (val $SysStkLimit) ) ) )
+                               (unwind (Ca:))
+                               (set $Ret
+@@ -1985,7 +1985,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
+    (if (setjmp SoRst)
+       YES
+       (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
+-      (set $StkLimit (set $SysStkLimit (ofs Stk (+ (shr Siz 6) 4096))))
++      (set $StkLimit (set $SysStkLimit (ofs Stk (stkMargin Siz))))
+       (init Ac Av)
+       (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
+       (pushOutFile

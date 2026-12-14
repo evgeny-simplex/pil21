@@ -1,0 +1,14 @@
+diff --git a/test/src/flow.l b/test/src/flow.l
+index 40e1aedefb6eda3c0585ef640c948e74bb1c440c..e54e093e6e35e5493db14c777712dc5d20577832 100644
+--- a/test/src/flow.l
++++ b/test/src/flow.l
+@@ -672,6 +672,9 @@
+             "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
+             "-bye" )
+          (read) ) ) )
++(test 'done
++   (in (list *CMD "-stack 4" "-println (co 'tstS4 (let F '(() 'done) (F)))" "-bye")
++      (read) ) )
+ 
+ 
+ ### this ###
