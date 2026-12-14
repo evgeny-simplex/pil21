@@ -193,8 +193,8 @@
          (while (pair L)
             (needCnt Exe (++ L))
             (inc 'Len) ) )
+      (bufChk Exe (* 8 Len))
       (let Arr (b64 Len)
-         (stkChk Exe)
          (let I 0
             (loop
                (set (ofs Arr I) (int (++ Lst)))

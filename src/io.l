@@ -758,7 +758,7 @@ selectErr)
 # (path 'any) -> sym
 (de _Path (Exe)
    (let Nm (xName (evSym (cdr Exe)))
-      (mkStr (pathString Nm (b8 (pathSize Nm)))) ) )
+      (mkStr (pathString Nm (b8 (bufChk Exe (pathSize Nm))))) ) )
 
 (local) (pollfd hasData inReady getBlk waitFd)
 
@@ -1102,7 +1102,7 @@ selectErr)
       ((sym? X)
          (let
             (Nm (xName X)
-               S (pathString Nm (b8 (pathSize Nm)))
+               S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
                Fd T )
             (while (lt0 (setq Fd (openRd S)))
                (unless (== (gErrno) EINTR)
@@ -1111,18 +1111,19 @@ selectErr)
             (closeOnExec Exe Fd)
             (pushInFile Io (initInFile Fd (strdup S)) 1) ) )
       (T  # Pipe
+         (bufChk Exe (* 8 (inc (length X))))
          (let
             (Pfd (b32 2)
                Av (b8* (inc (length X)))
                Cmd (xName (xSym (car X))) )
             (when (lt0 (pipe Pfd))
                (pipeErr Exe) )
-            (set Av (pathString Cmd (b8 (pathSize Cmd))))
+            (set Av (pathString Cmd (b8 (bufChk Exe (pathSize Cmd)))))
             (let A Av
                (while (pair (shift X))
                   (let Nm (xName (xSym (car X)))
                      (set (inc 'A)
-                        (bufString Nm (b8 (bufSize Nm))) ) ) )
+                        (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) ) ) )
                (set (inc 'A) null) )
             (cond
                ((lt0 (fork)) (forkErr Exe))
@@ -1166,7 +1167,7 @@ selectErr)
       ((sym? X)
          (let
             (Nm (xName X)
-               S (pathString Nm (b8 (pathSize Nm)))
+               S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
                Flg (== (val S) (char "+"))
                Fd T )
             (when Flg
@@ -1178,18 +1179,19 @@ selectErr)
             (closeOnExec Exe Fd)
             (pushOutFile Io (initOutFile Fd) 1) ) )
       (T  # Pipe
+         (bufChk Exe (* 8 (inc (length X))))
          (let
             (Pfd (b32 2)
                Av (b8* (inc (length X)))
                Cmd (xName (xSym (car X))) )
             (when (lt0 (pipe Pfd))
                (pipeErr Exe) )
-            (set Av (pathString Cmd (b8 (pathSize Cmd))))
+            (set Av (pathString Cmd (b8 (bufChk Exe (pathSize Cmd)))))
             (let A Av
                (while (pair (shift X))
                   (let Nm (xName (xSym (car X)))
                      (set (inc 'A)
-                        (bufString Nm (b8 (bufSize Nm))) ) ) )
+                        (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) ) ) )
                (set (inc 'A) null) )
             (cond
                ((lt0 (fork)) (forkErr Exe))
@@ -1216,7 +1218,7 @@ selectErr)
             (dup ((outFile (val $OutFile)) fd))
             (let
                (Nm (xName X)
-                  S (pathString Nm (b8 (pathSize Nm)))
+                  S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
                   Flg (== (val S) (char "+")) )
                (when Flg
                   (setq S (ofs S 1)) )
@@ -1242,7 +1244,7 @@ selectErr)
          (T
             (let
                (Nm (xName X)
-                  S (pathString Nm (b8 (pathSize Nm)))
+                  S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
                   Flg (== (val S) (char "+")) )
                (when Flg
                   (setq S (ofs S 1)) )
@@ -1684,7 +1686,7 @@ selectErr)
          (T
             (let
                (Nm (xName Set)
-                  S (bufString Nm (b8 (bufSize Nm))) )
+                  S (bufString Nm (b8 (bufChk 0 (bufSize Nm)))) )
                (if
                   (or
                      (== C (char "+"))
@@ -1826,7 +1828,7 @@ selectErr)
          L
          (link
             (push Y NIL 0  # [sym link ix str]
-               (any (bufString Nm (b8 (bufSize Nm)))) ) )
+               (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) )
          P L )
       (while (pair (shift X))
          (setq
@@ -1835,7 +1837,7 @@ selectErr)
             L
             (link
                (push Y NIL 0  # [sym link ix str]
-                  (any (bufString Nm (b8 (bufSize Nm)))) ) ) )
+                  (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) ) )
          (inc 'N) )
       (unless (val $Chr)
          (call $Get) )
@@ -1866,7 +1868,7 @@ selectErr)
    (let
       (X (cdr Exe)
          Nm (xName (evSym X))
-         S (bufString Nm (b8 (bufSize Nm))) )
+         S (bufString Nm (b8 (bufChk Exe (bufSize Nm)))) )
       (let C (if (val $Chr) @ (call $Get))
          (cond
             ((or (lt0 C) (strchr S C))
@@ -2219,7 +2221,7 @@ selectErr)
    (let
       (X (cdr Exe)
          Nm (xName (evSym X))
-         S (pathString Nm (b8 (pathSize Nm)))
+         S (pathString Nm (b8 (bufChk Exe (pathSize Nm))))
          Flg (nil? (eval (cadr X))) )
       (loop
          (? (ge0 (if Flg (openRdWrCreate S) (openRd S)))
@@ -2276,7 +2278,7 @@ selectErr)
                   L
                   (link
                      (push Y NIL 0  # [sym link ix str]
-                        (any (bufString Nm (b8 (bufSize Nm)))) ) )
+                        (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) )
                   P L )
                (while (pair X)
                   (setq
@@ -2285,7 +2287,7 @@ selectErr)
                      L
                      (link
                         (push Y NIL 0  # [sym link ix str]
-                           (any (bufString Nm (b8 (bufSize Nm)))) ) ) )
+                           (any (bufString Nm (b8 (bufChk Exe (bufSize Nm))))) ) ) )
                   (inc 'N) )
                (unless (val $Chr)
                   (call $Get) )

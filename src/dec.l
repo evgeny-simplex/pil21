@@ -469,9 +469,7 @@ box64 eval run)
    (when (> (val $StkLimit) (stack))
       (stkErr Exe) ) )
 
-(inline bufChk (Exe N)
-   (when (> (ofs (val $StkLimit) N) (stack))
-      (stkErr Exe) ) )
+(de i64 bufChk (any i64))
 
 (inline sigChk (Exe)
    (when (volatile $Signal)
