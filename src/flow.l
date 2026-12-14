@@ -1311,6 +1311,12 @@
                                  (unless (== Tag ((coroutine Crt) tag))
                                     (coErr Exe Tag) )
                                  (: 1
+                                    (let P ((coroutine Crt) (env $CtlFrames i8*))
+                                       (while (and P (<> P ((coroutine Crt) ctl)))
+                                          (let Ctl: (ctFrame P)
+                                             (when (ge0 (Ctl: fd))
+                                                (close @) )
+                                             (setq P (Ctl: link)) ) ) )
                                     (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
                                        (while (and P (<> P ((coroutine Crt) err)))
                                           (let Err: (ctFrame P)
