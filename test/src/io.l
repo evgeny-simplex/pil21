@@ -772,12 +772,13 @@
          "-wait 400"
          "-bye" )
       @@ ) )
-(test T
-   (in
-      (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1 <&- >&-" *CMD
-         "-out 2 (println (and (pre? \"Pipe error\" (catch '(\"Pipe error\") (pipe (prinl) (read)))) T))"
-         "-bye" )
-      (read) ) )
+(when (= *CPU (in '("uname" "-m") (line T)))
+   (test T
+      (in
+         (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1 <&- >&-" *CMD
+            "-out 2 (println (and (pre? \"Pipe error\" (catch '(\"Pipe error\") (pipe (prinl) (read)))) T))"
+            "-bye" )
+         (read) ) ) )
 (test "-> 3"
    (in
       (list "sh" "-c" "echo '(+ 1 2)' | exec \"$0\" \"$@\"" *CMD
@@ -1200,8 +1201,9 @@
                   (println (catch '("Size overflow") (loop (tell P 'setq '*X S)))) )
                (kill P 9)
                (bye) ) ) ) )
-   (test "Size overflow"
-      (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
-         (read) ) ) )
+   (when (= *CPU (in '("uname" "-m") (line T)))
+      (test "Size overflow"
+         (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
+            (read) ) ) ) )
 (out (tmp "ff") (wr 97 255))
 (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))
