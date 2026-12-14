@@ -1,19 +1,41 @@
 name: test
 
-on: [push]
+on: [push, pull_request]
 
 jobs:
-  armv7:
+  test:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - kind: script
-            var: base
-            file: stk2
-          - kind: script
-            var: base
-            file: stk3
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          make -C src
+      - name: Build on macOS
+        if: runner.os == 'macOS'
+        run: |
+          brew install llvm readline libffi openssl pkgconf
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          touch src/*.ll
+          make -C src -f Makefile.macos CC=clang
+      - name: Generated files match the sources
+        if: runner.os == 'Linux'
+        run: |
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: Test
+        run: ./pil lib/test.l -bye +
+      - name: Declarations match the C prototypes
+        if: runner.os == 'Linux'
+        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
+
+  armv7:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -34,16 +56,29 @@ jobs:
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Variant
-        if: matrix.var != 'base'
-        run: git apply .github/var-${{ matrix.var }}.patch
       - name: Build for armv7
+        id: build
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-      - name: Script
-        timeout-minutes: 20
+          file bin/picolisp lib/ext.so lib/ht.so
+          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
+      - name: Declarations match the C prototypes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
+      - name: Test under qemu-arm
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 5
+        run: ./pil lib/test.l -bye +
+      - name: The armv7 interpreter generates the committed files
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          start=$(date +%s)
-          ./pil .github/${{ matrix.file }}.l + 2>&1 | cat -A | cut -c 1-300
-          echo "seconds: $(( $(date +%s) - start ))"
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: Shared library for armv7
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
+             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
+          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'

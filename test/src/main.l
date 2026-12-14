@@ -868,8 +868,13 @@
 (test NIL (cd "/nonexistent"))
 (test "Can't fork"
    (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-         "-prin (catch '(\"Can't fork\") (ctty))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (ctty))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+            "-prin (catch '(\"Can't fork\") (ctty))" "-bye" ) )
       (line T) ) )
 (test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))
 (test 0
@@ -943,7 +948,7 @@
 
 
 ### shared library ###
-(when (= *OS "Linux")
+(when (and (= *OS "Linux") (= *CPU (in '("uname" "-m") (line T))))
    (call "make" "-s" "-C" "src" "../lib/picolisp.so")
    (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
    (de tstSo (Exp)

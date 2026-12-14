@@ -901,14 +901,19 @@
 (for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")
    (test "Can't fork"
       (pipe
-         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-            (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" )
+         (if (= *OS "Linux")
+            (call *CMD
+               "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+               (pack "-prin (catch '(\"Can't fork\") " C ")")
+               "-bye" )
+            (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+               (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" ) )
          (line T) ) ) )
 
 
 ### injected OS failures ###
 (when (= *OS "Linux")
-   (call "cc" "-shared" "-fPIC" "-o" (tmp "fail.so") (pack *PWD "/test/fail.c"))
+   (call "sh" "-c" "exec ${CC:-cc} -shared -fPIC -o \"$0\" \"$1\"" (tmp "fail.so") (pack *PWD "/test/fail.c"))
    (out (tmp "osf") (prinl "abc"))
    (setq *TstFail
       '(de tstFail (Fun Fd Err Skip Cnt . Prg)
