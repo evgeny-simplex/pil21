@@ -51,7 +51,7 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           file bin/picolisp lib/ext.so lib/ht.so
           grep -a '^long' lib/sysdefs
-          ./pil -'(prinl (in (list "readlink" (pack "/proc/" *Pid "/exe")) (line T)) " " *CPU " " (in (quote ("uname" "-m")) (line T)))' -bye
+          ./pil -'(prinl (in (list "readlink" (pack "/proc/" *Pid "/exe")) (line T)) " " *CPU " " (in (list "uname" "-m") (line T)))' -bye
       - name: Test natively, keeping going after failures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 10
