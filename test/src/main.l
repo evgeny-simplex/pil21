@@ -244,6 +244,7 @@
 (test 2000 (%@ "sqrtf" -1000 (4000 . -1000)))
 (test "ä" (buf P 2 (byte P 195) (byte (inc P) 164) (struct P 'C)))
 (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
+(test "Bad result spec" (catch '("Bad result spec") (%@ "labs" 'L -7)))
 (test (** 2 61) (%@ "llabs" 'N (cons (- (** 2 61)) 'N)))
 (test -9223372036854775807 (%@ "strtoll" 'N "-9223372036854775807" 0 10))
 (test -5 (%@ "strtol" 'L "-5" 0 10))
