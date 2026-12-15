@@ -485,8 +485,8 @@ href="refA.html#adr">adr</a></code>.
 -> 0
 : (native "@" "strdup" 'S P)           # Read bytes as string
 -> "ABC"
-: (native "@" "free" 'P P)             # Free buffer
--> 0
+: (native "@" "free" NIL P)             # Free buffer
+-> NIL
 </pre></dd>
 
 <dt><a id="bytes"><code>(bytes 'any) -> cnt</code></a></dt>
