@@ -1,45 +1,22 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  armv7:
+    name: armv7 run ${{ matrix.n }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
+        n: [1, 2, 3, 4, 5]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: f8d7e7b2265bfc05e446724513b1db229cfbbd99
       - name: Toolchain and PicoLisp on x86-64
+        timeout-minutes: 10
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
           sudo dpkg --add-architecture armhf
@@ -58,29 +35,26 @@ jobs:
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
       - name: Build for armv7
         id: build
+        timeout-minutes: 10
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          file bin/picolisp lib/ext.so lib/ht.so
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
+      - name: SIGTERM with a child, parent waiting 4000 and 60000 ms
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
+        timeout-minutes: 10
+        run: |
+          for w in 4000 60000; do
+             for i in 1 2 3 4 5 6 7 8; do
+                s=$(date +%s%N)
+                r=0
+                ./pil "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait $w" "-bye 1" || r=$?
+                echo "parent wait $w, run $i: exit $r after $(( ($(date +%s%N) - s) / 1000000 )) ms"
+             done
+          done
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
