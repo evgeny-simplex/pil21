@@ -178,7 +178,6 @@ atoms
    I     int         # Integer (signed 32 bit)
    U     unsigned    # Unsigned integer (32 bit)
    N     int64_t     # Number (signed 64 bit)
-   L     long        # Long (signed, 32 or 64 bit as C long)
    P     void*       # Pointer (unsigned, 32 or 64 bit)
    S     string      # String (UTF-8)
   -1.0   float       # Scaled fixpoint number
@@ -190,9 +189,9 @@ atoms
 structures, e.g.
 
 <pre>
-   (L . 4)        # long[4];           -> (1 2 3 4)
-   (L (C . 4))    # {long; char[4];}   -> (1234 ("a" "b" "c" NIL))
-   (L (B . 7))    # {long; byte[7];}   -> (1234 (1 2 3 4 5 6 7))
+   (N . 4)        # int64_t[4];         -> (1 2 3 4)
+   (N (C . 4))    # {int64_t; char[4];} -> (1234 ("a" "b" "c" NIL))
+   (N (B . 7))    # {int64_t; byte[7];} -> (1234 (1 2 3 4 5 6 7))
 </pre>
 
 <p>Arguments can be
@@ -219,9 +218,8 @@ structures, e.g.
          integer
       <li>a pair <code>(num . cnt)</code> where '<code>num</code>' is stored in
          a field of '<code>cnt</code>' bytes
-      <li>a pair <code>(num . N)</code>, <code>(num . L)</code> or
-         <code>(num . P)</code> where '<code>num</code>' is stored as a 64-bit
-         number, a C <code>long</code> or a pointer
+      <li>a pair <code>(num . N)</code> or <code>(num . P)</code> where
+         '<code>num</code>' is stored as a 64-bit number or a pointer
       <li>a pair <code>(sym . cnt)</code> where '<code>sym</code>' is stored as
          a null-terminated string in a field of '<code>cnt</code>' bytes
       <li>a list <code>(1.0 num ...)</code> where the '<code>num</code>'

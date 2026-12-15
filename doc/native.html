@@ -236,12 +236,14 @@ the examples so far. This means that either the C function returns
 of <code>native</code> will be <code>NIL</code> in that case.
 
 <p>If the result specification is one of the symbols <code>B</code>,
-<code>I</code>, <code>L</code> or <code>N</code>, an integer number is returned,
-by interpreting the result as a <code>char</code> (8 bit unsigned byte),
-<code>int</code> (32 bit signed integer), <code>long</code> number (signed, 32
-or 64 bit as the C compiler's <code>long</code>), or 64 bit signed integer,
+<code>I</code> or <code>N</code>, an integer number is returned, by interpreting
+the result as a <code>char</code> (8 bit unsigned byte), <code>int</code> (32
+bit signed integer), or <code>int64_t</code> number (64 bit signed integer),
 respectively. Other (signed or unsigned numbers, and of different sizes) can be
 produced from these types with logical and arithmetic operations if necessary.
+A C <code>long</code> result, 32 or 64 bit depending on the target, is read
+with <code>(if (= 8 long) 'N 'I)</code>, where <code>long</code> is its size in
+bytes from the "networking" section of <code>@lib/sysdefs</code>.
 
 <p>If the result specification is the symbol <code>C</code>, the result is
 interpreted as a 16 bit number, and a single-char transient symbol (string) is
@@ -259,7 +261,7 @@ convert a returned <code>double</code> (if the number is positive) or
 
 <pre>
 (native "lib.so" "fun" 'I)             # int fun(void);
-(native "lib.so" "fun" 'L)             # long fun(void);
+(native "@" "recv" (if (= 8 long) 'N 'I) Sd Buf Len 0)  # ssize_t recv(int, void*, size_t, int);
 (native "lib.so" "fun" 'N)             # int64_t fun(void);
 (native "lib.so" "fun" 'P)             # void *fun(void);
 (native "lib.so" "fun" 'S)             # char *fun(void);
@@ -290,9 +292,9 @@ denote arrays of the given type.
                                        # } *fun(void);
 
 (native "lib.so" "fun"                 # struct {
-   '(((B . 4) I) (S . 12) (L . 8)) )   #    struct {unsigned char c[4]; int i;}
+   '(((B . 4) I) (S . 12) (N . 8)) )   #    struct {unsigned char c[4]; int i;}
                                        #    char *names[12];
-                                       #    long num[8];
+                                       #    int64_t num[8];
                                        # } *fun(void);
 </pre>
 
