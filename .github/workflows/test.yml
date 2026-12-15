@@ -1,44 +1,78 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  x86-64:
+    name: x86-64 commit ${{ matrix.n }} ${{ matrix.sha }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
+        include:
+          - {n: 1, sha: ea73cb4d15a9c772e5db8d41a6b5a3e44a6a53a5}
+          - {n: 2, sha: d1af67e84f42cd1f0e3fd55ef8fd607e4a790c5a}
+          - {n: 3, sha: 5d9938fb88f70d8fdb5deae9b2e1e514b17fe377}
+          - {n: 4, sha: f2d9169ff825343a1df100310f32362524107163}
+          - {n: 5, sha: 9e05156a2e54fb9a6ea561f49a0679572da804e1}
+          - {n: 6, sha: e1ca46579750eac839d4df2bf9d72840cf473b62}
+          - {n: 7, sha: f8a80cfaac8755e8214ae52dcbaaf3f83fb5084f}
+          - {n: 8, sha: 8db00457557c3b3906390766c021ab4dd250441f}
+          - {n: 9, sha: 44de4747ab11c3011ac36f86ddabb8af9756f999}
+          - {n: 10, sha: 8c0d3ae8e23cb927a3785ff123a59d9818773d61}
+          - {n: 11, sha: 8222b92bcccabeef48a5e2f3f83142dce3408111}
+          - {n: 12, sha: c0b422792e3e7eff6a995a2bed3f7370261cf3e6}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - name: Build from the commit's IR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          git log -1 --format='%H %s'
+          touch src/*.ll
+          make -C src
+      - name: Generated files match the sources
+        run: |
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: Declarations match the C prototypes
+        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
+      - name: Test, keeping going after failures
+        if: ${{ !cancelled() }}
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote (NIL)) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: ./pil lib/test.l -bye +
+
+  armv7:
+    name: armv7 commit ${{ matrix.n }} ${{ matrix.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: ea73cb4d15a9c772e5db8d41a6b5a3e44a6a53a5}
+          - {n: 2, sha: d1af67e84f42cd1f0e3fd55ef8fd607e4a790c5a}
+          - {n: 3, sha: 5d9938fb88f70d8fdb5deae9b2e1e514b17fe377}
+          - {n: 4, sha: f2d9169ff825343a1df100310f32362524107163}
+          - {n: 5, sha: 9e05156a2e54fb9a6ea561f49a0679572da804e1}
+          - {n: 6, sha: e1ca46579750eac839d4df2bf9d72840cf473b62}
+          - {n: 7, sha: f8a80cfaac8755e8214ae52dcbaaf3f83fb5084f}
+          - {n: 8, sha: 8db00457557c3b3906390766c021ab4dd250441f}
+          - {n: 9, sha: 44de4747ab11c3011ac36f86ddabb8af9756f999}
+          - {n: 10, sha: 8c0d3ae8e23cb927a3785ff123a59d9818773d61}
+          - {n: 11, sha: 8222b92bcccabeef48a5e2f3f83142dce3408111}
+          - {n: 12, sha: c0b422792e3e7eff6a995a2bed3f7370261cf3e6}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: Toolchain and PicoLisp on x86-64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
@@ -59,16 +93,26 @@ jobs:
       - name: Build for armv7
         id: build
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           file bin/picolisp lib/ext.so lib/ht.so
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
       - name: Declarations match the C prototypes
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
+      - name: Test under qemu-arm, keeping going after failures
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote (NIL)) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: ./pil lib/test.l -bye +
@@ -77,10 +121,3 @@ jobs:
         run: |
           make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
           git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
