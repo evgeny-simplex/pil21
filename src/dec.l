@@ -473,8 +473,7 @@ box64 eval run)
       (stkErr Exe) ) )
 
 (inline stkMargin (Siz)
-   (let M (+ (shr Siz 6) 4096)
-      (if (> M (shr Siz 1)) (shr Siz 1) M) ) )
+   (+ (shr Siz 6) 4096) )
 
 (de i64 bufChk (any i64))
 
