@@ -612,7 +612,6 @@
          Log (val $DbLog)
          Buf (b8 (bufChk Exe (i64 (val $MaxBlkSize))))
          Blk (b8 BLK) )
-      (stkChk Exe)
       (when (t? Sym)
          (set $DbJnl null  $DbLog null)  # Stop journal and transaction log
          (setq Sym (evSym (shift X))) )

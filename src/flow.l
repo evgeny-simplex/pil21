@@ -1007,7 +1007,7 @@
                                     (setq Z U) ) ) ) ) )
                      (: 1
                         (when Bad
-                           (needChkVar Exe Bad) )
+                           (protErr Exe (needVar Exe Bad)) )
                         (setDestruct Z (eval (car Y))) ) ) )
                (? (atom (shift Y))) )
             (prog1
