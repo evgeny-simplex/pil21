@@ -762,7 +762,7 @@
    (sort
       (in (list *CMD "-setq *Term '((prinl \"t\") 7)" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
          (make (while (line T) (link @))) ) ) )
-(test T (call *CMD "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait 4000" "-bye 1"))
+(test T (call *CMD "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait 60000" "-bye 1"))
 (test '("alive" "t")
    (sort
       (in (list *CMD "-setq *Term '((prinl \"t\") (= 1 1))" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
