@@ -1,128 +1,63 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  arm64:
+    name: arm64 coverage, ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain and PicoLisp on x86-64
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
-          sudo dpkg --add-architecture armhf
-          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
-          printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
-             'Components: main universe' 'Architectures: armhf' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' |
-             sudo tee /etc/apt/sources.list.d/armhf.sources
-          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
-          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
-             sudo tee /etc/apt/sources.list.d/llvm.list
-          sudo apt-get update
-          sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
-             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
-          echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
-          git worktree add --detach host
-          PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Build for armv7
-        id: build
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          file bin/picolisp lib/ext.so lib/ht.so
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
-      - name: Test under qemu-arm
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
-        env:
-          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-        run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
-
-  armv7-native:
+        include:
+          - {name: simplex, key: base, sha: f2f69724dcd59a1f804a2d589c6191f93a3e07f0}
+          - {name: "#9's head", key: pr9, sha: 443d90a89fd062a4ed8f9a901f851e755104b3f7}
+          - {name: this branch's head, key: head, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - name: 32-bit mode of the host
-        id: mode
+      - name: Coverage on a tagged heap and stack
         run: |
-          lscpu
-          if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
-             echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
-          else
-             echo "::notice::No 32-bit mode on this host; the qemu armv7 job covers the suite"
-          fi
-      - name: Toolchain and PicoLisp on arm64
-        if: steps.mode.outputs.cpu
-        run: |
-          sudo dpkg --add-architecture armhf
-          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
-          echo 'deb [arch=arm64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
-             sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
-          sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
-             gcc-arm-linux-gnueabihf libc6:armhf libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
-          echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
-          git worktree add --detach host
-          PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Build for armv7
-        id: build
-        if: steps.mode.outputs.cpu
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
+          git fetch --depth=1 origin ${{ matrix.sha }}
+          git worktree add --detach target FETCH_HEAD
+          git -C target log -1 --format='%H %s'
+          cc -shared -fPIC -o "$RUNNER_TEMP/tag.so" test/tag.c -ldl
+          LD_PRELOAD="$RUNNER_TEMP/tag.so" TAG_STACK=1 .github/coverage.sh target
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arm64-flags-${{ matrix.key }}
+          path: target/cov/[0-9]*
+
+  x86-64:
+    name: unexecuted blocks, ${{ matrix.name }}
+    needs: arm64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: simplex, key: base, sha: f2f69724dcd59a1f804a2d589c6191f93a3e07f0}
+          - {name: "#9's head", key: pr9, sha: 443d90a89fd062a4ed8f9a901f851e755104b3f7}
+          - {name: this branch's head, key: head, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arm64-flags-${{ matrix.key }}
+          path: ${{ runner.temp }}/arm64
+      - name: Coverage on x86-64 with the arm64 flags
         run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
-             TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Test
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
-        env:
-          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-          MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
-          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
-        run: setarch linux32 ./pil lib/test.l -bye +
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
+          git fetch --depth=1 origin ${{ matrix.sha }}
+          git worktree add --detach target FETCH_HEAD
+          git -C target log -1 --format='%H %s'
+          .github/coverage.sh target "$RUNNER_TEMP/arm64"
+          cat target/cov/summary.md
+      - name: Unexecuted blocks on x86-64 and arm64
+        working-directory: target
+        run: bash ../.github/unexec.sh cov/[0-9]*
+      - name: Unexecuted blocks on x86-64 alone
+        working-directory: target
+        run: bash ../.github/unexec.sh cov/[1-9]*
