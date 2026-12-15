@@ -3,7 +3,9 @@
 set -euo pipefail
 .github/coverage.sh . "$1"
 missed() {
-awk '
+ref=$1
+shift
+awk -v ref="$ref" '
    FILENAME ~ /\.l$/ {
       if (/^\(de / && split($0, o, "(") > split($0, c, ")"))
          source[$3 ~ /^\(/ ? $2 : $3] = FILENAME ":" FNR
@@ -31,11 +33,13 @@ awk '
       symbol[$1] = $3
       next
    }
-   {
+   FILENAME == ref || ref == "" {
       pc[FNR] = $1
       entry[FNR] = $2 % 2
-      hit[FNR] = hit[FNR] || $3
       rows = FNR
+   }
+   FILENAME != ref {
+      hit[FNR] = hit[FNR] || $3
    }
    END {
       for (i = 1; i <= rows; ++i) {
@@ -50,9 +54,10 @@ awk '
             print source[fn] "\t" fn "\t" lbl[fn, b] "\t" line[fn, b] "\t" cmt[fn, b]
       }
    }
-' src/*.l src/base.ll cov/symbols "$@"
+' src/*.l src/base.ll cov/symbols ${ref:+"$ref"} "$@"
 }
-missed cov/[0-9]* > cov/missed.txt
-missed cov/[1-9]* > cov/missed-x86.txt
-missed cov/0* > cov/missed-arm64.txt
+missed "" cov/[0-9]* > cov/missed.txt
+missed "" cov/[1-9]* > cov/missed-x86.txt
+x86=(cov/[1-9]*)
+missed "${x86[0]}" cov/0* > cov/missed-arm64.txt
 wc -l cov/missed*.txt
