@@ -84,3 +84,47 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
           test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
+
+  armv7-native:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: 32-bit mode of the host
+        id: mode
+        run: |
+          lscpu
+          if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
+             echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
+             echo "run=setarch linux32" >> "$GITHUB_OUTPUT"
+          else
+             echo "No 32-bit mode on this host: the suite runs under qemu-arm"
+             echo "cpu=armv7l" >> "$GITHUB_OUTPUT"
+             echo "run=" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Toolchain and PicoLisp on arm64
+        run: |
+          sudo dpkg --add-architecture armhf
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
+          echo 'deb [arch=arm64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
+             sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
+             gcc-arm-linux-gnueabihf libc6:armhf libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf \
+             ${{ steps.mode.outputs.run == '' && 'qemu-user-binfmt' || '' }}
+          echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
+          git worktree add --detach host
+          PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
+      - name: Build for armv7
+        id: build
+        run: |
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
+             TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
+          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
+      - name: Test
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 5
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: ${{ steps.mode.outputs.run }} ./pil lib/test.l -bye +
