@@ -278,6 +278,10 @@
    (test "Stack overflow" (catch '("Stack overflow") (= L1 L2)))
    (test "Stack overflow" (catch '("Stack overflow") (< L1 L2)))
    (test "Stack overflow" (catch '("Stack overflow") (eval L1))) )
+(when (= *OS "Linux")
+   (test 3
+      (in (list "sh" "-c" "ulimit -s 4260880; exec \"$0\" \"$@\"" *CMD "-println (+ 1 2)" "-bye")
+         (read) ) ) )
 
 
 ### SIGINT ###
