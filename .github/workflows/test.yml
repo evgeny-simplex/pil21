@@ -43,7 +43,7 @@ jobs:
           tail -3 /tmp/trace.txt
           for P in $(pgrep picolisp); do
             echo "=== pid $P: $(tr '\0' ' ' < /proc/$P/cmdline | cut -c 1-200)"
-            sudo gdb -p $P -batch -ex 'bt 30' 2>&1 | grep -v "^\[New\|^Using\|^Download\|^warning" | head -40
+            sudo gdb -p $P -batch -x .github/catch.gdb 2>&1 | grep -v "^\[New\|^Using\|^Download\|^warning" | head -60
           done
           pkill -9 picolisp || true
           tail -c 2000 out.txt
