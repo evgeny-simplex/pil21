@@ -23,3 +23,4 @@
          (wait 400)
          (udp "localhost" "UdpPort" '(a b c))
          (bye) ) ) )
+(test NIL (udp -1))
