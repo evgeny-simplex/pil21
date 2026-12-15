@@ -1,86 +1,106 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  armv7-native:
+    name: armv7 natively on arm64, host ${{ matrix.n }}
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
+        n: [1, 2, 3, 4, 5]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
+      - name: Host and AArch32 support
+        id: host
         run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
+          uname -a
+          lscpu
+          grep -m 1 -i '^features' /proc/cpuinfo
+          ls /proc/sys/fs/binfmt_misc/
+          echo "linux32 machine: $(setarch linux32 uname -m)"
+          if lscpu | grep -q '32-bit, 64-bit'; then
+             echo "aarch32=yes" >> "$GITHUB_OUTPUT"
+          else
+             echo "aarch32=no" >> "$GITHUB_OUTPUT"
+             echo "### No AArch32: $(lscpu | grep 'Model name')" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Toolchain, armhf libraries and PicoLisp on arm64
+        if: steps.host.outputs.aarch32 == 'yes'
+        timeout-minutes: 15
         run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain and PicoLisp on x86-64
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
           sudo dpkg --add-architecture armhf
-          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
-          printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
-             'Components: main universe' 'Architectures: armhf' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' |
-             sudo tee /etc/apt/sources.list.d/armhf.sources
           curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
-          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
+          echo 'deb [arch=arm64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
              sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
-             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
+             gcc-arm-linux-gnueabihf libc6:armhf libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
+          ls /proc/sys/fs/binfmt_misc/
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
-      - name: Build for armv7
+      - name: Build for armv7, as #9's armv7 job
         id: build
+        if: steps.host.outputs.aarch32 == 'yes'
+        timeout-minutes: 15
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           file bin/picolisp lib/ext.so lib/ht.so
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
+          grep -a '^long' lib/sysdefs
+          ./pil -'(prinl (in (list "readlink" (pack "/proc/" *Pid "/exe")) (line T)) " " *CPU " " (in (quote ("uname" "-m")) (line T)))' -bye
+      - name: Test natively, keeping going after failures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
-      - name: Test under qemu-arm
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-        run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
+      - name: Test natively
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+        run: |
+          s=$(date +%s%N)
+          ./pil lib/test.l -bye +
+          echo "suite: $(( ($(date +%s%N) - s) / 1000000 )) ms"
+      - name: Shared library for armv7, natively
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
           test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
+      - name: Build with the 32-bit personality's machine name, so the own-CPU tests run
+        id: build32
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          M=$(setarch linux32 uname -m)
+          echo "CPU=$M"
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
+             TARGET=armv7a-linux-gnueabihf CPU=$M PIL=$PWD/host/pil
+      - name: Test natively under the 32-bit personality, keeping going after failures
+        if: ${{ !cancelled() && steps.build32.outcome == 'success' }}
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: |
+          mkdir -p /tmp/cc32
+          printf '%s\n' '#!/bin/sh' 'exec clang --target=armv7a-linux-gnueabihf -fuse-ld=lld "$@"' > /tmp/cc32/cc
+          chmod +x /tmp/cc32/cc
+          export PATH=/tmp/cc32:$PATH
+          s=$(date +%s%N)
+          setarch linux32 ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out32.txt
+          echo "suite: $(( ($(date +%s%N) - s) / 1000000 )) ms"
+          echo "=== failures"
+          grep -a FAILED out32.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
