@@ -24,3 +24,5 @@
          (udp "localhost" "UdpPort" '(a b c))
          (bye) ) ) )
 (test NIL (udp -1))
+(test -1 (%@ "recv" (if (= 8 long) 'N 'I) -1 1 1 0))
+(test -1 (%@ "recv" 'N -1 1 1 0))
