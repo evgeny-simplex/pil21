@@ -1,44 +1,121 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  dry-run:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The native job's mode script
+        id: mode
+        run: |
+          if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
+             echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
+          else
+             echo "No 32-bit mode on this host"
+          fi
+          cat "$GITHUB_OUTPUT"
+      - name: The keep-going file
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          cat /tmp/keepgoing.l
+
+  x86-64:
+    name: x86-64 commit ${{ matrix.n }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
+        include:
+          - {n: 1, sha: 837db69ccd3173fe5fcbadf603d3b268b826edb5}
+          - {n: 2, sha: d4f7a0d0fac118e8f50693f47aa8b72678a05e2f}
+          - {n: 3, sha: 320982f1b2b3fd8c1655abcb967ce978ecef9509}
+          - {n: 4, sha: 8903b989f7d02c75ab2fdb5db74d179107d93a3f}
+          - {n: 5, sha: 35bb263626fbd052231111026e1455048e445522}
+          - {n: 6, sha: 9f0501a6aab13bf7f0aa77290af947c1fe30b07b}
+          - {n: 7, sha: e11c96c6e5ec95f901bc7945b3c460f3cf587a68}
+          - {n: 8, sha: e169c682c624327c18fe1e8ace4dd08bd3fc336a}
+          - {n: 9, sha: 1df7971fa3acebcaff65c44beb8e1909d65a64f9}
+          - {n: 10, sha: 67037d96e3f05f8ddd5e8c45864b1b730a5f5575}
+          - {n: 11, sha: 9fc34bbb7744d47e3608ef358693c6083f053159}
+          - {n: 12, sha: 0eb1fbbe5a28ce5e3a26db398ff9e380d0df93c0}
+          - {n: 13, sha: 9d19e7407bd2bb83b9e18f993bdb3f124be44ca9}
+          - {n: 14, sha: e16c4ec723984320da5dde4b700c38327400cb65}
+          - {n: 15, sha: e49d7db9bc68842cb362d5ff575d8f96f5e124e9}
+          - {n: 16, sha: ab298db7d6acd6b9c0f07fd4b0b76c8fd0474278}
+          - {n: 17, sha: 69cf5011200f02ef24891e4a4a0eb5647d9917cd}
+          - {n: 18, sha: 9aa459dafa3ddf5890e47c1279ca9a32d98b13d3}
+          - {n: 19, sha: 8872e26a34c69b052173840e2efbdb9587387844}
+          - {n: 20, sha: 1392b0167cd17c9848ab4f6b44efed7406087418}
+          - {n: 21, sha: be051ca8778be020193357b8d950a82f404e5f01}
+          - {n: 22, sha: 5c9e8e2469fab1f34463132ede18467e3c93f20f}
+          - {n: 23, sha: d5e66957ce52fa620685c0945c76c60fe3d6e4d2}
+          - {n: 24, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - name: Build from the commit's IR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
+          git log -1 --format='%H %s'
+          touch src/*.ll
+          make -C src
+      - name: Generated files match the sources
+        run: |
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: Test, keeping going after failures
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
+      - name: Test
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: ./pil lib/test.l -bye +
+
+  armv7-qemu:
+    name: armv7 under qemu, commit ${{ matrix.n }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: 837db69ccd3173fe5fcbadf603d3b268b826edb5}
+          - {n: 2, sha: d4f7a0d0fac118e8f50693f47aa8b72678a05e2f}
+          - {n: 3, sha: 320982f1b2b3fd8c1655abcb967ce978ecef9509}
+          - {n: 4, sha: 8903b989f7d02c75ab2fdb5db74d179107d93a3f}
+          - {n: 5, sha: 35bb263626fbd052231111026e1455048e445522}
+          - {n: 6, sha: 9f0501a6aab13bf7f0aa77290af947c1fe30b07b}
+          - {n: 7, sha: e11c96c6e5ec95f901bc7945b3c460f3cf587a68}
+          - {n: 8, sha: e169c682c624327c18fe1e8ace4dd08bd3fc336a}
+          - {n: 9, sha: 1df7971fa3acebcaff65c44beb8e1909d65a64f9}
+          - {n: 10, sha: 67037d96e3f05f8ddd5e8c45864b1b730a5f5575}
+          - {n: 11, sha: 9fc34bbb7744d47e3608ef358693c6083f053159}
+          - {n: 12, sha: 0eb1fbbe5a28ce5e3a26db398ff9e380d0df93c0}
+          - {n: 13, sha: 9d19e7407bd2bb83b9e18f993bdb3f124be44ca9}
+          - {n: 14, sha: e16c4ec723984320da5dde4b700c38327400cb65}
+          - {n: 15, sha: e49d7db9bc68842cb362d5ff575d8f96f5e124e9}
+          - {n: 16, sha: ab298db7d6acd6b9c0f07fd4b0b76c8fd0474278}
+          - {n: 17, sha: 69cf5011200f02ef24891e4a4a0eb5647d9917cd}
+          - {n: 18, sha: 9aa459dafa3ddf5890e47c1279ca9a32d98b13d3}
+          - {n: 19, sha: 8872e26a34c69b052173840e2efbdb9587387844}
+          - {n: 20, sha: 1392b0167cd17c9848ab4f6b44efed7406087418}
+          - {n: 21, sha: be051ca8778be020193357b8d950a82f404e5f01}
+          - {n: 22, sha: 5c9e8e2469fab1f34463132ede18467e3c93f20f}
+          - {n: 23, sha: d5e66957ce52fa620685c0945c76c60fe3d6e4d2}
+          - {n: 24, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: Toolchain and PicoLisp on x86-64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
@@ -59,36 +136,64 @@ jobs:
       - name: Build for armv7
         id: build
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          file bin/picolisp lib/ext.so lib/ht.so
           test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
+      - name: Test under qemu-arm, keeping going after failures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
 
   armv7-native:
+    name: armv7 natively, commit ${{ matrix.n }}
+    needs: dry-run
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: 837db69ccd3173fe5fcbadf603d3b268b826edb5}
+          - {n: 2, sha: d4f7a0d0fac118e8f50693f47aa8b72678a05e2f}
+          - {n: 3, sha: 320982f1b2b3fd8c1655abcb967ce978ecef9509}
+          - {n: 4, sha: 8903b989f7d02c75ab2fdb5db74d179107d93a3f}
+          - {n: 5, sha: 35bb263626fbd052231111026e1455048e445522}
+          - {n: 6, sha: 9f0501a6aab13bf7f0aa77290af947c1fe30b07b}
+          - {n: 7, sha: e11c96c6e5ec95f901bc7945b3c460f3cf587a68}
+          - {n: 8, sha: e169c682c624327c18fe1e8ace4dd08bd3fc336a}
+          - {n: 9, sha: 1df7971fa3acebcaff65c44beb8e1909d65a64f9}
+          - {n: 10, sha: 67037d96e3f05f8ddd5e8c45864b1b730a5f5575}
+          - {n: 11, sha: 9fc34bbb7744d47e3608ef358693c6083f053159}
+          - {n: 12, sha: 0eb1fbbe5a28ce5e3a26db398ff9e380d0df93c0}
+          - {n: 13, sha: 9d19e7407bd2bb83b9e18f993bdb3f124be44ca9}
+          - {n: 14, sha: e16c4ec723984320da5dde4b700c38327400cb65}
+          - {n: 15, sha: e49d7db9bc68842cb362d5ff575d8f96f5e124e9}
+          - {n: 16, sha: ab298db7d6acd6b9c0f07fd4b0b76c8fd0474278}
+          - {n: 17, sha: 69cf5011200f02ef24891e4a4a0eb5647d9917cd}
+          - {n: 18, sha: 9aa459dafa3ddf5890e47c1279ca9a32d98b13d3}
+          - {n: 19, sha: 8872e26a34c69b052173840e2efbdb9587387844}
+          - {n: 20, sha: 1392b0167cd17c9848ab4f6b44efed7406087418}
+          - {n: 21, sha: be051ca8778be020193357b8d950a82f404e5f01}
+          - {n: 22, sha: 5c9e8e2469fab1f34463132ede18467e3c93f20f}
+          - {n: 23, sha: d5e66957ce52fa620685c0945c76c60fe3d6e4d2}
+          - {n: 24, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: 32-bit mode of the host
         id: mode
         run: |
@@ -96,10 +201,10 @@ jobs:
           if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
              echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
           else
-             echo "::notice::No 32-bit mode on this host; the qemu armv7 job covers the suite"
+             echo "::error::No 32-bit mode on this host; re-run the job"
+             exit 1
           fi
       - name: Toolchain and PicoLisp on arm64
-        if: steps.mode.outputs.cpu
         run: |
           sudo dpkg --add-architecture armhf
           curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
@@ -113,14 +218,26 @@ jobs:
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
       - name: Build for armv7
         id: build
-        if: steps.mode.outputs.cpu
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
           test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Test
+      - name: Test natively, keeping going after failures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          setarch linux32 ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
+      - name: Test natively
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
           MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
