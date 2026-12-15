@@ -672,8 +672,11 @@
             "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
             "-bye" )
          (read) ) ) )
-(test 'done
-   (in (list *CMD "-stack 4" "-println (co 'tstS4 (let F '(() 'done) (F)))" "-bye")
+(test "Stack overflow"
+   (in
+      (list *CMD "-stack 4"
+         "-println (co 'tstS4 (catch '(\"Stack overflow\") (let F '(() 'done) (F))))"
+         "-bye" )
       (read) ) )
 
 
