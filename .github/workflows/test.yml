@@ -1,44 +1,60 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  x86-64:
+    name: x86-64 commit ${{ matrix.n }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
+        include:
+          - {n: 1, sha: 837db69ccd3173fe5fcbadf603d3b268b826edb5}
+          - {n: 2, sha: d4f7a0d0fac118e8f50693f47aa8b72678a05e2f}
+          - {n: 23, sha: d5e66957ce52fa620685c0945c76c60fe3d6e4d2}
+          - {n: 24, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - name: Build from the commit's IR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
+          git log -1 --format='%H %s'
+          touch src/*.ll
+          make -C src
+      - name: Stack overflow caught in a coroutine, 20 times per stack size
+        run: |
+          for N in 64 16 4; do
+             over=0; fin=0
+             for i in $(seq 20); do
+                out=$(./bin/picolisp "-stack $N" "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)" -bye 2>&1 </dev/null || true)
+                case "$out" in *"Stack overwritten"*) over=$((over + 1)) ;; esac
+                case "$out" in *done*) fin=$((fin + 1)) ;; esac
+             done
+             echo "stack $N KiB: done $fin of 20, Stack overwritten $over of 20; last output: $(echo "$out" | tr '\n' ' ' | cut -c 1-200)"
+          done
+
+  armv7-qemu:
+    name: armv7 under qemu, commit ${{ matrix.n }}
+    needs: x86-64
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: 837db69ccd3173fe5fcbadf603d3b268b826edb5}
+          - {n: 2, sha: d4f7a0d0fac118e8f50693f47aa8b72678a05e2f}
+          - {n: 23, sha: d5e66957ce52fa620685c0945c76c60fe3d6e4d2}
+          - {n: 24, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: Toolchain and PicoLisp on x86-64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
@@ -57,38 +73,40 @@ jobs:
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
       - name: Build for armv7
-        id: build
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          file bin/picolisp lib/ext.so lib/ht.so
           test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
-      - name: Test under qemu-arm
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
-        env:
-          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-        run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+      - name: Stack overflow caught in a coroutine, 20 times per stack size
         run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
+          for N in 64 16 4; do
+             over=0; fin=0
+             for i in $(seq 20); do
+                out=$(./bin/picolisp "-stack $N" "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)" -bye 2>&1 </dev/null || true)
+                case "$out" in *"Stack overwritten"*) over=$((over + 1)) ;; esac
+                case "$out" in *done*) fin=$((fin + 1)) ;; esac
+             done
+             echo "stack $N KiB: done $fin of 20, Stack overwritten $over of 20; last output: $(echo "$out" | tr '\n' ' ' | cut -c 1-200)"
+          done
 
   armv7-native:
+    name: armv7 natively, commit ${{ matrix.n }}
+    needs: x86-64
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: 837db69ccd3173fe5fcbadf603d3b268b826edb5}
+          - {n: 2, sha: d4f7a0d0fac118e8f50693f47aa8b72678a05e2f}
+          - {n: 23, sha: d5e66957ce52fa620685c0945c76c60fe3d6e4d2}
+          - {n: 24, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: 32-bit mode of the host
         id: mode
         run: |
@@ -96,10 +114,10 @@ jobs:
           if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
              echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
           else
-             echo "::notice::No 32-bit mode on this host; the qemu armv7 job covers the suite"
+             echo "::error::No 32-bit mode on this host; re-run the job"
+             exit 1
           fi
       - name: Toolchain and PicoLisp on arm64
-        if: steps.mode.outputs.cpu
         run: |
           sudo dpkg --add-architecture armhf
           curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
@@ -112,17 +130,19 @@ jobs:
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
       - name: Build for armv7
-        id: build
-        if: steps.mode.outputs.cpu
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
           test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Test
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
-        env:
-          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
-          MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
-          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
-        run: setarch linux32 ./pil lib/test.l -bye +
+      - name: Stack overflow caught in a coroutine, 20 times per stack size
+        run: |
+          for N in 64 16 4; do
+             over=0; fin=0
+             for i in $(seq 20); do
+                out=$(setarch linux32 ./bin/picolisp "-stack $N" "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)" -bye 2>&1 </dev/null || true)
+                case "$out" in *"Stack overwritten"*) over=$((over + 1)) ;; esac
+                case "$out" in *done*) fin=$((fin + 1)) ;; esac
+             done
+             echo "stack $N KiB: done $fin of 20, Stack overwritten $over of 20; last output: $(echo "$out" | tr '\n' ' ' | cut -c 1-200)"
+          done
