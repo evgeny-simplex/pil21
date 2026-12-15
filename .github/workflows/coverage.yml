@@ -10,7 +10,7 @@ jobs:
       - name: Build with SanitizerCoverage and test on a tagged heap and stack
         run: |
           sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
           cc -shared -fPIC -o "$RUNNER_TEMP/tag.so" test/tag.c -ldl
           LD_PRELOAD="$RUNNER_TEMP/tag.so" TAG_STACK=1 .github/coverage.sh .
       - uses: actions/upload-artifact@v4
@@ -31,7 +31,7 @@ jobs:
       - name: Build with SanitizerCoverage and test
         run: |
           sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
           .github/coverage.sh . "$RUNNER_TEMP/arm64"
           tee -a "$GITHUB_STEP_SUMMARY" < cov/summary.md
       - name: Compare with the base branch

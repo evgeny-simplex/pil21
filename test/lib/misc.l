@@ -222,3 +222,14 @@
          "-println (ulimit~files 100) (car (ulimit~files))"
          "-bye" )
       (list (read) (read)) ) )
+
+
+### xxhash ###
+(when (= *OS "Linux")
+   (out (tmp "empty"))
+   (test -1205034819632174695
+      (in
+         (list *CMD (pack *PWD "/lib.l") (pack *PWD "/lib/xxhash.l")
+            (pack "-println (xxh64 \"" (tmp "empty") "\")")
+            "-bye" )
+         (read) ) ) )

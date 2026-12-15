@@ -15,7 +15,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
           make -C src
       - name: Build on macOS
         if: runner.os == 'macOS'
@@ -52,7 +52,7 @@ jobs:
              sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
-             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf
+             gcc-arm-linux-gnueabihf qemu-user-binfmt libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
