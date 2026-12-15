@@ -9,6 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {name: simplex, sha: f2f69724dcd59a1f804a2d589c6191f93a3e07f0}
           - {name: "#9's head", sha: 443d90a89fd062a4ed8f9a901f851e755104b3f7}
           - {name: this branch's head, sha: 2b383a51fd7ef8ff4773da053e97bb6f5371936c}
     runs-on: ubuntu-24.04
