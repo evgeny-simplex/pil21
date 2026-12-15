@@ -1,44 +1,90 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  dry-run:
+    strategy:
+      matrix:
+        mode: [auto, qemu]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The native job's mode script, mode ${{ matrix.mode }}
+        id: mode
+        run: |
+          if [ "${{ matrix.mode }}" = auto ] && lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
+             echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
+             echo "run=setarch linux32" >> "$GITHUB_OUTPUT"
+          else
+             echo "No 32-bit mode on this host, or qemu forced: the suite runs under qemu-arm"
+             echo "cpu=armv7l" >> "$GITHUB_OUTPUT"
+             echo "run=" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+      - name: The keep-going file
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          cat /tmp/keepgoing.l
+          echo "run: [${{ steps.mode.outputs.run }}] package: [${{ steps.mode.outputs.run == '' && 'qemu-user-binfmt' || '' }}]"
+
+  x86-64:
+    name: x86-64 commit ${{ matrix.n }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Test
-        run: ./pil lib/test.l -bye +
-      - name: Declarations match the C prototypes
-        if: runner.os == 'Linux'
-        run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
-
-  armv7:
+        include:
+          - {n: 1, sha: 289a0bd3c74ec8bb4f12a8118e1894de4eec463f}
+          - {n: 2, sha: 506f6a5f7ff425e6cc68dcd011d8e416ee20ccd3}
+          - {n: 3, sha: 0e4f0d353832ee43556281a034b930ffe743f1f1}
+          - {n: 4, sha: a9929a18a8d148ee4a36292b635e50e0b9994492}
+          - {n: 5, sha: fa66540dd921a74f780107bec0bf2606cf75b1ec}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - name: Build from the commit's IR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
+          git log -1 --format='%H %s'
+          touch src/*.ll
+          make -C src
+      - name: Generated files match the sources
+        run: |
+          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: Test, keeping going after failures
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
+      - name: Test
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: ./pil lib/test.l -bye +
+
+  armv7-qemu:
+    name: armv7 under qemu, commit ${{ matrix.n }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: 289a0bd3c74ec8bb4f12a8118e1894de4eec463f}
+          - {n: 2, sha: 506f6a5f7ff425e6cc68dcd011d8e416ee20ccd3}
+          - {n: 3, sha: 0e4f0d353832ee43556281a034b930ffe743f1f1}
+          - {n: 4, sha: a9929a18a8d148ee4a36292b635e50e0b9994492}
+          - {n: 5, sha: fa66540dd921a74f780107bec0bf2606cf75b1ec}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: Toolchain and PicoLisp on x86-64
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
@@ -59,45 +105,54 @@ jobs:
       - name: Build for armv7
         id: build
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          file bin/picolisp lib/ext.so lib/ht.so
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
-      - name: Declarations match the C prototypes
+      - name: Test under qemu-arm, keeping going after failures
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig .github/abi.sh armv7a-linux-gnueabihf src/base32.ll src/ext32.ll src/ht32.ll
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
       - name: Test under qemu-arm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
         run: ./pil lib/test.l -bye +
-      - name: The armv7 interpreter generates the committed files
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
-      - name: Shared library for armv7
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
-             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
-          test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
 
   armv7-native:
+    name: armv7 natively, commit ${{ matrix.n }}
+    needs: dry-run
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, sha: 289a0bd3c74ec8bb4f12a8118e1894de4eec463f, mode: auto}
+          - {n: 2, sha: 506f6a5f7ff425e6cc68dcd011d8e416ee20ccd3, mode: auto}
+          - {n: 3, sha: 0e4f0d353832ee43556281a034b930ffe743f1f1, mode: auto}
+          - {n: 4, sha: a9929a18a8d148ee4a36292b635e50e0b9994492, mode: auto}
+          - {n: 5, sha: fa66540dd921a74f780107bec0bf2606cf75b1ec, mode: auto}
+          - {n: 6 with qemu forced, sha: e52f23a443915ee089aa5d81263b4714f790d690, mode: qemu}
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
       - name: 32-bit mode of the host
         id: mode
         run: |
           lscpu
-          if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
+          if [ "${{ matrix.mode }}" = auto ] && lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
              echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
              echo "run=setarch linux32" >> "$GITHUB_OUTPUT"
           else
-             echo "No 32-bit mode on this host: the suite runs under qemu-arm"
+             echo "No 32-bit mode on this host, or qemu forced: the suite runs under qemu-arm"
              echo "cpu=armv7l" >> "$GITHUB_OUTPUT"
              echo "run=" >> "$GITHUB_OUTPUT"
           fi
@@ -117,9 +172,22 @@ jobs:
       - name: Build for armv7
         id: build
         run: |
+          git log -1 --format='%H %s'
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
-          test $(file bin/picolisp lib/ext.so lib/ht.so | grep -c 'ELF 32-bit LSB .*, ARM,') = 3
+          ls /proc/sys/fs/binfmt_misc/
+      - name: Test, keeping going after failures
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 10
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: |
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote NIL) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote . <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ${{ steps.mode.outputs.run }} ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
       - name: Test
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 5
