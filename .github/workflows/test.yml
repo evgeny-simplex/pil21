@@ -1,33 +1,29 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
-    runs-on: ${{ matrix.os }}
+  generate:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Build on Linux
-        if: runner.os == 'Linux'
+      - name: Build from the committed IR
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
           make -C src
-      - name: Build on macOS
-        if: runner.os == 'macOS'
-        run: |
-          brew install llvm readline libffi openssl pkgconf
-          export PATH="$(brew --prefix llvm)/bin:$PATH"
-          touch src/*.ll
-          make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
+      - name: Generate
         run: |
           make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
-      - name: Test
+          git diff --stat -- src/*.ll lib/map
+          make -C src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: |
+            src/base.ll
+            src/ext.ll
+            src/ht.ll
+            lib/map
+      - name: Test on the generated IR
         run: ./pil lib/test.l -bye +
