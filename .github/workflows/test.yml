@@ -1,22 +1,38 @@
 name: test
 
-on: [push, pull_request]
+on: [push]
 
 jobs:
-  test:
+  commit:
+    name: commit ${{ matrix.n }} ${{ matrix.sha }} ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        include:
+          - {n: 23, sha: 0938b4adc4becd80a2fc37dcaf2ff0e973f71046, os: ubuntu-24.04}
+          - {n: 24, sha: 8fdaccb8a2ccecdfb144f04e674fbcc5a7ec5e1c, os: ubuntu-24.04}
+          - {n: 23, sha: 0938b4adc4becd80a2fc37dcaf2ff0e973f71046, os: ubuntu-24.04-arm}
+          - {n: 24, sha: 8fdaccb8a2ccecdfb144f04e674fbcc5a7ec5e1c, os: ubuntu-24.04-arm}
+          - {n: 24, sha: 8fdaccb8a2ccecdfb144f04e674fbcc5a7ec5e1c, os: macos-15-intel}
+          - {n: 24, sha: 8fdaccb8a2ccecdfb144f04e674fbcc5a7ec5e1c, os: macos-latest}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build on Linux
+        with:
+          ref: ${{ matrix.sha }}
+      - name: Build on Linux from the commit's IR
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          git log -1 --format='%H %s'
+          touch src/*.ll
           make -C src
+      - name: Generated files match the sources
+        if: runner.os == 'Linux'
+        run: |
+          make -C src -B base.ll ext.ll ht.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
       - name: Build on macOS
         if: runner.os == 'macOS'
         run: |
@@ -24,10 +40,13 @@ jobs:
           export PATH="$(brew --prefix llvm)/bin:$PATH"
           touch src/*.ll
           make -C src -f Makefile.macos CC=clang
-      - name: Generated files match the sources
-        if: runner.os == 'Linux'
+      - name: Test, keeping going after failures
+        if: ${{ !cancelled() }}
         run: |
-          make -C src -B base.ll ext.ll ht.ll
-          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
+          printf '%s\n' '(de test ("Pat" . "Prg")' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote (NIL)) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
+          ./pil /tmp/keepgoing.l lib/test.l -bye + 2>&1 | tee out.txt
+          echo "=== failures"
+          grep -a FAILED out.txt | grep -av '(@@)) FAILED' | cut -c 1-400 || true
       - name: Test
+        if: ${{ !cancelled() }}
         run: ./pil lib/test.l -bye +
