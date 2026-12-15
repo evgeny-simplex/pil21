@@ -95,13 +95,11 @@ jobs:
           lscpu
           if lscpu | grep -q '^CPU op-mode(s): *32-bit, 64-bit'; then
              echo "cpu=$(setarch linux32 uname -m)" >> "$GITHUB_OUTPUT"
-             echo "run=setarch linux32" >> "$GITHUB_OUTPUT"
           else
-             echo "No 32-bit mode on this host: the suite runs under qemu-arm"
-             echo "cpu=armv7l" >> "$GITHUB_OUTPUT"
-             echo "run=" >> "$GITHUB_OUTPUT"
+             echo "::notice::No 32-bit mode on this host; the qemu armv7 job covers the suite"
           fi
       - name: Toolchain and PicoLisp on arm64
+        if: steps.mode.outputs.cpu
         run: |
           sudo dpkg --add-architecture armhf
           curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
@@ -109,13 +107,13 @@ jobs:
              sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
-             gcc-arm-linux-gnueabihf libc6:armhf libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf \
-             ${{ steps.mode.outputs.run == '' && 'qemu-user-binfmt' || '' }}
+             gcc-arm-linux-gnueabihf libc6:armhf libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
           echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
           git worktree add --detach host
           PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
       - name: Build for armv7
         id: build
+        if: steps.mode.outputs.cpu
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -B -C src ../lib/sysdefs ../bin/picolisp ../lib/ext.so ../lib/ht.so \
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
@@ -127,4 +125,4 @@ jobs:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
           MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
           PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
-        run: ${{ steps.mode.outputs.run }} ./pil lib/test.l -bye +
+        run: setarch linux32 ./pil lib/test.l -bye +
