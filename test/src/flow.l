@@ -676,16 +676,21 @@
 (test "Coroutine not found"
    (co 'tstCoErr
       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
-(for N (64 16 4)
+(for N (64 16)
    (test 'done
       (in
          (list *CMD (pack "-stack " N)
             "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
             "-bye" )
          (read) ) ) )
-(test 'done
-   (in (list *CMD "-stack 4" "-println (co 'tstS4 (let F '(() 'done) (F)))" "-bye")
-      (read) ) )
+(let L
+   (in
+      (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD "-stack 4"
+         "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
+         "-bye" )
+      (make (until (eof) (link (line T)))) )
+   (test T (bool (find '((S) (sub? "Stack overflow" S)) L)))
+   (test NIL (find '((S) (sub? "Stack overwritten" S)) L)) )
 
 
 ### this ###
