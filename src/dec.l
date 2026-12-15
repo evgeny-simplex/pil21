@@ -292,10 +292,7 @@ socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
 (var SoRst i8 NIL)
 
 # Native lib.c
-(local) (LongSize PtrSize dlOpen ffiPrep ffiCall)
-
-(var LongSize i32 NIL)
-(var PtrSize i32 NIL)
+(local) (dlOpen ffiPrep ffiCall)
 
 (de T i8* dlOpen (i8*))
 (de T i8* ffiPrep (i8* i8* i64))
