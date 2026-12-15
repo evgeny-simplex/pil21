@@ -973,11 +973,11 @@
 ### shared library ###
 (when (and (= *OS "Linux") (= *CPU (in '("uname" "-m") (line T))))
    (call "make" "-s" "-C" "src" "../lib/picolisp.so")
-   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (call "sh" "-c" "exec ${CC:-cc} -o \"$0\" soTest.c lib/picolisp.so lib/ext.so lib/ht.so" (tmp "soTest"))
    (de tstSo (Exp)
       (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
          (line T) ) )
    (test "-> 3" (tstSo "(+ 1 2)"))
    (test "-> NIL"
       (tstSo
-         (pack "(let F " (in "src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )
+         (pack "(let F " (in (if (= 8 long) "src/base.so.ll" "src/base32.so.ll") (from "@$JumpTab = global [") (read)) " (F))") ) ) )
