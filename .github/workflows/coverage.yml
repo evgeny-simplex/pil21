@@ -32,8 +32,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
-          .github/coverage.sh . "$RUNNER_TEMP/arm64"
-          tee -a "$GITHUB_STEP_SUMMARY" < cov/summary.md
+          .github/missed.sh "$RUNNER_TEMP/arm64"
+          cat cov/summary.md
+          for f in cov/missed.txt cov/missed-x86.txt cov/missed-arm64.txt; do echo "== $f"; cat "$f"; done
       - name: Compare with the base branch
         if: github.event_name == 'pull_request'
         env:
