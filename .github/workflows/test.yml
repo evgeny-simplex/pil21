@@ -38,6 +38,12 @@ jobs:
         run: |
           printf '%s\n' '(de test ("Pat" . "Prg")' '   (out "+/tmp/trace.txt" (prinl (head 160 (chop (sym (car "Prg"))))))' '   (bind (fish pat? "Pat")' '      (let "R" (catch (quote (NIL)) (run "Prg"))' '         (unless (match "Pat" "R")' '            (msg (list "Pat" (quote <-) "R" "Prg") " FAILED") ) ) ) )' > /tmp/keepgoing.l
           printf '%s\n' '(setq *CMD (cmd) *PWD (in (quote (pwd)) (line T)))' '(load "/tmp/keepgoing.l")' '(load "@test/src/main.l")' > /tmp/one.l
-          timeout -s KILL 120 ./pil /tmp/one.l -bye + > out.txt 2>&1 || echo "exit $?"
+          ./pil /tmp/one.l -bye + > out.txt 2>&1 &
+          sleep 30
+          tail -3 /tmp/trace.txt
+          for P in $(pgrep picolisp); do
+            echo "=== pid $P: $(tr '\0' ' ' < /proc/$P/cmdline | cut -c 1-200)"
+            sudo gdb -p $P -batch -ex 'bt 30' 2>&1 | grep -v "^\[New\|^Using\|^Download\|^warning" | head -40
+          done
+          pkill -9 picolisp || true
           tail -c 2000 out.txt
-          tail -5 /tmp/trace.txt
