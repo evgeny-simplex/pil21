@@ -810,7 +810,7 @@
    (in
       (list *CMD
          "-out \"/dev/null\" (out \"/dev/null\" (in \"/dev/null\"))"
-         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'L W \"a\" 1) (println (= R (wait 10 T R))))"
+         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'I W \"a\" 1) (println (= R (wait 10 T R))))"
          "-bye" )
       (list (read) (read)) ) )
 
@@ -1187,7 +1187,7 @@
    (test "Size overflow"
       (in
          (list *CMD
-            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'L (struct (%@ \"dlsym\" 'P 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
+            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'I (struct (%@ \"dlsym\" 'P 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
             "-println (catch '(\"Size overflow\") (wait 2000))"
             "-bye" )
          (read) ) )

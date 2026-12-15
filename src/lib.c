@@ -641,8 +641,6 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
       rtype = &ffi_type_sint64;
    else if (x == (uint64_t)(SymTab + N))
       rtype = &ffi_type_sint64;
-   else if (x == (uint64_t)(SymTab + L))
-      rtype = &ffi_type_slong;
    else if (x == (uint64_t)(SymTab + P))
       rtype = &ffi_type_ulong;
    else if (x == (uint64_t)(SymTab + I))
@@ -737,7 +735,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
       if (!atom(x)  &&  !atom(y = cdr(x))  &&  (z = car(x)) != (uint64_t)(SymTab + Nil)  &&  z != (uint64_t)(SymTab + T))
          set(z, natRetBuf(cdr(car(y)), (char**)&value[i]));
    }
-   return p->cif.rtype == &ffi_type_slong? (long)rc : rc;
+   return rc;
 }
 
 void *arg(void *p) {

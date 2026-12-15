@@ -1323,7 +1323,6 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       (let X (++ Val)  # 'num', 'sym' or [-]1.0
          (cond
             ((== Val $N) (setq Val (cnt 8)))
-            ((== Val $L) (setq Val (cnt LONGSIZE)))
             ((== Val $P) (setq Val (cnt PTRSIZE))) )
          (if (cnt? Val)  # 'cnt' or 'lst'
             (let Siz (int Val)
@@ -1390,10 +1389,6 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          (let P (ulong* (val Ptr))
             (set Ptr (i8* (inc P)))
             (box64 (i64u (val P))) ) )
-      ((== Spec $L)
-         (let P (ssize_t* (val Ptr))
-            (set Ptr (i8* (inc P)))
-            (box (i64 (val P))) ) )
       ((== Spec $I)  # 'I' Integer (signed 32 bit)
          (if
             (ge0
@@ -1490,7 +1485,6 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (cnt (i64 (i8 Val))) )
          ((== Spec $S)  # 'S' String (UTF-8)
             (mkStr (i8* Val)) )
-         ((== Spec $L) (box Val))
          ((cnt? Spec)  # [+-]1.0 Scaled fixpoint number
             (if (sign? Spec)
                (natRetFloat (i32 Val) (int Spec))

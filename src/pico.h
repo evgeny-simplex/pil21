@@ -63,7 +63,6 @@ extern uint64_t SymTab[];
 #define W (23*2+1)
 #define C (24*2+1)
 #define B (25*2+1)
-#define L (26*2+1)
 
 uint64_t boxNum(uint64_t);
 int64_t bufSize(uint64_t);
