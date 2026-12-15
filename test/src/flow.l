@@ -560,6 +560,12 @@
          "-println (catch '(\"Stack overflow\") (buf B 10000000 1))"
          "-bye" )
       (read) ) )
+(test "Stack overflow"
+   (in
+      (list "sh" "-c" "ulimit -s 8192; exec \"$0\" \"$@\"" *CMD
+         "-println (catch '(\"Stack overflow\") (buf B 4000000000 1))"
+         "-bye" )
+      (read) ) )
 (out (tmp "bufs.l")
    (println
       '(de tstBufs (F)
