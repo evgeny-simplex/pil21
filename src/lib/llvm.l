@@ -8,7 +8,7 @@ i8*** i16 i16* i16** i32 i32* i32** i64 i64* i64** any YES NO ZERO -ZERO
 ONE -ONE SymTab begin end $ ? short equ global var str const globals
 array table symTab inline tailcall define struct $Nil $T $Link drop)
 
-(local) (*Ptr32 ptr32 size_t ssize_t ulong ssize_t* ulong*)
+(local) (*Ptr32 ptr32 size_t ssize_t ulong ulong*)
 
 (import pico llvm symbols local T NIL load use setq prog */ ** >> char hex)
 
@@ -228,7 +228,7 @@ End Safe *Safe)
       ((== null Typ) 'i8*)
       ((pair Typ) (func pico~@))
       ((memq Typ *Words) (if *Ptr32 'i32 'i64))
-      ((memq Typ '(ssize_t* ulong*)) (if *Ptr32 'i32* 'i64*))
+      ((== 'ulong* Typ) (if *Ptr32 'i32* 'i64*))
       (T Typ) ) )
 
 (de func (Lst)
@@ -828,7 +828,7 @@ End Safe *Safe)
 (asm ()
    ((X)
       (let V (val X)
-         (if (memq V '(any i64))
+         (if (== 'any V)
             (def (name X) 'i64)
             (casq V
                ((i1 i8) (ssa (inc '*Ssa) "zext " V " " X " to i64"))
@@ -875,7 +875,6 @@ End Safe *Safe)
    (llvm~i16* llvm~i16*)
    (llvm~i32* llvm~i32*)
    (llvm~i64* llvm~i64*)
-   (llvm~ssize_t* llvm~ssize_t*)
    (llvm~ulong* llvm~ulong*) )
 
 (asm ()

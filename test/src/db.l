@@ -383,7 +383,7 @@
    (buf P 6
       (for I 6
          (byte (+ P (dec I)) (& (>> (* 8 (dec I)) N) 255)) )
-      (%@ "pwrite" 'L F P 6 Pos) ) )
+      (%@ "pwrite" 'I F P 6 Pos) ) )
 (de tstDbck (Nm . Prg)
    (pool (tmp Nm) (0))
    (let X (new T)
@@ -499,7 +499,7 @@
 (commit)
 (pool)
 (let F (open (tmp "trunc@"))
-   (%@ "pwrite" 'L F "^A" 1 128)
+   (%@ "pwrite" 'I F "^A" 1 128)
    (close F) )
 (test "Bad DB file"
    (in

@@ -127,7 +127,6 @@
    ($W "W" $Nil)
    ($C "C" $Nil)
    ($B "B" $Nil)
-   ($L "L" $Nil)
    ($Db1 0 $Nil)              # Database root symbol '{1}'
    ($Solo "*Solo" ZERO)
    ($At "@" $Nil)
