@@ -591,6 +591,21 @@
 (be tstUnify (@X) (^ @ (unify 2)))
 (test '((@A . 3))
    (prove (goal '(@A 3 (tstUnify @A)))) )
+(let (L NIL  Q NIL  R NIL)
+   (for N (2 1 0)
+      (setq Q (goal '((^ @A (unify '(@B))))))
+      (gc 2)
+      (do (* 65536 (- (heap T) 2))
+         (push 'L NIL) )
+      (while (> (heap T) 1)
+         (do 256 (push 'L NIL)) )
+      (do 65280 (push 'L NIL))
+      (while (gt0 (heap T))
+         (push 'L NIL) )
+      (do (- 65535 N) (push 'L NIL))
+      (setq R (prove Q))
+      (off L)
+      (test '((@A ((NIL . @B) 0 . @B) T)) R) ) )
 
 
 ### not/1 call/1 or/2 nil/1 uniq/2 ###
