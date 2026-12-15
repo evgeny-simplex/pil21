@@ -20,6 +20,17 @@ endif
 OS = $(shell uname)
 CPU = $(shell uname -m)
 
+ifneq ($(TARGET),)
+	override CC += --target=$(TARGET) -fuse-ld=lld
+	ASM += -mtriple=$(TARGET)
+	LLC += -mtriple=$(TARGET)
+	STRIP = llvm-strip
+endif
+
+ifeq ($(shell echo __SIZEOF_POINTER__ | $(CC) -E -P -x c - 2>/dev/null),4)
+	PTR32 = 32
+endif
+
 BIN = ../bin
 LIB = ../lib
 
@@ -43,12 +54,15 @@ $(BIN)/picolisp: picolisp.bc
 picolisp.bc: base.bc lib.bc
 	$(LINK) -o picolisp.bc base.bc lib.bc
 
-base.bc: base.ll
-	$(ASM) -o base.bc base.ll
+base.bc: base$(PTR32).ll
+	$(ASM) -o base.bc base$(PTR32).ll
 
 base.ll: $(INC) $(SRC) lib/ex.l
 	$(PIL) lib/llvm.l lib/ex.l main.l -bye > base.ll
 	mv base.map $(LIB)/map
+
+base32.ll: $(INC) $(SRC) lib/ex.l
+	$(PIL) lib/llvm.l -ptr32 lib/ex.l main.l -bye > base32.ll
 
 lib.bc: pico.h lib.c
 	$(CC) -O3 -w -c -o lib.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.c
@@ -62,12 +76,15 @@ $(LIB)/picolisp.so: picolisp.so.bc
 picolisp.so.bc: base.so.bc lib.so.bc
 	$(LINK) -o picolisp.so.bc base.so.bc lib.so.bc
 
-base.so.bc: base.so.ll
-	$(ASM) -o base.so.bc base.so.ll
+base.so.bc: base$(PTR32).so.ll
+	$(ASM) -o base.so.bc base$(PTR32).so.ll
 
 base.so.ll: $(INC) $(SRC) lib/so.l
 	$(PIL) lib/llvm.l -quiche lib/so.l main.l -bye > base.so.ll
 	rm base.map
+
+base32.so.ll: $(INC) $(SRC) lib/so.l
+	$(PIL) lib/llvm.l -ptr32 -quiche lib/so.l main.l -bye > base32.so.ll
 
 lib.so.bc: pico.h lib.so.c
 	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
@@ -78,22 +95,28 @@ $(LIB)/ext.so: ext.bc
 	$(CC) ext.s -o $(LIB)/ext.so $(SHARED)
 	$(STRIP) $(LIB)/ext.so
 
-ext.bc: ext.ll
-	$(ASM) -o ext.bc ext.ll
+ext.bc: ext$(PTR32).ll
+	$(ASM) -o ext.bc ext$(PTR32).ll
 
 ext.ll: $(INC) ext.l
 	$(PIL) lib/llvm.l ext.l -bye > ext.ll
+
+ext32.ll: $(INC) ext.l
+	$(PIL) lib/llvm.l -ptr32 ext.l -bye > ext32.ll
 
 $(LIB)/ht.so: ht.bc
 	$(LLC) ht.bc -relocation-model=pic -o ht.s
 	$(CC) ht.s -o $(LIB)/ht.so $(SHARED)
 	$(STRIP) $(LIB)/ht.so
 
-ht.bc: ht.ll
-	$(ASM) -o ht.bc ht.ll
+ht.bc: ht$(PTR32).ll
+	$(ASM) -o ht.bc ht$(PTR32).ll
 
 ht.ll: $(INC) ht.l
 	$(PIL) lib/llvm.l ht.l -bye > ht.ll
+
+ht32.ll: $(INC) ht.l
+	$(PIL) lib/llvm.l -ptr32 ht.l -bye > ht32.ll
 
 # Tools
 $(BIN)/balance: balance.c

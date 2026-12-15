@@ -239,7 +239,7 @@ char *ulimStk(void) {
 
    if (getrlimit(RLIMIT_STACK, &stk) < 0)
       return NULL;
-   if (stk.rlim_cur == RLIM_INFINITY)
+   if (stk.rlim_cur == RLIM_INFINITY  ||  stk.rlim_cur >= (uintptr_t)&stk)
       return (char*)1;
    return $SysStkLimit = (char*)&stk - stk.rlim_cur + (stk.rlim_cur >> 6);
 }
@@ -280,7 +280,6 @@ void pollIgn(struct pollfd *p) {
 int32_t gPoll(struct pollfd *fds, int32_t nfds, int64_t timeout) {
 #ifdef __linux__
    struct timespec ts, *tp;
-   extern int ppoll(struct pollfd *fds, nfds_t nfds, const struct timespec *tmo_p, const sigset_t *sigmask);
 
    if (timeout == 9223372036854775807) {  // 292MY
       int i = nfds;
@@ -375,8 +374,6 @@ const int64_t JmpBufSize = sizeof(jmp_buf);
 jmp_buf QuitRst;
 jmp_buf SoRst;
 
-#define _GNU_SOURCE
-#define __USE_GNU
 #include <dlfcn.h>
 
 void *dlOpen(char *lib) {

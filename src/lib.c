@@ -359,7 +359,7 @@ char *ulimStk(void) {
 
    if (getrlimit(RLIMIT_STACK, &stk) < 0)
       return NULL;
-   if (stk.rlim_cur == RLIM_INFINITY)
+   if (stk.rlim_cur == RLIM_INFINITY  ||  stk.rlim_cur >= (uintptr_t)&stk)
       return (char*)1;
    return $SysStkLimit = (char*)&stk - stk.rlim_cur + (stk.rlim_cur >> 6);
 }
@@ -400,7 +400,6 @@ void pollIgn(struct pollfd *p) {
 int32_t gPoll(struct pollfd *fds, int32_t nfds, int64_t timeout) {
 #ifdef __linux__
    struct timespec ts, *tp;
-   extern int ppoll(struct pollfd *fds, nfds_t nfds, const struct timespec *tmo_p, const sigset_t *sigmask);
 
    if (timeout == 9223372036854775807) {  // 292MY
       int i = nfds;
@@ -615,8 +614,6 @@ void bufDouble(uint64_t value, int64_t scl, double *p) {
    *p = sign(value)? -d : d;
 }
 
-#define _GNU_SOURCE
-#define __USE_GNU
 #include <dlfcn.h>
 
 #include <ffi.h>
@@ -645,7 +642,7 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
    else if (x == (uint64_t)(SymTab + N))
       rtype = &ffi_type_sint64;
    else if (x == (uint64_t)(SymTab + P))
-      rtype = &ffi_type_uint64;
+      rtype = &ffi_type_ulong;
    else if (x == (uint64_t)(SymTab + I))
       rtype = &ffi_type_sint32;
    else if (x == (uint64_t)(SymTab + C))
@@ -661,9 +658,11 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
    for (i = 0; i < nargs; ++i, y = cdr(y)) {
       x  = car(y);
       if (num(x))
-         p->args[i] = &ffi_type_sint64;
+         p->args[i] = &ffi_type_slong;
       else if (sym(x) || car(x) == (uint64_t)(SymTab + T))
-         p->args[i] = &ffi_type_pointer;
+         p->args[i] = sym(x)? &ffi_type_pointer : &ffi_type_uint64;
+      else if (cdr(x) == (uint64_t)(SymTab + N))
+         p->args[i] = &ffi_type_sint64;
       else if (cnt(cdr(x)))
          p->args[i] = (cdr(x) & 8)? &ffi_type_float : &ffi_type_double;
       else
@@ -681,7 +680,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
    int i, nargs = length(lst);
    uint64_t value[nargs];
    void *ptr[nargs];
-   uint64_t rc;
+   uint64_t rc = 0;
 
    for (i = 0, z = lst;  i < nargs;  ++i, z = cdr(z)) {
       x  = car(z);
@@ -698,7 +697,9 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
       }
       else if (car(x) == (uint64_t)(SymTab + T))  // Direct Lisp value
          value[i] = cdr(x);
-      else if (cnt(y = cdr(x))) {  // Fixpoint
+      else if ((y = cdr(x)) == (uint64_t)(SymTab + N))
+         value[i] = number(car(x));
+      else if (cnt(y)) {  // Fixpoint
          if (y & 8)
             bufFloat(car(x), y >> 4, (float*)&value[i]);
          else
@@ -731,7 +732,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
    ffi_call(&p->cif, p->fun, &rc, ptr);
    for (i = 0;  i < nargs;  ++i, lst = cdr(lst)) {
       x = car(lst);
-      if (!atom(x)  &&  !num(y = cdr(x))  &&  (z = car(x)) != (uint64_t)(SymTab + Nil)  &&  z != (uint64_t)(SymTab + T))
+      if (!atom(x)  &&  !atom(y = cdr(x))  &&  (z = car(x)) != (uint64_t)(SymTab + Nil)  &&  z != (uint64_t)(SymTab + T))
          set(z, natRetBuf(cdr(car(y)), (char**)&value[i]));
    }
    return rc;

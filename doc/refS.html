@@ -997,15 +997,15 @@ Calls</a>.
 ## typedef struct value {
 ##    int x, y;
 ##    double a, b, c;
-##    long z;
+##    int64_t z;
 ##    char nm[4];
 ## } value;
 
 # Allocate structure
-: (setq P (%@ "malloc" 'N 56))
+: (setq P (%@ "malloc" 'P 56))
 -> 498324676928
 
-# Store two integers, three doubles, one long, and four characters
+# Store two integers, three doubles, one 64-bit integer, and four characters
 : (struct P NIL -7 -4 (1.0 0.11 0.22 0.33) (7 . 8) 65 66 67 0)
 -> NIL
 

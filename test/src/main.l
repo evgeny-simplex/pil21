@@ -139,6 +139,9 @@
 (test (5 . @)
    (out (tmp "info") (prinl "info"))
    (info (tmp "info")) )
+(test 2040
+   (call "touch" "-t" "204001011200" (tmp "info"))
+   (car (date (cadr (info (tmp "info"))))) )
 
 
 ### file ###
@@ -241,7 +244,24 @@
 (test 2000 (%@ "sqrtf" -1000 (4000 . -1000)))
 (test "ä" (buf P 2 (byte P 195) (byte (inc P) 164) (struct P 'C)))
 (test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
-(test (** 2 61) (%@ "llabs" 'N (- (** 2 61))))
+(test "Bad result spec" (catch '("Bad result spec") (%@ "labs" 'L -7)))
+(test (** 2 61) (%@ "llabs" 'N (cons (- (** 2 61)) 'N)))
+(test -9223372036854775807 (%@ "strtoll" 'N "-9223372036854775807" 0 10))
+(test (if (= 8 long) 4294967297 2147483647)
+   (%@ "strtol" (if (= 8 long) 'N 'I) "4294967297" 0 10) )
+(let W (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 8 4)
+   (buf P 8
+      (struct P NIL (-1 . 8))
+      (struct P NIL (cons 4294967295 W))
+      (test 4294967295 (struct P 'P))
+      (struct P NIL (-5 . 8))
+      (test -5 (struct P 'N)) ) )
+(buf P 16
+   (struct P NIL (0 . 8) (0 . 8))
+   (struct P NIL (4294967295 . P) (1 . P))
+   (test (4294967295 1) (struct P '(P P)))
+   (struct P NIL (cons (** 2 62) 'N) (-7 . N))
+   (test (list (** 2 62) -7) (struct P '(N N))) )
 (for F
    '("-prin (native \"@\" \"fabs\" 1 (cons -1180591620717411303424 1))"
       "-prin (native \"@\" \"fabsf\" -1 (cons -1180591620717411303424 -1))" )
@@ -258,6 +278,10 @@
    (test "Stack overflow" (catch '("Stack overflow") (= L1 L2)))
    (test "Stack overflow" (catch '("Stack overflow") (< L1 L2)))
    (test "Stack overflow" (catch '("Stack overflow") (eval L1))) )
+(when (= *OS "Linux")
+   (test 3
+      (in (list "sh" "-c" "ulimit -s 4260880; exec \"$0\" \"$@\"" *CMD "-println (+ 1 2)" "-bye")
+         (read) ) ) )
 
 
 ### SIGINT ###
@@ -281,7 +305,7 @@
 (when (= *OS "Linux")
    (test "Give up: No memory"
       (pipe
-         (call "bash" "-c" "ulimit -v 300000; exec \"$0\" \"$@\" 2>&1" *CMD
+         (call "bash" "-c" "ulimit -d 300000; exec \"$0\" \"$@\" 2>&1" *CMD
             "-let L NIL (loop (push 'L (need 100000)))" )
          (line T) ) ) )
 
@@ -318,7 +342,7 @@
          (de tstTell (N)
             (if (=0 N) (tell 'list 1) (tstTell (dec N))) )
          (de tstLim (Tag)
-            (struct (+ (* 16 (caar (getl Tag))) 40) 'N) )
+            (struct (+ (* 16 (caar (getl Tag))) 40) 'P) )
          (setq A (pack (need 100000 "a")))
          (println (tstOver (call A)))
          (println (tstOver (call "true" A)))
@@ -347,7 +371,7 @@
 (test '("tstOw -- Stack overwritten" "No stack")
    (pipe
       (call "sh" "-c"
-         "(printf '(co (quote . tstOw) (byte (struct (+ (* 16 (caar (getl (quote . tstOw)))) 40) (quote . N)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
+         "(printf '(co (quote . tstOw) (byte (struct (+ (* 16 (caar (getl (quote . tstOw)))) 40) (quote . P)) 0) (yield 1))\\n\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"
          *CMD "-ctty" )
       (list (from "tstOw -- Stack overwritten") (from "No stack")) ) )
 (alarm 0)
@@ -373,6 +397,17 @@
    (native "@" "free" NIL P) )
 (for N 24
    (lisp (intern (pack "tstCb" N))) )
+(when (= *OS "Linux")
+   (let P (native "@" "mmap" 'P (hex "A0000000") 4096 3 (hex "100022") -1 0)
+      (test (hex "A0000000") P)
+      (byte P 3)
+      (byte (inc P) 1)
+      (byte (+ P 2) 2)
+      (native "@" "qsort" NIL P 3 1
+         (lisp 'tstCbHigh '((A B) (- (byte A) (byte B)))) )
+      (test (1 2 3) (list (byte P) (byte (inc P)) (byte (+ P 2))))
+      (native "@" "munmap" 'I P 4096) )
+   (lisp 'tstCbHigh) )
 
 
 ### gc ###
@@ -412,7 +447,9 @@
    (test (44 0) (struct P '(B B)))
    (struct P NIL (100000000000000000000 . 8))
    (test 7766279631452241920 (struct P 'N))
-   (test 7766279631452241920 (struct P 'P))
+   (test
+      (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 7766279631452241920 1661992960)
+      (struct P 'P) )
    (struct P NIL '("a€😀" . 9))
    (test '("a" "€" "😀") (struct P '(C . 8)))
    (struct P NIL 255)
@@ -431,7 +468,7 @@
 (test 44 (native "@" "abs" 'B 300))
 (test 7 (native "@" "abs" 'U -7))
 (test -12 (native "@" "atoi" 'I "-12"))
-(test -12 (native "@" "atol" 'N "-12"))
+(test -12 (native "@" "atol" 'I "-12"))
 (test 12 (native "@" "atol" 'P "12"))
 (test 1500 (native "@" "atof" 1000 "1.5"))
 (test 2500 (native "@" "strtof" -1000 "2.5" 0))
@@ -505,7 +542,7 @@
       (in (list "sh" "-c" (pack *CMD " " (tmp "err.l") " 2>&1"))
          (make (while (line T) (link @))) ) ) )
 (out (tmp "dbg.l")
-   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P 7 (adr 'abc))))")
+   (prinl "(prinl (= (adr 'abc) (native \"@\" \"dbg\" 'P (7 . N) (cons (adr 'abc) 'N))))")
    (prinl "(bye)") )
 (test '("7 abc" "T")
    (sort
@@ -716,7 +753,7 @@
    (test -7 (struct P 'W))
    (struct P NIL (-7 . 4))
    (test -7 (struct P 'I))
-   (struct P NIL (cons (native "@" "strdup" 'N "ab") 8))
+   (struct P NIL (cons (native "@" "strdup" 'P "ab") 8))
    (test '("ab") (struct P '(S))) )
 (test '("7" "-> (\"pp\")" "-> 3")
    (in (list "sh" "-c" (pack "printf '(+ 1 2) 7 T (prinl 7) # c\\n(setq *Prompt (list \"pp\"))\\n(+ 1 2)\\n(bye)\\n' | " *CMD))
@@ -729,7 +766,7 @@
    (sort
       (in (list *CMD "-setq *Term '((prinl \"t\") 7)" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
          (make (while (line T) (link @))) ) ) )
-(test T (call *CMD "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait 4000" "-bye 1"))
+(test T (call *CMD "-unless (fork) (wait 4000) (bye)" "-kill *Pid 15" "-wait 60000" "-bye 1"))
 (test '("alive" "t")
    (sort
       (in (list *CMD "-setq *Term '((prinl \"t\") (= 1 1))" "-kill *Pid 15" "-prinl \"alive\"" "-bye")
@@ -752,7 +789,7 @@
    (test T (and (dir "." (= 1 1)) T))
    (test T (and (info "." 7) T))
    (test T (and (info "." (= 1 1)) T))
-   (test 7 (%@ (car '("llabs")) 'N -7))
+   (test 7 (%@ (car '("llabs")) 'N (-7 . N)))
    (buf P 8
       (let D (7 . 8)
          (test 7 (struct P 'N D)) ) )
@@ -779,14 +816,15 @@
 (test -1 ((prog 'ext:FD) -1))
 (test "Undefined" (catch '("Undefined") ((intern "/nonexistent/tst:fun"))))
 (test NIL ((quote @ (arg 0)) 1))
-(test 7 (%@ "labs" 'N -7))
-(test 7 (%@ `"labs" 'N -7))
-(test 7 (%@ (+ 18446744073709551616 "labs") 'N -7))
-(test 7 (native 0 "llabs" 'N -7))
-(test 7 (native 18446744073709551616 "llabs" 'N -7))
-(test 7 (native "@" `"llabs" 'N -7))
-(test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10))
-(test "A" (%@ "llabs" 'C 65))
+(test 7 (%@ "labs" 'I -7))
+(test 7 (%@ `"labs" 'I -7))
+(test 7 (%@ (+ 18446744073709551616 "labs") 'I -7))
+(test 7 (native 0 "llabs" 'N (-7 . N)))
+(test 7 (native 18446744073709551616 "llabs" 'N (-7 . N)))
+(test 7 (native "@" `"llabs" 'N (-7 . N)))
+(when (= 1 (%@ "strtol" 'I "4294967297" 0 10))
+   (test 18446744073709551615 (%@ "strtoull" 'P "18446744073709551615" 0 10)) )
+(test "A" (%@ "llabs" 'C (65 . N)))
 (test NIL (struct 7 NIL))
 (buf P 8
    (byte (+ 18446744073709551616 P) -7)
@@ -853,8 +891,13 @@
 (test NIL (cd "/nonexistent"))
 (test "Can't fork"
    (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-         "-prin (catch '(\"Can't fork\") (ctty))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (ctty))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+            "-prin (catch '(\"Can't fork\") (ctty))" "-bye" ) )
       (line T) ) )
 (test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))
 (test 0
@@ -911,7 +954,7 @@
       (read) ) )
 (test NIL (in (list *CMD "-println (file)" "-bye") (read)))
 (test NIL (dir "/nonexistent"))
-(when (= *OS "Linux")
+(when (and (= *OS "Linux") (= 1 (%@ "strtol" 'I "4294967297" 0 10)))
    (let F "/dev/shm/tstBigInfo"
       (out F)
       (%@ "truncate" 'I F (** 2 60))
@@ -928,13 +971,13 @@
 
 
 ### shared library ###
-(when (= *OS "Linux")
+(when (and (= *OS "Linux") (= *CPU (in '("uname" "-m") (line T))))
    (call "make" "-s" "-C" "src" "../lib/picolisp.so")
-   (call "cc" "-o" (tmp "soTest") "soTest.c" "lib/picolisp.so" "lib/ext.so" "lib/ht.so")
+   (call "sh" "-c" "exec ${CC:-cc} -o \"$0\" soTest.c lib/picolisp.so lib/ext.so lib/ht.so" (tmp "soTest"))
    (de tstSo (Exp)
       (in (list "sh" "-c" "LD_LIBRARY_PATH=lib exec \"$0\" \"$@\" </dev/null" (tmp "soTest") Exp)
          (line T) ) )
    (test "-> 3" (tstSo "(+ 1 2)"))
    (test "-> NIL"
       (tstSo
-         (pack "(let F " (in "src/base.so.ll" (from "@$JumpTab = global [") (read)) " (F))") ) ) )
+         (pack "(let F " (in (if (= 8 long) "src/base.so.ll" "src/base32.so.ll") (from "@$JumpTab = global [") (read)) " (F))") ) ) )

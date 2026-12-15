@@ -81,6 +81,20 @@ ssize_t pwrite(int fd, const void *buf, size_t n, off_t ofs) {
    return real(fd, buf, n, ofs);
 }
 
+ssize_t pread64(int fd, void *buf, size_t n, off64_t ofs) {
+   REAL(pread64);
+   if (failing("pread", fd))
+      return Err? -1 : real(fd, buf, 1, ofs);
+   return real(fd, buf, n, ofs);
+}
+
+ssize_t pwrite64(int fd, const void *buf, size_t n, off64_t ofs) {
+   REAL(pwrite64);
+   if (failing("pwrite", fd))
+      return Err? -1 : real(fd, buf, 1, ofs);
+   return real(fd, buf, n, ofs);
+}
+
 int close(int fd) {
    REAL(close);
    return failing("close", fd)? -1 : real(fd);
@@ -113,6 +127,11 @@ int ftruncate(int fd, off_t len) {
    return failing("ftruncate", fd)? -1 : real(fd, len);
 }
 
+int ftruncate64(int fd, off64_t len) {
+   REAL(ftruncate64);
+   return failing("ftruncate", fd)? -1 : real(fd, len);
+}
+
 int fcntl(int fd, int cmd, ...) {
    va_list ap;
    void *arg;
@@ -135,11 +154,33 @@ int fcntl64(int fd, int cmd, ...) {
    return failing("fcntl", fd)? -1 : real(fd, cmd, arg);
 }
 
+int __fcntl_time64(int fd, int cmd, ...) {
+   va_list ap;
+   void *arg;
+
+   REAL(__fcntl_time64);
+   va_start(ap, cmd);
+   arg = va_arg(ap, void*);
+   va_end(ap);
+   return failing("fcntl", fd)? -1 : real(fd, cmd, arg);
+}
+
 int open(const char *nm, int flg, ...) {
    va_list ap;
    int mode;
 
    REAL(open);
+   va_start(ap, flg);
+   mode = va_arg(ap, int);
+   va_end(ap);
+   return failing("open", -1)? -1 : real(nm, flg, mode);
+}
+
+int open64(const char *nm, int flg, ...) {
+   va_list ap;
+   int mode;
+
+   REAL(open64);
    va_start(ap, flg);
    mode = va_arg(ap, int);
    va_end(ap);
@@ -153,6 +194,11 @@ int poll(struct pollfd *fds, nfds_t n, int tmo) {
 
 int ppoll(struct pollfd *fds, nfds_t n, const struct timespec *tmo, const sigset_t *mask) {
    REAL(ppoll);
+   return failing("poll", -1)? -1 : real(fds, n, tmo, mask);
+}
+
+int __ppoll64(struct pollfd *fds, nfds_t n, const struct timespec *tmo, const sigset_t *mask) {
+   REAL(__ppoll64);
    return failing("poll", -1)? -1 : real(fds, n, tmo, mask);
 }
 

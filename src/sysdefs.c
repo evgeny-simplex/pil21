@@ -103,6 +103,7 @@ int main(void) {
    num("ai_family", (char*)&ai.ai_family - (char*)&ai);
    num("ai_socktype", (char*)&ai.ai_socktype - (char*)&ai);
    num("socklen_t", sizeof(socklen_t));
+   num("long", sizeof(long));
    num("ai_addrlen", (char*)&ai.ai_addrlen - (char*)&ai);
    num("ai_addr", (char*)&ai.ai_addr - (char*)&ai);
    num("ai_next", (char*)&ai.ai_next - (char*)&ai);

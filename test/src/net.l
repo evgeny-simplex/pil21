@@ -23,3 +23,4 @@
          (wait 400)
          (udp "localhost" "UdpPort" '(a b c))
          (bye) ) ) )
+(test -1 (%@ "recv" (if (= 8 long) 'N 'I) -1 1 1 0))

@@ -226,11 +226,11 @@
 
 ### tabComplete ###
 (let complete NIL
-   (test 0 (native "@" "tabComplete" 'N "a")) )
+   (test 0 (native "@" "tabComplete" 'P "a")) )
 (let complete '((S) (and (str? S) (pack S "bc")))
    (test "abc" (native "@" "tabComplete" 'S "a"))
-   (test 0 (native "@" "tabComplete" 'N ""))
-   (test 0 (native "@" "tabComplete" 'N 0)) )
+   (test 0 (native "@" "tabComplete" 'P ""))
+   (test 0 (native "@" "tabComplete" 'P 0)) )
 (put 'tstCpl 'a 1)
 (let complete '((S) 'tstCpl)
    (test "tstCpl" (native "@" "tabComplete" 'S "a")) )

@@ -473,7 +473,7 @@ href="refA.html#adr">adr</a></code>.
 : (hex (byte (>> -4 (adr (2)))))
 -> "22"                             # Short number '2'
 
-: (setq P (native "@" "malloc" 'N 8))  # Set pointer to a new buffer
+: (setq P (native "@" "malloc" 'P 8))  # Set pointer to a new buffer
 -> 25084048
 : (byte P (char "A"))                  # Store byte 'A'
 -> 65
@@ -485,8 +485,8 @@ href="refA.html#adr">adr</a></code>.
 -> 0
 : (native "@" "strdup" 'S P)           # Read bytes as string
 -> "ABC"
-: (native "@" "free" 'N P)             # Free buffer
--> 0
+: (native "@" "free" NIL P)             # Free buffer
+-> NIL
 </pre></dd>
 
 <dt><a id="bytes"><code>(bytes 'any) -> cnt</code></a></dt>

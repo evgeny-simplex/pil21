@@ -3,7 +3,7 @@
 (symbols '(llvm))
 
 # Constants
-(local) (HEAP CELLS STACK TOP BUFSIZ DB1)
+(local) (HEAP CELLS STACK TOP BUFSIZ DB1 PTRSIZE)
 
 (equ
    HEAP (*/ 1024 1024 8)      # Heap size (number of pointers)
@@ -12,7 +12,8 @@
    TOP (hex "110000")         # Character top
    BUFSIZ 4096                # I/O buffer size
    DB1 (hex "1A")             # Name of '{1}'
-   292MY (dec (** 2 63)) )    # 292 million years
+   292MY (dec (** 2 63))      # 292 million years
+   PTRSIZE (pico~if *Ptr32 4 8) )
 
 # PLIO Tokens
 (local) (NIX BEG DOT END NUMBER INTERN TRANSIENT EXTERN)

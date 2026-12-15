@@ -560,6 +560,12 @@
          "-println (catch '(\"Stack overflow\") (buf B 10000000 1))"
          "-bye" )
       (read) ) )
+(test "Stack overflow"
+   (in
+      (list "sh" "-c" "ulimit -s 8192; exec \"$0\" \"$@\"" *CMD
+         "-println (catch '(\"Stack overflow\") (buf B 4000000000 1))"
+         "-bye" )
+      (read) ) )
 (out (tmp "bufs.l")
    (println
       '(de tstBufs (F)
@@ -606,7 +612,12 @@
 ### fork error ###
 (test "Can't fork"
    (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD "-prin (catch '(\"Can't fork\") (fork))" "-bye")
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (fork))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD "-prin (catch '(\"Can't fork\") (fork))" "-bye") )
       (line T) ) )
 
 
@@ -963,8 +974,13 @@
 ### OS failures ###
 (test "Can't fork"
    (pipe
-      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD
-         "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Can't fork\") (call \"true\"))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD
+            "-prin (catch '(\"Can't fork\") (call \"true\"))" "-bye" ) )
       (line T) ) )
 (test 32512 (err "/dev/null" (call "/nonexistent/cmd") @@))
 

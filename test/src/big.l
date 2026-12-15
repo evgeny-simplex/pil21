@@ -355,7 +355,7 @@
       (1180591620717411303424 2 "11805916207174113034.24") )
    (let ((N S R) X  L (list N))
       (out (tmp "fmt")
-         (native "@" "fmtNum" NIL (struct (adr L) 'N) S (char ".") 0 0) )
+         (native "@" "fmtNum" NIL (cons (struct (adr L) 'N) 'N) (cons S 'N) (char ".") 0 0) )
       (test R (in (tmp "fmt") (line T))) ) )
 
 

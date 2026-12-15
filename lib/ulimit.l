@@ -23,8 +23,8 @@
          ((=0
                (%@ "setrlimit" 'I Res
                   (list NIL (16)
-                     (cons (* Val U) 8)
-                     (cons (cadr Lim) 8) ) ) )
+                     (cons (* Val U) 'P)
+                     (cons (cadr Lim) 'P) ) ) )
             (error) )
          (NIL Val) ) ) )
 

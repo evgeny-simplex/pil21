@@ -192,5 +192,5 @@
                         (%@ "freeaddrinfo" 'I Lst)
                         Val )
                      (setq P (struct (+ P ai_next) 'P)) ) ) ) )
-         ((ge0 (%@ "recv" 'N X Buf UDPMAX 0))
+         ((ge0 (%@ "recv" (if (= 8 long) 'N 'I) X Buf UDPMAX 0))
             (plio Buf) ) ) ) )

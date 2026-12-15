@@ -4,7 +4,7 @@
    (native "libxxhash.so" "XXH64_createState" 'P) )
 
 (de xxh64 (File)
-   (native "libxxhash.so" "XXH64_reset" 'I *Xxh64 0)
+   (native "libxxhash.so" "XXH64_reset" 'I *Xxh64 (0 . N))
    (buf Buf 32768
       (in File
          (while (gt0 (%@ "read" 'I (fd) Buf 32768))

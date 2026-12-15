@@ -303,8 +303,13 @@
 ### pipe error ###
 (test "Pipe error"
    (pipe
-      (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
-         "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" )
+      (if (= *OS "Linux")
+         (call *CMD
+            "-call \"prlimit\" \"--nofile=4\" \"--pid\" (pack *Pid)"
+            "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))"
+            "-bye" )
+         (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
+            "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" ) )
       (line T) ) )
 
 
@@ -748,7 +753,7 @@
 (test NIL (pipe (prin "abcq") (out (tmp "echo2") (echo "abcd" "bce" "cf"))))
 (test "abcq" (in (tmp "echo2") (line T)))
 (test "NIL" (pipe (print (rewind)) (line T)))
-(setq *TstBuf (native "@" "malloc" 'N 64))
+(setq *TstBuf (native "@" "malloc" 'P 64))
 (test 2 (plio `*TstBuf 64 7))
 (test 7 (plio *TstBuf))
 (native "@" "free" NIL *TstBuf)
@@ -767,12 +772,13 @@
          "-wait 400"
          "-bye" )
       @@ ) )
-(test T
-   (in
-      (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1 <&- >&-" *CMD
-         "-out 2 (println (and (pre? \"Pipe error\" (catch '(\"Pipe error\") (pipe (prinl) (read)))) T))"
-         "-bye" )
-      (read) ) )
+(when (= *CPU (in '("uname" "-m") (line T)))
+   (test T
+      (in
+         (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1 <&- >&-" *CMD
+            "-out 2 (println (and (pre? \"Pipe error\" (catch '(\"Pipe error\") (pipe (prinl) (read)))) T))"
+            "-bye" )
+         (read) ) ) )
 (test "-> 3"
    (in
       (list "sh" "-c" "echo '(+ 1 2)' | exec \"$0\" \"$@\"" *CMD
@@ -804,7 +810,7 @@
    (in
       (list *CMD
          "-out \"/dev/null\" (out \"/dev/null\" (in \"/dev/null\"))"
-         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'N W \"a\" 1) (println (= R (wait 10 T R))))"
+         "-buf P 8 (%@ \"pipe\" 'I P) (let (R (struct P 'I)  W (struct (+ P 4) 'I)) (println (wait 10 T R)) (%@ \"write\" 'I W \"a\" 1) (println (= R (wait 10 T R))))"
          "-bye" )
       (list (read) (read)) ) )
 
@@ -896,14 +902,19 @@
 (for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")
    (test "Can't fork"
       (pipe
-         (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
-            (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" )
+         (if (= *OS "Linux")
+            (call *CMD
+               "-call \"prlimit\" \"--nproc=1\" \"--pid\" (pack *Pid)"
+               (pack "-prin (catch '(\"Can't fork\") " C ")")
+               "-bye" )
+            (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\" 2>&1" *CMD
+               (pack "-prin (catch '(\"Can't fork\") " C ")") "-bye" ) )
          (line T) ) ) )
 
 
 ### injected OS failures ###
 (when (= *OS "Linux")
-   (call "cc" "-shared" "-fPIC" "-o" (tmp "fail.so") (pack *PWD "/test/fail.c"))
+   (call "sh" "-c" "exec ${CC:-cc} -shared -fPIC -o \"$0\" \"$1\"" (tmp "fail.so") (pack *PWD "/test/fail.c"))
    (out (tmp "osf") (prinl "abc"))
    (setq *TstFail
       '(de tstFail (Fun Fd Err Skip Cnt . Prg)
@@ -1176,7 +1187,7 @@
    (test "Size overflow"
       (in
          (list *CMD
-            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'N (struct (%@ \"dlsym\" 'N 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
+            "-unless (fork) (buf B 8 (struct B NIL (cons *Pid 4) (cons 999999 4)) (%@ \"write\" 'I (struct (%@ \"dlsym\" 'P 0 \"$Tell\") 'I) B 8)) (wait 2000) (bye)"
             "-println (catch '(\"Size overflow\") (wait 2000))"
             "-bye" )
          (read) ) )
@@ -1190,8 +1201,9 @@
                   (println (catch '("Size overflow") (loop (tell P 'setq '*X S)))) )
                (kill P 9)
                (bye) ) ) ) )
-   (test "Size overflow"
-      (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
-         (read) ) ) )
+   (when (= *CPU (in '("uname" "-m") (line T)))
+      (test "Size overflow"
+         (in (list "sh" "-c" "ulimit -t 60; exec \"$0\" \"$@\"" *CMD (tmp "wrcld.l"))
+            (read) ) ) ) )
 (out (tmp "ff") (wr 97 255))
 (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))

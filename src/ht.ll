@@ -104,6 +104,7 @@ declare void @llvm.donothing() nounwind readnone
 @$Delim = constant [16 x i8] c" \09\0A\0D\22'(),[]`{}~\00"
 declare i8* @malloc(i64)
 declare i8* @realloc(i8*, i64)
+declare i32 @posix_memalign(i8**, i64, i64)
 declare void @free(i8*)
 declare i32 @fork()
 declare i8* @getenv(i8*)
@@ -126,8 +127,8 @@ declare i64 @read(i32, i8*, i64)
 declare i64 @write(i32, i8*, i64)
 declare i64 @pread(i32, i8*, i64, i64)
 declare i64 @pwrite(i32, i8*, i64, i64)
-declare i32 @fread(i8*, i64, i64, i8*)
-declare i32 @fwrite(i8*, i64, i64, i8*)
+declare i64 @fread(i8*, i64, i64, i8*)
+declare i64 @fwrite(i8*, i64, i64, i8*)
 declare i32 @putc_unlocked(i32, i8*)
 declare i32 @getc_unlocked(i8*)
 declare i8* @fopen(i8*, i8*)
@@ -151,7 +152,7 @@ declare i32 @dup2(i32, i32)
 declare i32 @close(i32)
 declare i8* @signal(i32, i8*)
 declare i32 @waitpid(i32, i32*, i32)
-declare i32 @poll(i64*, i32, i64)
+declare i32 @poll(i64*, i64, i32)
 declare i32 @setjmp(i8*)
 declare void @longjmp(i8*, i32)
 declare i32 @kill(i32, i32)
@@ -1910,7 +1911,7 @@ $8:
 @$CnkCnt = global i32 0
 @$SvGet = global i32()* null
 @$SvPut = global void(i8)* null
-@$CnkBuf = global [4000 x i8] zeroinitializer
+@$CnkBuf = global [4000 x i8] zeroinitializer, align 16
 
 define i32 @chrHex(i32) align 8 {
 $1:
