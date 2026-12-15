@@ -239,7 +239,7 @@ char *ulimStk(void) {
 
    if (getrlimit(RLIMIT_STACK, &stk) < 0)
       return NULL;
-   if (stk.rlim_cur == RLIM_INFINITY)
+   if (stk.rlim_cur == RLIM_INFINITY  ||  stk.rlim_cur >= (uintptr_t)&stk)
       return (char*)1;
    return $SysStkLimit = (char*)&stk - stk.rlim_cur + (stk.rlim_cur >> 6);
 }
