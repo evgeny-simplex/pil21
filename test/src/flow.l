@@ -676,7 +676,7 @@
 (test "Coroutine not found"
    (co 'tstCoErr
       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
-(for N (64 16)
+(for N (64 16 4)
    (test 'done
       (in
          (list *CMD (pack "-stack " N)
