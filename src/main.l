@@ -1323,8 +1323,8 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       (let X (++ Val)  # 'num', 'sym' or [-]1.0
          (cond
             ((== Val $N) (setq Val (cnt 8)))
-            ((== Val $L) (setq Val (cnt (i64 (val LongSize)))))
-            ((== Val $P) (setq Val (cnt (i64 (val PtrSize))))) )
+            ((== Val $L) (setq Val (cnt LONGSIZE)))
+            ((== Val $P) (setq Val (cnt PTRSIZE))) )
          (if (cnt? Val)  # 'cnt' or 'lst'
             (let Siz (int Val)
                (cond
@@ -1387,23 +1387,13 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (set Ptr (i8* (inc P)))
             (box (val P)) ) )
       ((== Spec $P)  # 'P' Pointer (unsigned)
-         (box64
-            (if (== 4 (val PtrSize))
-               (let P (i32* (val Ptr))
-                  (set Ptr (i8* (inc P)))
-                  (i64u (val P)) )
-               (let P (i64* (val Ptr))
-                  (set Ptr (i8* (inc P)))
-                  (val P) ) ) ) )
+         (let P (ulong* (val Ptr))
+            (set Ptr (i8* (inc P)))
+            (box64 (i64u (val P))) ) )
       ((== Spec $L)
-         (box
-            (if (== 4 (val LongSize))
-               (let P (i32* (val Ptr))
-                  (set Ptr (i8* (inc P)))
-                  (i64 (val P)) )
-               (let P (i64* (val Ptr))
-                  (set Ptr (i8* (inc P)))
-                  (val P) ) ) ) )
+         (let P (ssize_t* (val Ptr))
+            (set Ptr (i8* (inc P)))
+            (box (i64 (val P))) ) )
       ((== Spec $I)  # 'I' Integer (signed 32 bit)
          (if
             (ge0
