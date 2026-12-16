@@ -38,7 +38,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           make -C src ../lib/picolisp.so
-          clang -o frames .github/frames.c lib/picolisp.so
+          clang -o frames test/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib ./frames
       - name: picolisp() returns NO when a start file fails
         if: runner.os == 'Linux'
@@ -103,7 +103,7 @@ jobs:
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames .github/frames.c lib/picolisp.so
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames test/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib ./frames
       - name: picolisp() returns NO when a start file fails
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -163,7 +163,7 @@ jobs:
         run: |
           PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
-          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames .github/frames.c lib/picolisp.so
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames test/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib setarch linux32 ./frames
       - name: picolisp() returns NO when a start file fails
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
