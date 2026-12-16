@@ -30,6 +30,9 @@ then
    fail=1
 fi
 
+sed -n 's/^ *([^ ]* "\([^"]*\)" *\(_[A-Za-z0-9_]*\)).*/\1 \2/p' src/glob.l | sort > "$tmp/glob"
+sort picolib/whitelist > "$tmp/whitelist"
+
 awk '
    /^@\$JumpTab = / {
       n = substr($4, 2) - 64
@@ -40,11 +43,11 @@ awk '
       print substr($0, RSTART + 1, RLENGTH - 1)
    }
 ' "$ir" | sort > "$tmp/builtins"
-if sort picolib/builtins | diff - "$tmp/builtins"
+if join "$tmp/glob" "$tmp/whitelist" | cut -d' ' -f2 | sort | diff - "$tmp/builtins"
 then
-   echo "The symbol table holds the $(wc -l < "$tmp/builtins") builtins of picolib/builtins"
+   echo "The symbol table holds the $(wc -l < "$tmp/builtins") builtins of picolib/whitelist"
 else
-   echo "::error::The symbol table's builtins differ from picolib/builtins"
+   echo "::error::The symbol table's builtins differ from picolib/whitelist"
    fail=1
 fi
 
@@ -55,8 +58,15 @@ $cc -o "$tmp/frames" test/frames.c lib/picolib.so
 LD_LIBRARY_PATH=lib $run "$tmp/frames" || fail=1
 LD_LIBRARY_PATH=lib $run "$tmp/frames" /nonexistent || fail=1
 
+awk '/^`/ {nextfile} sub(/^\(de /, "") {sub(/[ )].*/, ""); print}' lib.l lib/misc.l |
+   sort - <(cut -d' ' -f1 "$tmp/glob") | comm -23 - "$tmp/whitelist" > "$tmp/leftout"
+{
+   echo "(setq *Whitelist (quote $(tr '\n' ' ' < picolib/whitelist)))"
+   echo "(setq *LeftOut (quote $(tr '\n' ' ' < "$tmp/leftout")))"
+} > "$tmp/names.l"
+
 $cc -o "$tmp/host" picolib/test/host.c lib/picolib.so
-LD_LIBRARY_PATH=lib $run "$tmp/host" "$tmp/outcomes" lib.l picolib/test/sandbox.l \
+LD_LIBRARY_PATH=lib $run "$tmp/host" "$tmp/outcomes" "$tmp/names.l" picolib/test/runtime.l picolib/test/sandbox.l \
    $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) | tee "$tmp/stdout" || fail=1
 if ! grep -qx 'picolib writes to stdout' "$tmp/stdout"
 then
@@ -65,6 +75,7 @@ then
 fi
 if diff picolib/test/outcomes "$tmp/outcomes"
 then
+   echo "picolib defines the $(wc -l < picolib/whitelist) names of picolib/whitelist and none of the $(wc -l < "$tmp/leftout") other names of glob.l, lib.l and lib/misc.l; its runtime functions call none of these"
    echo "$(wc -l < "$tmp/outcomes") forms do not pass, as picolib/test/outcomes lists"
 else
    echo "::error::Outcomes differ from picolib/test/outcomes; all outcomes:"

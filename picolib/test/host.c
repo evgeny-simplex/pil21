@@ -73,7 +73,7 @@ int main(int argc, char **argv) {
    for (i = 2; i < argc; ++i) {
       text = slurp(argv[i]);
       free(evaluate("(====)"));
-      for (form = text; *form && strncmp(form, "`*Dbg", 5); form = end) {
+      for (form = text; *form; form = end) {
          for (end = nextLine(form); *end && !formAt(end); end = nextLine(end));
          if (!formAt(form))
             continue;
