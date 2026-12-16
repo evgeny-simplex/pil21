@@ -96,7 +96,7 @@ $(LIB)/picolib.so: picolib.bc
 	$(STRIP) $(LIB)/picolib.so
 
 picolib.bc: base.picolib.bc lib.so.bc lib.picolib.bc
-	$(LINK) base.picolib.bc lib.so.bc lib.picolib.bc | opt -passes=internalize,globaldce -internalize-public-api-list=picolisp,evaluate,reflect,stoplisp -o picolib.bc
+	$(LINK) base.picolib.bc lib.so.bc lib.picolib.bc | opt -passes=internalize,globaldce -internalize-public-api-list=picolisp,evaluate,reflect,stoplisp,__aeabi_idiv0,__aeabi_ldiv0 -o picolib.bc
 
 base.picolib.bc: base$(PTR32).picolib.ll
 	$(ASM) -o base.picolib.bc base$(PTR32).picolib.ll

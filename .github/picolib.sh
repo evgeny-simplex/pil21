@@ -24,9 +24,9 @@ fi
 
 echo "Exports of lib/picolib.so:"
 symbols --defined-only | tee "$tmp/exports"
-if grep -vxE '_init|_fini|evaluate|picolisp|reflect|stoplisp' "$tmp/exports"
+if ! printf '%s\n' evaluate picolisp reflect stoplisp | diff - "$tmp/exports"
 then
-   echo "::error::lib/picolib.so exports the names above"
+   echo "::error::lib/picolib.so exports other names than picolisp, evaluate, reflect and stoplisp"
    fail=1
 fi
 
@@ -56,8 +56,8 @@ LD_LIBRARY_PATH=lib $run "$tmp/frames" || fail=1
 LD_LIBRARY_PATH=lib $run "$tmp/frames" /nonexistent || fail=1
 
 $cc -o "$tmp/picolib" .github/picolib.c lib/picolib.so
-$run ./pil .github/forms.l lib.l .github/sandbox.l $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) > "$tmp/forms"
-LD_LIBRARY_PATH=lib $run "$tmp/picolib" "$tmp/forms" "$tmp/outcomes" | tee "$tmp/stdout" || fail=1
+LD_LIBRARY_PATH=lib $run "$tmp/picolib" "$tmp/outcomes" lib.l .github/sandbox.l \
+   $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) | tee "$tmp/stdout" || fail=1
 if ! grep -qx 'picolib writes to stdout' "$tmp/stdout"
 then
    echo "::error::Output of picolib is missing on stdout"
@@ -65,7 +65,7 @@ then
 fi
 if diff .github/picolib.outcomes "$tmp/outcomes"
 then
-   echo "$(wc -l < "$tmp/outcomes") of $(tr -cd '\0' < "$tmp/forms" | wc -c) forms do not pass, as .github/picolib.outcomes lists"
+   echo "$(wc -l < "$tmp/outcomes") forms do not pass, as .github/picolib.outcomes lists"
 else
    echo "::error::Outcomes differ from .github/picolib.outcomes; all outcomes:"
    cat "$tmp/outcomes"

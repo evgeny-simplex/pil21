@@ -63,3 +63,6 @@ int64_t sandbox_getDate(void) {return 0;}
 int64_t sandbox_getGmDate(void) {return 0;}
 int64_t sandbox_getTime(void) {return 0;}
 int64_t sandbox_getGmTime(void) {return -1;}
+
+__attribute__((visibility("hidden"))) int32_t __aeabi_idiv0(int32_t r) {return r;}
+__attribute__((visibility("hidden"))) int64_t __aeabi_ldiv0(int64_t r) {return r;}
