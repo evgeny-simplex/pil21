@@ -12,11 +12,6 @@
 (test 0 (time))
 (test NIL (time T))
 
-(in "README")
-(out "README")
-(out "+README")
-(in '("sh" "-c" "exit"))
-(out '("sh" "-c" "exit"))
 (fork)
 
 (test "Stack overflow"

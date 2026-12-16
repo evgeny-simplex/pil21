@@ -18,8 +18,6 @@ int32_t sandbox_gErrno(void) {return Errno;}
 char *sandbox_strErrno(void) {return Error;}
 
 int32_t sandbox_openRd(char *nm) {return noFile();}
-int32_t sandbox_openWr(char *nm) {return noFile();}
-int32_t sandbox_openRdWrAppend(char *nm) {return noFile();}
 
 intptr_t sandbox_write(int32_t fd, void *p, size_t n) {
    FILE *f = fd == 1? stdout : fd == 2? stderr : NULL;
@@ -28,8 +26,6 @@ intptr_t sandbox_write(int32_t fd, void *p, size_t n) {
 }
 
 intptr_t sandbox_read(int32_t fd, void *p, size_t n) {return noFd();}
-intptr_t sandbox_pread(int32_t fd, void *p, size_t n, int64_t ofs) {return noFd();}
-intptr_t sandbox_pwrite(int32_t fd, void *p, size_t n, int64_t ofs) {return noFd();}
 intptr_t pread64(int32_t fd, void *p, size_t n, int64_t ofs) {return noFd();}
 intptr_t pwrite64(int32_t fd, const void *p, size_t n, int64_t ofs) {return noFd();}
 int32_t sandbox_close(int32_t fd) {return noFd();}
@@ -64,5 +60,7 @@ int64_t sandbox_getGmDate(void) {return 0;}
 int64_t sandbox_getTime(void) {return 0;}
 int64_t sandbox_getGmTime(void) {return -1;}
 
+#ifdef __ARM_EABI__
 __attribute__((visibility("hidden"))) int32_t __aeabi_idiv0(int32_t r) {return r;}
 __attribute__((visibility("hidden"))) int64_t __aeabi_ldiv0(int64_t r) {return r;}
+#endif
