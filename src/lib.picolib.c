@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static int32_t Errno;
 static char *Error;
@@ -53,7 +54,7 @@ void *sandbox_signal(int32_t n, void *fun) {noSys(); return (void*)-1;}
 void *sandbox_dlOpen(char *lib) {noSys(); return NULL;}
 void *sandbox_dlsym(void *h, char *nm) {noSys(); return NULL;}
 
-char *sandbox_getenv(char *nm) {return NULL;}
+char *sandbox_getenv(char *nm) {return getenv(nm);}
 int32_t sandbox_getpid(void) {return 0;}
 void sandbox_setRaw(void) {}
 void sandbox_setCooked(void) {}
