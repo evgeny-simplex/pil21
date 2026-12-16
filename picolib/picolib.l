@@ -56,7 +56,7 @@
    (pico~eval
       (pico~list 'patch
          '(_getStdin (T . @X) (T -1))
-         (pico~list 'serve '(loadAll 0)
+         (pico~list 'serve '(loadAll 1)
             (pico~append
                '(prog)
                (pico~mapcar
