@@ -1,12 +1,12 @@
-.github/sandbox.l: (in "README")	in: Open error: No such file or directory
-.github/sandbox.l: (out "README")	out: Open error: No such file or directory
-.github/sandbox.l: (out "+README")	out: Open error: No such file or directory
-.github/sandbox.l: (in '("sh" "-c" "exit"))	in: Pipe error: Function not implemented
-.github/sandbox.l: (out '("sh" "-c" "exit"))	out: Pipe error: Function not implemented
-.github/sandbox.l: (fork)	fork: Undefined
-.github/sandbox.l: (any (pack (need 1000000 "(")))	exit 1
-.github/sandbox.l: (let L NIL	exit 1
-.github/sandbox.l: (bye 3)	exit 3
+picolib/test/sandbox.l: (in "README")	in: Open error: No such file or directory
+picolib/test/sandbox.l: (out "README")	out: Open error: No such file or directory
+picolib/test/sandbox.l: (out "+README")	out: Open error: No such file or directory
+picolib/test/sandbox.l: (in '("sh" "-c" "exit"))	in: Pipe error: Function not implemented
+picolib/test/sandbox.l: (out '("sh" "-c" "exit"))	out: Pipe error: Function not implemented
+picolib/test/sandbox.l: (fork)	fork: Undefined
+picolib/test/sandbox.l: (any (pack (need 1000000 "(")))	exit 1
+picolib/test/sandbox.l: (let L NIL	exit 1
+picolib/test/sandbox.l: (bye 3)	exit 3
 test/src/main.l: (let N 6	alarm: Undefined
 test/src/main.l: (unless (member *OS '("SunOS" "OpenBSD" "Cygwin" "AIX" "HP-UX" "IRIX64"))	sigio: Undefined
 test/src/main.l: (test	fork: Undefined

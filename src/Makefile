@@ -39,7 +39,6 @@ SRC = main.l gc.l big.l sym.l io.l db.l apply.l flow.l subr.l
 
 all: $(LIB)/sysdefs $(BIN)/picolisp $(LIB)/ext.so $(LIB)/ht.so $(BIN)/balance $(BIN)/ssl $(BIN)/httpGate
 so: $(LIB)/picolisp.so
-picolib: $(LIB)/picolib.so
 
 # System definitions
 $(LIB)/sysdefs: sysdefs.c
@@ -89,27 +88,6 @@ base32.so.ll: $(INC) $(SRC) lib/so.l
 
 lib.so.bc: pico.h lib.so.c
 	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
-
-$(LIB)/picolib.so: picolib.bc
-	$(LLC) picolib.bc -relocation-model=pic -o picolib.s
-	$(CC) picolib.s -o $(LIB)/picolib.so $(SHARED)
-	$(STRIP) $(LIB)/picolib.so
-
-picolib.bc: base.picolib.bc lib.so.bc lib.picolib.bc
-	$(LINK) base.picolib.bc lib.so.bc lib.picolib.bc | opt -passes=internalize,globaldce -internalize-public-api-list=picolisp,evaluate,reflect,stoplisp,__aeabi_idiv0,__aeabi_ldiv0 -o picolib.bc
-
-base.picolib.bc: base$(PTR32).picolib.ll
-	$(ASM) -o base.picolib.bc base$(PTR32).picolib.ll
-
-base.picolib.ll: $(INC) $(SRC) lib/picolib.l lib/picolib.builtins
-	$(PIL) lib/llvm.l -quiche lib/picolib.l main.l -bye > base.picolib.ll
-	rm base.map
-
-base32.picolib.ll: $(INC) $(SRC) lib/picolib.l lib/picolib.builtins
-	$(PIL) lib/llvm.l -ptr32 -quiche lib/picolib.l main.l -bye > base32.picolib.ll
-
-lib.picolib.bc: lib.picolib.c
-	$(CC) -O3 -w -c -fPIC -o lib.picolib.bc -emit-llvm lib.picolib.c
 
 # Extension libraries
 $(LIB)/ext.so: ext.bc
