@@ -22,18 +22,18 @@ test/src/main.l: (let U (usec)	usec: Undefined
 test/src/main.l: (test *PWD (pwd))	pwd: Undefined
 test/src/main.l: (chdir "/"	chdir: Undefined
 test/src/main.l: (test '(T . @) (info "@test"))	info: Undefined
-test/src/main.l: (test (5 . @)	call: Undefined
+test/src/main.l: (test (5 . @)	tmp: Undefined
 test/src/main.l: (test 2040	call: Undefined
-test/src/main.l: (test (cons (tmp) "file" 1)	call: Undefined
+test/src/main.l: (test (cons (tmp) "file" 1)	tmp: Undefined
 test/src/main.l: (call "mkdir" "-p" (tmp "dir"))	call: Undefined
-test/src/main.l: (out (tmp "dir/.abc"))	call: Undefined
-test/src/main.l: (out (tmp "dir/a"))	call: Undefined
-test/src/main.l: (out (tmp "dir/b"))	call: Undefined
-test/src/main.l: (out (tmp "dir/c"))	call: Undefined
+test/src/main.l: (out (tmp "dir/.abc"))	tmp: Undefined
+test/src/main.l: (out (tmp "dir/a"))	tmp: Undefined
+test/src/main.l: (out (tmp "dir/b"))	tmp: Undefined
+test/src/main.l: (out (tmp "dir/c"))	tmp: Undefined
 test/src/main.l: (test '("a" "b" "c") (sort (dir (tmp "dir"))))	dir: Undefined
 test/src/main.l: (test '("." ".." ".abc" "a" "b" "c") (sort (dir (tmp "dir") T)))	dir: Undefined
 test/src/main.l: (call "mkdir" "-p" (tmp "dots"))	call: Undefined
-test/src/main.l: (out (tmp "dots/.abc"))	call: Undefined
+test/src/main.l: (out (tmp "dots/.abc"))	tmp: Undefined
 test/src/main.l: (test NIL (dir (tmp "dots")))	dir: Undefined
 test/src/main.l: (test '("abc" "123")	pipe: Undefined
 test/src/main.l: (test '("abc" "123") [2]	pipe: Undefined
@@ -69,8 +69,8 @@ test/src/main.l: (when (= *OS "Linux") [2]	pipe: Undefined
 test/src/main.l: (alarm 30 (quit "pty timeout"))	alarm: Undefined
 test/src/main.l: (test 3	pipe: Undefined
 test/src/main.l: (alarm 0)	alarm: Undefined
-test/src/main.l: (out (tmp "stk.l")	call: Undefined
-test/src/main.l: (let L (in (list "sh" "-c" (pack *CMD " " (tmp "stk.l") " 2>&1")) (make (until (eof) (link (line T)))))	call: Undefined
+test/src/main.l: (out (tmp "stk.l")	tmp: Undefined
+test/src/main.l: (let L (in (list "sh" "-c" (pack *CMD " " (tmp "stk.l") " 2>&1")) (make (until (eof) (link (line T)))))	tmp: Undefined
 test/src/main.l: (alarm 30 (quit "pty timeout")) [2]	alarm: Undefined
 test/src/main.l: (test '("tstOw -- Stack overwritten" "No stack")	pipe: Undefined
 test/src/main.l: (alarm 0) [2]	alarm: Undefined
@@ -93,14 +93,14 @@ test/src/main.l: (test 12 (native "@" "atol" 'P "12"))	native: Undefined
 test/src/main.l: (test 1500 (native "@" "atof" 1000 "1.5"))	native: Undefined
 test/src/main.l: (test 2500 (native "@" "strtof" -1000 "2.5" 0))	native: Undefined
 test/src/main.l: (test (>> -100 1) (native "@" "atof" 1 "1267650600228229401496703205376"))	native: Undefined
-test/src/main.l: (out (tmp "err.l")	call: Undefined
-test/src/main.l: (test (sort (list (pack "[" (tmp "err.l") ":2] !? (foo 1)") "foo -- Undefined" "handled"))	call: Undefined
-test/src/main.l: (out (tmp "dbg.l")	call: Undefined
-test/src/main.l: (test '("7 abc" "T")	call: Undefined
+test/src/main.l: (out (tmp "err.l")	tmp: Undefined
+test/src/main.l: (test (sort (list (pack "[" (tmp "err.l") ":2] !? (foo 1)") "foo -- Undefined" "handled"))	tmp: Undefined
+test/src/main.l: (out (tmp "dbg.l")	tmp: Undefined
+test/src/main.l: (test '("7 abc" "T")	tmp: Undefined
 test/src/main.l: (let	call: Undefined
 test/src/main.l: (let *Term '((setq *TstSig 5) T)	call: Undefined
-test/src/main.l: (out (tmp "gc.l")	call: Undefined
-test/src/main.l: (test [2]	call: Undefined
+test/src/main.l: (out (tmp "gc.l")	tmp: Undefined
+test/src/main.l: (test [2]	tmp: Undefined
 test/src/main.l: (test T (and (num? (date T)) T))	'test' failed
 test/src/main.l: (test T (and (num? (time T)) T))	'test' failed
 test/src/main.l: (let A 7	protect: Undefined
@@ -113,10 +113,10 @@ test/src/main.l: (test "[DLL]" (catch '("[DLL]") (native "/nonexistent.so" "f"))
 test/src/main.l: (buf P 8	struct: Undefined
 test/src/main.l: (test T (call *CMD "-ctty \"/dev/null\"" "-bye"))	call: Undefined
 test/src/main.l: (test 'b	pipe: Undefined
-test/src/main.l: (out (tmp "argv.l")	call: Undefined
-test/src/main.l: (test '(("a" "b" "c") "a" "b" ("c") (NIL NIL))	call: Undefined
-test/src/main.l: (out (tmp "argv2.l")	call: Undefined
-test/src/main.l: (test '(NIL NIL NIL)	call: Undefined
+test/src/main.l: (out (tmp "argv.l")	tmp: Undefined
+test/src/main.l: (test '(("a" "b" "c") "a" "b" ("c") (NIL NIL))	tmp: Undefined
+test/src/main.l: (out (tmp "argv2.l")	tmp: Undefined
+test/src/main.l: (test '(NIL NIL NIL)	tmp: Undefined
 test/src/main.l: (let (A 7  F T)	prompt: Undefined
 test/src/main.l: (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))	out: Open error: No such file or directory
 test/src/main.l: (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) (list 'equal))) T))	out: Open error: No such file or directory
@@ -155,9 +155,9 @@ test/src/main.l: (test NIL (struct 7 NIL))	struct: Undefined
 test/src/main.l: (buf P 8 [3]	byte: Undefined
 test/src/main.l: (let S (intern "tstSysProp")	sys: Undefined
 test/src/main.l: (test "x" (catch '("x") (ctl (tmp "quit.ctl") (err (tmp "quit.err") (quit "x")))))	ctl: Undefined
-test/src/main.l: (out (tmp "quit.l")	call: Undefined
+test/src/main.l: (out (tmp "quit.l")	tmp: Undefined
 test/src/main.l: (test 0 (prog (call "sh" "-c" "exec \"$0\" \"$@\" </dev/null 2>/dev/null" *CMD (tmp "quit.l")) @@))	call: Undefined
-test/src/main.l: (test "y" (in (tmp "quit.err") (line T)))	call: Undefined
+test/src/main.l: (test "y" (in (tmp "quit.err") (line T)))	tmp: Undefined
 test/src/main.l: (test NIL (in (list *CMD "-println (time T)" "-bye") (read)))	in: Pipe error: Function not implemented
 test/src/main.l: (test (list "Undefined" (pack *PWD "/lib.l"))	in: Pipe error: Function not implemented
 test/src/main.l: (test '("usr1" "term")	in: Pipe error: Function not implemented
@@ -165,7 +165,7 @@ test/src/main.l: (test (1 2)	in: Pipe error: Function not implemented
 test/src/main.l: (test 64	in: Pipe error: Function not implemented
 test/src/main.l: (test T (bool (dir)))	dir: Undefined
 test/src/main.l: (test NIL (sys "" "x"))	sys: Undefined
-test/src/main.l: (when (= *OS "Linux") [4]	call: Undefined
+test/src/main.l: (when (= *OS "Linux") [4]	tmp: Undefined
 test/src/main.l: (test NIL (cd "/nonexistent"))	cd: Undefined
 test/src/main.l: (test "Can't fork"	pipe: Undefined
 test/src/main.l: (test NIL (in (list *CMD "-close 0" "-println (read)" "-bye") (read)))	in: Pipe error: Function not implemented
@@ -181,8 +181,8 @@ test/src/main.l: (test '(NIL NIL)	in: Pipe error: Function not implemented
 test/src/main.l: (test NIL (in (list *CMD "-println (opt) (bye)" "-") (read)))	in: Pipe error: Function not implemented
 test/src/main.l: (test "-x" (in (list *CMD "-println (opt) (bye)" "-x") (read)))	in: Pipe error: Function not implemented
 test/src/main.l: (test '("b" "c") (in (list *CMD "-println (argv A . B) (bye)" "a" "b" "c") (read)))	in: Pipe error: Function not implemented
-test/src/main.l: (out (tmp "file.l") (prinl "(println (file))"))	call: Undefined
-test/src/main.l: (test '(NIL "file.l" . 1)	call: Undefined
+test/src/main.l: (out (tmp "file.l") (prinl "(println (file))"))	tmp: Undefined
+test/src/main.l: (test '(NIL "file.l" . 1)	tmp: Undefined
 test/src/main.l: (test NIL (in (list *CMD "-println (file)" "-bye") (read)))	in: Pipe error: Function not implemented
 test/src/main.l: (test NIL (dir "/nonexistent"))	dir: Undefined
 test/src/main.l: (when (and (= *OS "Linux") (= 1 (%@ "strtol" 'I "4294967297" 0 10)))	%@: Undefined
@@ -192,33 +192,32 @@ test/src/main.l: (when (and (= *OS "Linux") (= *CPU (in '("uname" "-m") (line T)
 test/src/apply.l: (let complete NIL	native: Undefined
 test/src/apply.l: (let complete '((S) (and (str? S) (pack S "bc")))	native: Undefined
 test/src/apply.l: (let complete '((S) 'tstCpl)	native: Undefined
-test/src/flow.l: (use Idx	balance: Undefined
-test/src/flow.l: (out (tmp "coErr.l")	call: Undefined
-test/src/flow.l: (test "restored"	call: Undefined
-test/src/flow.l: (out (tmp "coOrg.l")	call: Undefined
-test/src/flow.l: (test (5 "Coroutine not found")	call: Undefined
-test/src/flow.l: (out (tmp "coStop.l")	call: Undefined
-test/src/flow.l: (test '("restored" next)	call: Undefined
-test/src/flow.l: (out (tmp "coErr2.l")	call: Undefined
-test/src/flow.l: (test "restored" [2]	call: Undefined
-test/src/flow.l: (out (tmp "coTwice.l")	call: Undefined
-test/src/flow.l: (test '("Coroutine not found" a b)	call: Undefined
-test/src/flow.l: (out (tmp "coCatch.l")	call: Undefined
-test/src/flow.l: (test (7 8 9 next)	call: Undefined
+test/src/flow.l: (out (tmp "coErr.l")	tmp: Undefined
+test/src/flow.l: (test "restored"	tmp: Undefined
+test/src/flow.l: (out (tmp "coOrg.l")	tmp: Undefined
+test/src/flow.l: (test (5 "Coroutine not found")	tmp: Undefined
+test/src/flow.l: (out (tmp "coStop.l")	tmp: Undefined
+test/src/flow.l: (test '("restored" next)	tmp: Undefined
+test/src/flow.l: (out (tmp "coErr2.l")	tmp: Undefined
+test/src/flow.l: (test "restored" [2]	tmp: Undefined
+test/src/flow.l: (out (tmp "coTwice.l")	tmp: Undefined
+test/src/flow.l: (test '("Coroutine not found" a b)	tmp: Undefined
+test/src/flow.l: (out (tmp "coCatch.l")	tmp: Undefined
+test/src/flow.l: (test (7 8 9 next)	tmp: Undefined
 test/src/flow.l: (let N (let F (open "/dev/null") (close F) F)	open: Undefined
-test/src/flow.l: (out (tmp "lk"))	call: Undefined
-test/src/flow.l: (test 0	call: Undefined
-test/src/flow.l: (out (tmp "nsA.l")	call: Undefined
-test/src/flow.l: (for X '((tstN tstNs pico) (tstM tstMs pico))	call: Undefined
+test/src/flow.l: (out (tmp "lk"))	tmp: Undefined
+test/src/flow.l: (test 0	tmp: Undefined
+test/src/flow.l: (out (tmp "nsA.l")	tmp: Undefined
+test/src/flow.l: (for X '((tstN tstNs pico) (tstM tstMs pico))	tmp: Undefined
 test/src/flow.l: (test [2]	pipe: Undefined
 test/src/flow.l: (test T (call "test" "-d" (path "@test")))	call: Undefined
 test/src/flow.l: (test NIL (call "test" "-f" (path "@test")))	call: Undefined
 test/src/flow.l: (test "Stack overflow"	in: Pipe error: Function not implemented
 test/src/flow.l: (test "Stack overflow" [2]	in: Pipe error: Function not implemented
-test/src/flow.l: (out (tmp "bufs.l")	call: Undefined
-test/src/flow.l: (for F '(call exec '(L (in L)) '(L (out L)))	call: Undefined
-test/src/flow.l: (out (tmp "bufs2.l")	call: Undefined
-test/src/flow.l: (test (need 5 "Stack overflow")	call: Undefined
+test/src/flow.l: (out (tmp "bufs.l")	tmp: Undefined
+test/src/flow.l: (for F '(call exec '(L (in L)) '(L (out L)))	tmp: Undefined
+test/src/flow.l: (out (tmp "bufs2.l")	tmp: Undefined
+test/src/flow.l: (test (need 5 "Stack overflow")	tmp: Undefined
 test/src/flow.l: (let N (let F (open "/dev/null") (close F) F) [2]	open: Undefined
 test/src/flow.l: (test T (kill *Pid 0))	kill: Undefined
 test/src/flow.l: (test 3 (! + 1 2))	!: Undefined
@@ -237,12 +236,12 @@ test/src/flow.l: (test 1 (catch 'tstX (ctl NIL (throw 'tstX 1))))	ctl: Undefined
 test/src/flow.l: (test 1 (catch 'tstX (err "/dev/null" (throw 'tstX 1))))	err: Undefined
 test/src/flow.l: (test "Div/0" (catch '("Div/0") (ctl NIL (/ 1 0))))	ctl: Undefined
 test/src/flow.l: (test "Div/0" (catch '("Div/0") (err "/dev/null" (/ 1 0))))	err: Undefined
-test/src/flow.l: (out (tmp "co") (prinl "abc"))	call: Undefined
+test/src/flow.l: (out (tmp "co") (prinl "abc"))	tmp: Undefined
 test/src/flow.l: (test 1	ctl: Undefined
 test/src/flow.l: (test 2 (co 'tstCoI T))	'test' failed
 test/src/flow.l: (test "abc" (co 'tstCoI T))	'test' failed
-test/src/flow.l: (test 1 (co 'tstCoJ (out (tmp "coout2") (yield 1))))	call: Undefined
-test/src/flow.l: (test 1 (co 'tstCoK (in (tmp "co") (yield 1))))	call: Undefined
+test/src/flow.l: (test 1 (co 'tstCoJ (out (tmp "coout2") (yield 1))))	tmp: Undefined
+test/src/flow.l: (test 1 (co 'tstCoK (in (tmp "co") (yield 1))))	tmp: Undefined
 test/src/flow.l: (test 1 (co 'tstCoL (out '("cat") (yield 1))))	out: Pipe error: Function not implemented
 test/src/flow.l: (err "/dev/null" [2]	err: Undefined
 test/src/flow.l: (err "/dev/null" [3]	err: Undefined
@@ -258,23 +257,23 @@ test/src/flow.l: (test 3 (err "/dev/null" ($ tstTr NIL (+ 1 2))))	err: Undefined
 test/src/flow.l: (test 32512 (err "/dev/null" (call *CMD "-exec \"/nonexistent/cmd\" \"a\" \"b\"") @@))	err: Undefined
 test/src/flow.l: (test T (bool (in '("true") (ipid))))	in: Pipe error: Function not implemented
 test/src/flow.l: (test T (bool (out '("cat") (opid))))	out: Pipe error: Function not implemented
-test/src/flow.l: (out (tmp "coorg.l")	call: Undefined
-test/src/flow.l: (test '("5" "\"Coroutine not found\"" "tstC -- Coroutine not found")	call: Undefined
+test/src/flow.l: (out (tmp "coorg.l")	tmp: Undefined
+test/src/flow.l: (test '("5" "\"Coroutine not found\"" "tstC -- Coroutine not found")	tmp: Undefined
 test/src/flow.l: (test 7	in: Pipe error: Function not implemented
-test/src/flow.l: (test NIL (in (tmp "coorg.l") (ipid)))	call: Undefined
-test/src/flow.l: (test NIL (out (tmp "opid") (opid)))	call: Undefined
+test/src/flow.l: (test NIL (in (tmp "coorg.l") (ipid)))	tmp: Undefined
+test/src/flow.l: (test NIL (out (tmp "opid") (opid)))	tmp: Undefined
 test/src/flow.l: (test 7 (err "/dev/null" ($ tstTr NIL (inc '*TstYN) 7)))	err: Undefined
 test/src/flow.l: (test T	in: Pipe error: Function not implemented
 test/src/sym.l: (test '(tstNsT pico)	pipe: Undefined
 test/src/sym.l: (pool (tmp "sym") (2))	pool: Undefined
 test/src/sym.l: (let (A (new T)  B (new T))	new: Bad DB file
 test/src/sym.l: (pool)	pool: Undefined
-test/src/sym.l: (out (tmp "nsT.l")	call: Undefined
-test/src/sym.l: (let L (symbols)	call: Undefined
+test/src/sym.l: (out (tmp "nsT.l")	tmp: Undefined
+test/src/sym.l: (let L (symbols)	tmp: Undefined
 test/src/sym.l: (test NIL (sys "PIL_NO_SUCH_VARIABLE"))	sys: Undefined
 test/src/sym.l: (test T (and (num? (getd 'ext:Zval)) T))	'test' failed
 test/src/sym.l: (test '((pico) "Symbol expected")	in: Pipe error: Function not implemented
-test/src/subr.l: (let (L (7 "abc" (1 2 3) 'a)  F (tmp "bytes"))	call: Undefined
+test/src/subr.l: (let (L (7 "abc" (1 2 3) 'a)  F (tmp "bytes"))	tmp: Undefined
 test/src/subr.l: (test T	goal: Undefined
 test/src/subr.l: (test '((@X . 3))	goal: Undefined
 test/src/subr.l: (test NIL [10]	goal: Undefined
@@ -301,7 +300,7 @@ test/src/subr.l: (test '(((@I . 1)) ((@I . 2)) ((@I . 3)))	solve: Undefined
 test/src/subr.l: (test '(((@I . 3)) ((@I . 4)) ((@I . 5)) ((@I . 6)) ((@I . 7)))	solve: Undefined
 test/src/subr.l: (test '(((@I . 7)) ((@I . 5)) ((@I . 3)))	solve: Undefined
 test/src/subr.l: (test '((@X . 3)) [2]	out: Open error: No such file or directory
-test/src/subr.l: (for X	call: Undefined
+test/src/subr.l: (for X	tmp: Undefined
 test/src/subr.l: (test '((@A . 3) (@B . 3)) (prove (goal '(@A 3 (^ @B (-> @A 1))))))	goal: Undefined
 test/src/subr.l: (test NIL (prove (goal '(@A 3 (^ @B (-> @A 2))))))	goal: Undefined
 test/src/subr.l: (test T (bool (prove (goal '((^ @ (let L '@A (unify L))))))))	goal: Undefined
@@ -317,11 +316,7 @@ test/src/subr.l: (be tstUnif (@A) (^ @ (unify '(@A))))	be: Undefined
 test/src/subr.l: (test NIL (prove (goal '((equal @A 2) (tstUnif 1)))))	goal: Undefined
 test/src/subr.l: (let D1 NIL	out: Open error: No such file or directory
 test/src/subr.l: (let (N 0  *Sig1 '((inc 'N))  A NIL  B NIL)	call: Undefined
-test/src/big.l: (test (hex "100000000000000000000")	hex: Undefined
-test/src/big.l: (test (hex "100000000000000000000") [2]	hex: Undefined
-test/src/big.l: (test (hex "300000000000000000000")	hex: Undefined
-test/src/big.l: (test (hex "300000000000000000000") [2]	hex: Undefined
-test/src/big.l: (for X	call: Undefined
+test/src/big.l: (for X	tmp: Undefined
 test/src/big.l: (test -9000000000000000000 (native "@" "atoll" 'N "-9000000000000000000"))	native: Undefined
 test/src/io.l: (test 'task (cadr (in (path "@lib.l") (read))))	in: Open error: No such file or directory
 test/src/io.l: (test (1 abc (d e f))	pipe: Undefined
@@ -340,45 +335,45 @@ test/src/io.l: (test '("abc" "def")	pipe: Undefined
 test/src/io.l: (test '("abc" "def") [2]	pipe: Undefined
 test/src/io.l: (test '("abc" "def") [3]	pipe: Undefined
 test/src/io.l: (test '("a" "bc" "def")	pipe: Undefined
-test/src/io.l: (out (tmp "file")	call: Undefined
-test/src/io.l: (in (tmp "file")	call: Undefined
-test/src/io.l: (let Err (tmp "err")	call: Undefined
+test/src/io.l: (out (tmp "file")	tmp: Undefined
+test/src/io.l: (in (tmp "file")	tmp: Undefined
+test/src/io.l: (let Err (tmp "err")	tmp: Undefined
 test/src/io.l: (test 123 (pipe (println 123) (read)))	pipe: Undefined
 test/src/io.l: (test "ABC DEF GHI"	pipe: Undefined
 test/src/io.l: (let F (open (tmp "file"))	open: Undefined
-test/src/io.l: (out (tmp "echo")	call: Undefined
-test/src/io.l: (in (tmp "echo")	call: Undefined
-test/src/io.l: (let F (tmp "file")	call: Undefined
-test/src/io.l: (out (tmp "prin")	call: Undefined
-test/src/io.l: (test (12 "\n" " " 34 5)	call: Undefined
-test/src/io.l: (out (tmp "prin") [2]	call: Undefined
-test/src/io.l: (out (tmp "prin") (prinl "def"))	call: Undefined
-test/src/io.l: (test "def" (in (tmp "prin") (line T)))	call: Undefined
+test/src/io.l: (out (tmp "echo")	tmp: Undefined
+test/src/io.l: (in (tmp "echo")	tmp: Undefined
+test/src/io.l: (let F (tmp "file")	tmp: Undefined
+test/src/io.l: (out (tmp "prin")	tmp: Undefined
+test/src/io.l: (test (12 "\n" " " 34 5)	tmp: Undefined
+test/src/io.l: (out (tmp "prin") [2]	tmp: Undefined
+test/src/io.l: (out (tmp "prin") (prinl "def"))	tmp: Undefined
+test/src/io.l: (test "def" (in (tmp "prin") (line T)))	tmp: Undefined
 test/src/io.l: (let L (list (id 1 2) (cons (id 3 9) 'a) (cons (id 2 7) 'b))	id: Undefined
-test/src/io.l: (out (tmp "rd24") (wr 96 10) (do 23 (wr 0)) (wr 96 11) (do 23 (wr 0)))	call: Undefined
-test/src/io.l: (in (tmp "rd24")	call: Undefined
-test/src/io.l: (out (tmp "sym0")	call: Undefined
-test/src/io.l: (in (tmp "sym0")	call: Undefined
-test/src/io.l: (out (tmp "plio") (wr 3 2 1 3 3 1 4 14 2 2 1 4 14 2 4 14 1 4 14 2 3))	call: Undefined
-test/src/io.l: (in (tmp "plio")	call: Undefined
+test/src/io.l: (out (tmp "rd24") (wr 96 10) (do 23 (wr 0)) (wr 96 11) (do 23 (wr 0)))	tmp: Undefined
+test/src/io.l: (in (tmp "rd24")	tmp: Undefined
+test/src/io.l: (out (tmp "sym0")	tmp: Undefined
+test/src/io.l: (in (tmp "sym0")	tmp: Undefined
+test/src/io.l: (out (tmp "plio") (wr 3 2 1 3 3 1 4 14 2 2 1 4 14 2 4 14 1 4 14 2 3))	tmp: Undefined
+test/src/io.l: (in (tmp "plio")	tmp: Undefined
 test/src/io.l: (test NIL (buf P 1 (byte P 3) (plio P)))	byte: Undefined
-test/src/io.l: (out (tmp "beg") (do 100000 (wr 1)))	call: Undefined
-test/src/io.l: (test "Stack overflow"	call: Undefined
+test/src/io.l: (out (tmp "beg") (do 100000 (wr 1)))	tmp: Undefined
+test/src/io.l: (test "Stack overflow"	tmp: Undefined
 test/src/io.l: (pipe	pipe: Undefined
 test/src/io.l: (pipe [2]	pipe: Undefined
 test/src/io.l: (pipe [3]	pipe: Undefined
-test/src/io.l: (test "def"	call: Undefined
-test/src/io.l: (test '(abc "EOF" 123 "def")	call: Undefined
+test/src/io.l: (test "def"	tmp: Undefined
+test/src/io.l: (test '(abc "EOF" 123 "def")	tmp: Undefined
 test/src/io.l: (let N 1	pipe: Undefined
-test/src/io.l: (test 3	call: Undefined
-test/src/io.l: (test (hex "010203")	hex: Undefined
-test/src/io.l: (for I 100	hex: Undefined
+test/src/io.l: (test 3	tmp: Undefined
+test/src/io.l: (test (hex "010203")	tmp: Undefined
+test/src/io.l: (for I 100	pipe: Undefined
 test/src/io.l: (test "Size overflow" (catch '("Size overflow") (buf P 4 (plio P 4 (range 1 99)))))	plio: Undefined
 test/src/io.l: (unless (fork)	fork: Undefined
 test/src/io.l: (tell 'setq '*Tld 1)	tell: Undefined
 test/src/io.l: (test 2 (wait 4000 *Tld))	wait: Undefined
 test/src/io.l: (test "Tell PIPE_BUF" (catch '("Tell PIPE_BUF") (tell 'x (need 10000 1))))	tell: Undefined
-test/src/io.l: (out (tmp "hear"))	call: Undefined
+test/src/io.l: (out (tmp "hear"))	tmp: Undefined
 test/src/io.l: (let F (open (tmp "hear"))	open: Undefined
 test/src/io.l: (test "a" [2]	pipe: Undefined
 test/src/io.l: (test '(NIL)	in: Pipe error: Function not implemented
@@ -391,37 +386,37 @@ test/src/io.l: (test "-> 3 # 3"	in: Pipe error: Function not implemented
 test/src/io.l: (for E '((err 1) (ctl 1) (read 1) (read "a" 1))	err: Undefined
 test/src/io.l: (test "Variable expected" (catch '("Variable expected") (key NIL 1)))	key: Undefined
 test/src/io.l: (test "Protected" (catch '("Protected") (key NIL T)))	key: Undefined
-test/src/io.l: (out (tmp "eof") (prin "\""))	call: Undefined
-test/src/io.l: (test "EOF Overrun" (catch '("EOF Overrun") (in (tmp "eof") (read))))	call: Undefined
+test/src/io.l: (out (tmp "eof") (prin "\""))	tmp: Undefined
+test/src/io.l: (test "EOF Overrun" (catch '("EOF Overrun") (in (tmp "eof") (read))))	tmp: Undefined
 test/src/io.l: (for E '((err "/nonexistent/x") (ctl "/nonexistent/x"))	err: Undefined
 test/src/io.l: (let L (list NIL)	out: Open error: No such file or directory
-test/src/io.l: (for X	call: Undefined
-test/src/io.l: (out (tmp "plio") (pr (circ 1 2)))	call: Undefined
-test/src/io.l: (test T (= (circ 1 2) (in (tmp "plio") (rd))))	call: Undefined
-test/src/io.l: (out (tmp "plio") (pr (box)))	call: Undefined
-test/src/io.l: (test NIL (in (tmp "plio") (rd)))	call: Undefined
-test/src/io.l: (out (tmp "line")	call: Undefined
-test/src/io.l: (in (tmp "line")	call: Undefined
-test/src/io.l: (out (tmp "from")	call: Undefined
-test/src/io.l: (in (tmp "from")	call: Undefined
-test/src/io.l: (out (tmp "echo") [2]	call: Undefined
-test/src/io.l: (test "abd"	call: Undefined
-test/src/io.l: (test "1abc2" (in (tmp "echo2") (till NIL T)))	call: Undefined
-test/src/io.l: (out (tmp "prin") (prin '{A1} "x" 12))	call: Undefined
-test/src/io.l: (test "{A1}x12" (in (tmp "prin") (line T)))	call: Undefined
-test/src/io.l: (out (tmp "rd") (wr 1 2 3 4 5 6 7 8 9 (+ 1 9)))	call: Undefined
-test/src/io.l: (in (tmp "rd")	call: Undefined
+test/src/io.l: (for X	tmp: Undefined
+test/src/io.l: (out (tmp "plio") (pr (circ 1 2)))	tmp: Undefined
+test/src/io.l: (test T (= (circ 1 2) (in (tmp "plio") (rd))))	tmp: Undefined
+test/src/io.l: (out (tmp "plio") (pr (box)))	tmp: Undefined
+test/src/io.l: (test NIL (in (tmp "plio") (rd)))	tmp: Undefined
+test/src/io.l: (out (tmp "line")	tmp: Undefined
+test/src/io.l: (in (tmp "line")	tmp: Undefined
+test/src/io.l: (out (tmp "from")	tmp: Undefined
+test/src/io.l: (in (tmp "from")	tmp: Undefined
+test/src/io.l: (out (tmp "echo") [2]	tmp: Undefined
+test/src/io.l: (test "abd"	tmp: Undefined
+test/src/io.l: (test "1abc2" (in (tmp "echo2") (till NIL T)))	tmp: Undefined
+test/src/io.l: (out (tmp "prin") (prin '{A1} "x" 12))	tmp: Undefined
+test/src/io.l: (test "{A1}x12" (in (tmp "prin") (line T)))	tmp: Undefined
+test/src/io.l: (out (tmp "rd") (wr 1 2 3 4 5 6 7 8 9 (+ 1 9)))	tmp: Undefined
+test/src/io.l: (in (tmp "rd")	tmp: Undefined
 test/src/io.l: (let N 2	out: Open error: No such file or directory
-test/src/io.l: (out (tmp "tok") (prin "a_b.c d"))	call: Undefined
-test/src/io.l: (test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))	call: Undefined
+test/src/io.l: (out (tmp "tok") (prin "a_b.c d"))	tmp: Undefined
+test/src/io.l: (test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))	tmp: Undefined
 test/src/io.l: (for C '("ä" "€" "😀")	pipe: Undefined
 test/src/io.l: (test T	pipe: Undefined
 test/src/io.l: (let P (fork)	fork: Undefined
-test/src/io.l: (out (tmp "echo3") (prin "abcdef"))	call: Undefined
-test/src/io.l: (in (tmp "echo3")	call: Undefined
-test/src/io.l: (test "bcd" (in (tmp "echo4") (line T)))	call: Undefined
-test/src/io.l: (in (tmp "echo3") [2]	call: Undefined
-test/src/io.l: (in (tmp "echo3") [3]	call: Undefined
+test/src/io.l: (out (tmp "echo3") (prin "abcdef"))	tmp: Undefined
+test/src/io.l: (in (tmp "echo3")	tmp: Undefined
+test/src/io.l: (test "bcd" (in (tmp "echo4") (line T)))	tmp: Undefined
+test/src/io.l: (in (tmp "echo3") [2]	tmp: Undefined
+test/src/io.l: (in (tmp "echo3") [3]	tmp: Undefined
 test/src/io.l: (let F (open (tmp "echo3"))	open: Undefined
 test/src/io.l: (test NIL (wait 10 NIL))	wait: Undefined
 test/src/io.l: (test NIL (wait (+ 5 5) (= 1 2)))	wait: Undefined
@@ -429,53 +424,53 @@ test/src/io.l: (let (A 7  F NIL)	wait: Undefined
 test/src/io.l: (let F (pipe (line))	pipe: Undefined
 test/src/io.l: (let F (pipe (prin "x"))	pipe: Undefined
 test/src/io.l: (test T (wait 4000 (not (kids))))	wait: Undefined
-test/src/io.l: (out (tmp "echo5") (prin "xaaab"))	call: Undefined
-test/src/io.l: (in (tmp "echo5")	call: Undefined
-test/src/io.l: (test "xa" (in (tmp "echo6") (line T)))	call: Undefined
-test/src/io.l: (out (tmp "echo5") (prin "abd"))	call: Undefined
-test/src/io.l: (in (tmp "echo5") [2]	call: Undefined
-test/src/io.l: (test "a" (in (tmp "echo6") (line T)))	call: Undefined
-test/src/io.l: (out (tmp "o1")	call: Undefined
-test/src/io.l: (test "x" (in (tmp "o1") (line T)))	call: Undefined
-test/src/io.l: (in (tmp "o1")	call: Undefined
+test/src/io.l: (out (tmp "echo5") (prin "xaaab"))	tmp: Undefined
+test/src/io.l: (in (tmp "echo5")	tmp: Undefined
+test/src/io.l: (test "xa" (in (tmp "echo6") (line T)))	tmp: Undefined
+test/src/io.l: (out (tmp "echo5") (prin "abd"))	tmp: Undefined
+test/src/io.l: (in (tmp "echo5") [2]	tmp: Undefined
+test/src/io.l: (test "a" (in (tmp "echo6") (line T)))	tmp: Undefined
+test/src/io.l: (out (tmp "o1")	tmp: Undefined
+test/src/io.l: (test "x" (in (tmp "o1") (line T)))	tmp: Undefined
+test/src/io.l: (in (tmp "o1")	tmp: Undefined
 test/src/io.l: (test NIL (open "/nonexistent/x"))	open: Undefined
 test/src/io.l: (test NIL (close 99999))	close: Undefined
 test/src/io.l: (let F (open (tmp "o1") T)	open: Undefined
-test/src/io.l: (test 7 (out (tmp "ctl") (ctl T 7)))	call: Undefined
-test/src/io.l: (test 7 (in (tmp "ctl") (ctl NIL 7)))	call: Undefined
+test/src/io.l: (test 7 (out (tmp "ctl") (ctl T 7)))	tmp: Undefined
+test/src/io.l: (test 7 (in (tmp "ctl") (ctl NIL 7)))	tmp: Undefined
 test/src/io.l: (test 7 (ctl (pack "+" (tmp "ctl2")) 7))	ctl: Undefined
 test/src/io.l: (err "/dev/null"	err: Undefined
-test/src/io.l: (let (A 7  F NIL  G T)	call: Undefined
-test/src/io.l: (out (tmp "prin2") (prin (>> -64 1) (1 . 2)))	call: Undefined
-test/src/io.l: (test "1844674407370955161612" (in (tmp "prin2") (line T)))	call: Undefined
-test/src/io.l: (for V	call: Undefined
+test/src/io.l: (let (A 7  F NIL  G T)	tmp: Undefined
+test/src/io.l: (out (tmp "prin2") (prin (>> -64 1) (1 . 2)))	tmp: Undefined
+test/src/io.l: (test "1844674407370955161612" (in (tmp "prin2") (line T)))	tmp: Undefined
+test/src/io.l: (for V	tmp: Undefined
 test/src/io.l: (test "No current fd" (catch '("No current fd") (input NIL (output NIL (ctl NIL 1)))))	ctl: Undefined
-test/src/io.l: (test 1 (out (tmp "ctl3") (input NIL (ctl T 1))))	call: Undefined
-test/src/io.l: (test 1 (in (tmp "ctl3") (output NIL (ctl NIL 1))))	call: Undefined
-test/src/io.l: (test 1 (in (tmp "ctl3") (out (tmp "ctl4") (ctl T 1))))	call: Undefined
-test/src/io.l: (test 1 (out (tmp "ctl4") (in (tmp "ctl3") (ctl NIL 1))))	call: Undefined
+test/src/io.l: (test 1 (out (tmp "ctl3") (input NIL (ctl T 1))))	tmp: Undefined
+test/src/io.l: (test 1 (in (tmp "ctl3") (output NIL (ctl NIL 1))))	tmp: Undefined
+test/src/io.l: (test 1 (in (tmp "ctl3") (out (tmp "ctl4") (ctl T 1))))	tmp: Undefined
+test/src/io.l: (test 1 (out (tmp "ctl4") (in (tmp "ctl3") (ctl NIL 1))))	tmp: Undefined
 test/src/io.l: (test NIL (tell))	tell: Undefined
 test/src/io.l: (test T (call "test" '{A1}))	call: Undefined
-test/src/io.l: (let (A 7  F (tmp "echo5"))	call: Undefined
+test/src/io.l: (let (A 7  F (tmp "echo5"))	tmp: Undefined
 test/src/io.l: (buf P 64	plio: Undefined
 test/src/io.l: (let B (fork)	fork: Undefined
 test/src/io.l: (let (*Run NIL  *TstT1 NIL  *TstT2 NIL  *TstT3 NIL)	wait: Undefined
-test/src/io.l: (out (tmp "rd2") (wr 1 2 3 4 5 6 7 8 9))	call: Undefined
-test/src/io.l: (test 166599134359138271745 (in (tmp "rd2") (rd -9)))	call: Undefined
-test/src/io.l: (test NIL (in (tmp "rd2") (rd -10)))	call: Undefined
-test/src/io.l: (for V (list (** 2 500) (pack (need 63 "a")))	call: Undefined
-test/src/io.l: (out (tmp "pr5") (pr (conc (list 1 2) (circ 3 4))))	call: Undefined
-test/src/io.l: (test (1 2 3 4 3) (head 5 (in (tmp "pr5") (rd))))	call: Undefined
-test/src/io.l: (out (tmp "empty"))	call: Undefined
+test/src/io.l: (out (tmp "rd2") (wr 1 2 3 4 5 6 7 8 9))	tmp: Undefined
+test/src/io.l: (test 166599134359138271745 (in (tmp "rd2") (rd -9)))	tmp: Undefined
+test/src/io.l: (test NIL (in (tmp "rd2") (rd -10)))	tmp: Undefined
+test/src/io.l: (for V (list (** 2 500) (pack (need 63 "a")))	tmp: Undefined
+test/src/io.l: (out (tmp "pr5") (pr (conc (list 1 2) (circ 3 4))))	tmp: Undefined
+test/src/io.l: (test (1 2 3 4 3) (head 5 (in (tmp "pr5") (rd))))	tmp: Undefined
+test/src/io.l: (out (tmp "empty"))	tmp: Undefined
 test/src/io.l: (let (F (open (tmp "empty"))  G (open (tmp "empty")))	open: Undefined
 test/src/io.l: (let (F (open (tmp "echo5"))  G (open (tmp "echo5"))  N 0)	open: Undefined
-test/src/io.l: (test T (and (num? (out (tmp "fd1") (in (tmp "echo5") (fd)))) T))	call: Undefined
-test/src/io.l: (test T (and (num? (in (tmp "echo5") (out (tmp "fd1") (fd)))) T))	call: Undefined
+test/src/io.l: (test T (and (num? (out (tmp "fd1") (in (tmp "echo5") (fd)))) T))	tmp: Undefined
+test/src/io.l: (test T (and (num? (in (tmp "echo5") (out (tmp "fd1") (fd)))) T))	tmp: Undefined
 test/src/io.l: (test NIL (in '("sleep" "0.2") (wait 10 T (fd))))	in: Pipe error: Function not implemented
 test/src/io.l: (test 7 (wait 10 7))	wait: Undefined
 test/src/io.l: (test NIL (sync))	sync: Undefined
 test/src/io.l: (test 7 (err NIL 7))	err: Undefined
-test/src/io.l: (test NIL (in (tmp "echo5") (rd 0)))	call: Undefined
+test/src/io.l: (test NIL (in (tmp "echo5") (rd 0)))	tmp: Undefined
 test/src/io.l: (test NIL (pipe (prin "  #x") (skip "#")))	pipe: Undefined
 test/src/io.l: (let (S (intern "tstPrSym")  R "tstPrStr"  N "77")	pipe: Undefined
 test/src/io.l: (test "12" (pipe (prin (1 . 2)) (line T)))	pipe: Undefined
@@ -490,9 +485,9 @@ test/src/io.l: (test NIL (pipe (prin "a") (eof))) [2]	pipe: Undefined
 test/src/io.l: (test '(("a" "b")) (pipe (prin "ab") (line NIL 3)))	pipe: Undefined
 test/src/io.l: (test '(("a" "b")) (pipe (prin "ab") (line NIL 2 3)))	pipe: Undefined
 test/src/io.l: (pipe (prin "ab") [2]	pipe: Undefined
-test/src/io.l: (test "b" (in (tmp "echo1") (line T)))	call: Undefined
+test/src/io.l: (test "b" (in (tmp "echo1") (line T)))	tmp: Undefined
 test/src/io.l: (test NIL (pipe (prin "abcq") (out (tmp "echo2") (echo "abcd" "bce" "cf"))))	pipe: Undefined
-test/src/io.l: (test "abcq" (in (tmp "echo2") (line T)))	call: Undefined
+test/src/io.l: (test "abcq" (in (tmp "echo2") (line T)))	tmp: Undefined
 test/src/io.l: (test "NIL" (pipe (print (rewind)) (line T)))	pipe: Undefined
 test/src/io.l: (setq *TstBuf (native "@" "malloc" 'P 64))	native: Undefined
 test/src/io.l: (test 2 (plio `*TstBuf 64 7))	plio: Undefined
@@ -505,40 +500,40 @@ test/src/io.l: (test NIL (in (list *CMD "-println (tell 'list 1)" "-bye") (read)
 test/src/io.l: (test 0	call: Undefined
 test/src/io.l: (when (= *CPU (in '("uname" "-m") (line T)))	in: Pipe error: Function not implemented
 test/src/io.l: (test "-> 3"	in: Pipe error: Function not implemented
-test/src/io.l: (test NIL (out (tmp "cls") (prin "abc") (close (fd)) (flush)))	call: Undefined
-test/src/io.l: (test NIL (in (tmp "cls") (line T)))	call: Undefined
+test/src/io.l: (test NIL (out (tmp "cls") (prin "abc") (close (fd)) (flush)))	tmp: Undefined
+test/src/io.l: (test NIL (in (tmp "cls") (line T)))	tmp: Undefined
 test/src/io.l: (test NIL	in: Pipe error: Function not implemented
 test/src/io.l: (test NIL (pipe (prin "ab") (char) (eol)))	pipe: Undefined
 test/src/io.l: (test NIL (pipe (prin "ab") (char) (eof)))	pipe: Undefined
 test/src/io.l: (test NIL (pipe (prin "abce") (out (tmp "echo3") (echo "cy" "bcx" "abcd"))))	pipe: Undefined
-test/src/io.l: (test "abce" (in (tmp "echo3") (line T)))	call: Undefined
+test/src/io.l: (test "abce" (in (tmp "echo3") (line T)))	tmp: Undefined
 test/src/io.l: (test "12" (pipe (prin (1 2)) (line T)))	pipe: Undefined
 test/src/io.l: (test "ok"	in: Pipe error: Function not implemented
-test/src/io.l: (out (tmp "num.l") (prinl 7))	call: Undefined
-test/src/io.l: (test 7 (load (tmp "num.l")))	call: Undefined
+test/src/io.l: (out (tmp "num.l") (prinl 7))	tmp: Undefined
+test/src/io.l: (test 7 (load (tmp "num.l")))	tmp: Undefined
 test/src/io.l: (let P (fork) [2]	fork: Undefined
 test/src/io.l: (test '(NIL T)	in: Pipe error: Function not implemented
 test/src/io.l: (alarm 30 (quit "pty timeout"))	alarm: Undefined
 test/src/io.l: (test '("foo -- Undefined" "-> 7" "-> 3" "-> 42" "-> 3" "-> T" "+ " "-> T")	pipe: Undefined
-test/src/io.l: (out (tmp "pty.in")	call: Undefined
-test/src/io.l: (let F (pack "(cat " (tmp "pty.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	call: Undefined
-test/src/io.l: (out (tmp "pty2.in")	call: Undefined
-test/src/io.l: (let F (pack "(cat " (tmp "pty2.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	call: Undefined
+test/src/io.l: (out (tmp "pty.in")	tmp: Undefined
+test/src/io.l: (let F (pack "(cat " (tmp "pty.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	tmp: Undefined
+test/src/io.l: (out (tmp "pty2.in")	tmp: Undefined
+test/src/io.l: (let F (pack "(cat " (tmp "pty2.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	tmp: Undefined
 test/src/io.l: (let F "(printf '(+ 1\\n'; sleep 0.5; printf '\\004'; sleep 0.5; printf '(+ 2 3)\\n(bye)\\n'; sleep 1) | exec \"$0\" \"$@\" 2>&1"	pipe: Undefined
 test/src/io.l: (let F "(sleep 0.5; printf '\\004'; sleep 1) | \"$0\" \"$@\" 2>&1; echo STATUS $?"	pipe: Undefined
-test/src/io.l: (out (tmp "pty3.in")	call: Undefined
-test/src/io.l: (let F (pack "(cat " (tmp "pty3.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	call: Undefined
-test/src/io.l: (out (tmp "pty4.in")	call: Undefined
-test/src/io.l: (let F (pack "(cat " (tmp "pty4.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	call: Undefined
+test/src/io.l: (out (tmp "pty3.in")	tmp: Undefined
+test/src/io.l: (let F (pack "(cat " (tmp "pty3.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	tmp: Undefined
+test/src/io.l: (out (tmp "pty4.in")	tmp: Undefined
+test/src/io.l: (let F (pack "(cat " (tmp "pty4.in") "; sleep 1) | exec \"$0\" \"$@\" 2>&1")	tmp: Undefined
 test/src/io.l: (alarm 0)	alarm: Undefined
-test/src/io.l: (out (tmp "brk.l")	call: Undefined
-test/src/io.l: (test (7 7 8 7 9)	call: Undefined
+test/src/io.l: (out (tmp "brk.l")	tmp: Undefined
+test/src/io.l: (test (7 7 8 7 9)	tmp: Undefined
 test/src/io.l: (err "/dev/null" [2]	err: Undefined
 test/src/io.l: (for C	pipe: Undefined
 test/src/io.l: (for C '("(in '(\"true\") (read))" "(out '(\"cat\") (prinl 1))")	pipe: Undefined
-test/src/io.l: (when (= *OS "Linux")	call: Undefined
-test/src/io.l: (out (tmp "ff") (wr 97 255))	call: Undefined
-test/src/io.l: (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))	call: Undefined
+test/src/io.l: (when (= *OS "Linux")	tmp: Undefined
+test/src/io.l: (out (tmp "ff") (wr 97 255))	tmp: Undefined
+test/src/io.l: (test (list "a" (char T)) (in (tmp "ff") (list (char) (char))))	tmp: Undefined
 test/src/db.l: (test T (pool (tmp "db") (2 3)))	pool: Undefined
 test/src/db.l: (test NIL (extern (box)))	extern: Undefined
 test/src/db.l: (test *DB (extern "1"))	extern: Undefined
@@ -583,20 +578,20 @@ test/src/db.l: (let X (new T)	new: Bad DB file
 test/src/db.l: (test T (journal (tmp "tjnl")))	journal: Undefined
 test/src/db.l: (let F (open (tmp "tdb@"))	open: Undefined
 test/src/db.l: (test "External symbol expected" (catch '("External symbol expected") (id 'a)))	id: Undefined
-test/src/db.l: (out (tmp "tjnl2") (wr 64))	call: Undefined
+test/src/db.l: (out (tmp "tjnl2") (wr 64))	tmp: Undefined
 test/src/db.l: (test "Bad Journal" (catch '("Bad Journal") (journal (tmp "tjnl2"))))	journal: Undefined
 test/src/db.l: (test T (journal T (tmp "tjnl") (tmp "tjnl")))	journal: Undefined
-test/src/db.l: (out (tmp "tjnl3") (wr 64 0 0))	call: Undefined
+test/src/db.l: (out (tmp "tjnl3") (wr 64 0 0))	tmp: Undefined
 test/src/db.l: (test "Bad Journal" (catch '("Bad Journal") (journal (tmp "tjnl3"))))	journal: Undefined
-test/src/db.l: (out (tmp "tjnl4") (wr 64 9 0))	call: Undefined
+test/src/db.l: (out (tmp "tjnl4") (wr 64 9 0))	tmp: Undefined
 test/src/db.l: (test "Bad DB file" (catch '("Bad DB file") (journal (tmp "tjnl4"))))	journal: Undefined
-test/src/db.l: (out (tmp "tlog2") (wr 1 2 3))	call: Undefined
+test/src/db.l: (out (tmp "tlog2") (wr 1 2 3))	tmp: Undefined
 test/src/db.l: (test T (pool (tmp "tdb") (2) NIL (tmp "tlog2")))	pool: Undefined
-test/src/db.l: (let B (in (tmp "tdb@") (make (do 512 (link (rd 1)))))	call: Undefined
+test/src/db.l: (let B (in (tmp "tdb@") (make (do 512 (link (rd 1)))))	tmp: Undefined
 test/src/db.l: (test T (pool (tmp "tdb") (2) NIL (tmp "tlog3")))	pool: Undefined
-test/src/db.l: (out (tmp "tlog5")	call: Undefined
+test/src/db.l: (out (tmp "tlog5")	tmp: Undefined
 test/src/db.l: (test T (err "/dev/null" (pool (tmp "tdb5") (2 2) NIL (tmp "tlog5"))))	err: Undefined
-test/src/db.l: (out (tmp "tdb2") (wr 0))	call: Undefined
+test/src/db.l: (out (tmp "tdb2") (wr 0))	tmp: Undefined
 test/src/db.l: (test "DB read" (catch '("DB read") (pool (tmp "tdb2"))))	pool: Undefined
 test/src/db.l: (pool)	pool: Undefined
 test/src/db.l: (for E '((extern 1) (id (1)) (seq (1)) (lock 1) (mark 1))	extern: Undefined
@@ -631,9 +626,9 @@ test/src/db.l: (test "Bad count"	pool: Undefined
 test/src/db.l: (pool (tmp "db14") (0))	pool: Undefined
 test/src/db.l: (pool) [7]	pool: Undefined
 test/src/db.l: (let F (open (tmp "db14@"))	open: Undefined
-test/src/db.l: (test "DB Oversize"	call: Undefined
-test/src/db.l: (test "Open error"	call: Undefined
-test/src/db.l: (out (tmp "db16"))	call: Undefined
+test/src/db.l: (test "DB Oversize"	tmp: Undefined
+test/src/db.l: (test "Open error"	tmp: Undefined
+test/src/db.l: (out (tmp "db16"))	tmp: Undefined
 test/src/db.l: (let F (open (tmp "db16"))	open: Undefined
 test/src/db.l: (test T (pool (tmp "db8") (0)))	pool: Undefined
 test/src/db.l: (let X (new T) [2]	new: Bad DB file
@@ -649,18 +644,18 @@ test/src/db.l: (pool (tmp "fsz") (12))	pool: Undefined
 test/src/db.l: (do 5 (new T))	new: Bad DB file
 test/src/db.l: (commit)	commit: Undefined
 test/src/db.l: (pool) [11]	pool: Undefined
-test/src/db.l: (out (tmp "fszJnl"))	call: Undefined
+test/src/db.l: (out (tmp "fszJnl"))	tmp: Undefined
 test/src/db.l: (%@ "truncate" 'I (tmp "fszJnl") 1048576)	%@: Undefined
-test/src/db.l: (test '("Log write" T)	call: Undefined
-test/src/db.l: (test '("DB write" T)	call: Undefined
-test/src/db.l: (test '("Journal write" T)	call: Undefined
-test/src/db.l: (test '("Journal write" T) [2]	call: Undefined
+test/src/db.l: (test '("Log write" T)	tmp: Undefined
+test/src/db.l: (test '("DB write" T)	tmp: Undefined
+test/src/db.l: (test '("Journal write" T)	tmp: Undefined
+test/src/db.l: (test '("Journal write" T) [2]	tmp: Undefined
 test/src/db.l: (pool (tmp "trunc") (0))	pool: Undefined
 test/src/db.l: (set (new T) (need 100 'x))	new: Bad DB file
 test/src/db.l: (commit) [2]	commit: Undefined
 test/src/db.l: (pool) [12]	pool: Undefined
 test/src/db.l: (let F (open (tmp "trunc@"))	open: Undefined
-test/src/db.l: (test "Bad DB file"	call: Undefined
+test/src/db.l: (test "Bad DB file"	tmp: Undefined
 test/src/net.l: (test '(a b c)	port: Undefined
 test/src/net.l: (test '(a b c) [2]	port: Undefined
 test/src/net.l: (test -1 (%@ "recv" (if (= 8 long) 'N 'I) -1 1 1 0))	%@: Undefined
@@ -673,7 +668,7 @@ test/src/ext.l: (test '("A" "Q" "I" "D" "B" "A" "U" "G" "B" "w" "=" "=")	ext:Bas
 test/src/ext.l: (test (77)	pipe: Undefined
 test/src/ext.l: (test (1 2 3)	pipe: Undefined
 test/src/ext.l: (test (1 2 3 4 5 6 7)	ext:Base64: Undefined
-test/src/ext.l: (let F (tmp "base64")	call: Undefined
+test/src/ext.l: (let F (tmp "base64")	tmp: Undefined
 test/src/ht.l: (test "1&lt;2&gt;3&amp;äöü&lt;i&gt;ÄÖÜß"	pipe: Undefined
 test/src/ht.l: (test "+123&abc&$def&-123&_+1_xyz_+7"	ht:Fmt: Undefined
 test/src/ht.l: (test "A+B%20C"	ht:Pack: Undefined

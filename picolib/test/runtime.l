@@ -1,22 +1,18 @@
-(let L (filter '((S) (not (val S))) *Whitelist)
-   (and L (quit "Whitelisted, not defined" L)) )
-
-(let L (filter val *LeftOut)
-   (and L (quit "Defined, not whitelisted" L)) )
-
 (de "calls" (Prg)
    (make
       (for X Prg
          (when (pair X)
             (if (== 'quote (car X))
                (and (pair (cdr X)) (pair (cadr X)) (chain ("calls" (cddr X))))
-               (and (memq (car X) *LeftOut) (link (car X)))
+               (and (memq (car X) "LeftOut") (link (car X)))
                (chain ("calls" X)) ) ) ) ) )
 
-(let L
-   (extract
-      '((S)
-         (let V (val S)
-            (and (pair V) (fun? V) ("calls" (cdr V)) (cons S @)) ) )
-      *Whitelist )
-   (and L (quit "Calls of names left out" L)) )
+(de "de" Lst
+   (let (S (car Lst)  V (cdr Lst))
+      (cond
+         ((str? S))
+         ((not (memq S "Whitelist"))
+            (and (val S) (quit "Defined, not whitelisted")) )
+         ((<> V (val S)) (quit "Whitelisted, defined otherwise"))
+         ((and (fun? V) ("calls" (cdr V)))
+            (quit "Calls of names left out" @) ) ) ) )

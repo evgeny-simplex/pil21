@@ -58,15 +58,16 @@ $cc -o "$tmp/frames" test/frames.c lib/picolib.so
 LD_LIBRARY_PATH=lib $run "$tmp/frames" || fail=1
 LD_LIBRARY_PATH=lib $run "$tmp/frames" /nonexistent || fail=1
 
-awk '/^`/ {nextfile} sub(/^\(de /, "") {sub(/[ )].*/, ""); print}' lib.l lib/misc.l |
-   sort - <(cut -d' ' -f1 "$tmp/glob") | comm -23 - "$tmp/whitelist" > "$tmp/leftout"
+awk '/^`/ {nextfile} sub(/^\(de /, "") {sub(/[ )].*/, ""); print}' lib.l lib/misc.l | sort > "$tmp/runtime"
 {
-   echo "(setq *Whitelist (quote $(tr '\n' ' ' < picolib/whitelist)))"
-   echo "(setq *LeftOut (quote $(tr '\n' ' ' < "$tmp/leftout")))"
-} > "$tmp/names.l"
+   echo "(setq \"Whitelist\" (quote $(tr '\n' ' ' < picolib/whitelist)))"
+   echo "(setq \"LeftOut\" (quote $(cut -d' ' -f1 "$tmp/glob" | sort - "$tmp/runtime" | comm -23 - "$tmp/whitelist" | tr '\n' ' ')))"
+   cat picolib/test/runtime.l
+   awk '/^`/ {nextfile} {sub(/^\(de /, "(\"de\" "); print}' lib.l lib/misc.l
+} > "$tmp/runtime.l"
 
 $cc -o "$tmp/host" picolib/test/host.c lib/picolib.so
-LD_LIBRARY_PATH=lib $run "$tmp/host" "$tmp/outcomes" "$tmp/names.l" picolib/test/runtime.l picolib/test/sandbox.l \
+LD_LIBRARY_PATH=lib $run "$tmp/host" "$tmp/outcomes" "$tmp/runtime.l" picolib/test/sandbox.l \
    $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) | tee "$tmp/stdout" || fail=1
 if ! grep -qx 'picolib writes to stdout' "$tmp/stdout"
 then
@@ -75,7 +76,7 @@ then
 fi
 if diff picolib/test/outcomes "$tmp/outcomes"
 then
-   echo "picolib defines the $(wc -l < picolib/whitelist) names of picolib/whitelist and none of the $(wc -l < "$tmp/leftout") other names of glob.l, lib.l and lib/misc.l; its runtime functions call none of these"
+   echo "picolib defines $(comm -12 "$tmp/whitelist" "$tmp/runtime" | wc -l) of the $(wc -l < "$tmp/runtime") definitions of lib.l and lib/misc.l, those of picolib/whitelist, as these files do, and none of the others with internal names; they call no builtin or runtime function left out"
    echo "$(wc -l < "$tmp/outcomes") forms do not pass, as picolib/test/outcomes lists"
 else
    echo "::error::Outcomes differ from picolib/test/outcomes; all outcomes:"

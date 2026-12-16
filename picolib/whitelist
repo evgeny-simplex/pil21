@@ -383,8 +383,12 @@ view
 assert
 *Day
 *Mon
+*Ctry
+*Lang
 *Sep0
 *Sep3
+*CtryCode
+*NatTrunkPrf
 *DateFmt
 *DayFmt
 *MonFmt
