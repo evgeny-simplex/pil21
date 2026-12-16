@@ -51,6 +51,41 @@ else
    fail=1
 fi
 
+llvm-nm --defined-only --extern-only --format=just-symbols picolib/sandbox.bc > "$tmp/sandbox"
+llvm-dis -o "$tmp/picolib.ll" picolib/picolib.bc
+echo "Functions of picolib/sandbox.c in lib/picolib.so, each with the functions that call it:"
+awk '
+   FNR == NR {
+      name[++n] = $1
+      callers[$1] = ""
+      next
+   }
+   /^define / {
+      match($0, /@[^(]+\(/)
+      fun = substr($0, RSTART + 1, RLENGTH - 2)
+      kept[fun] = 1
+      next
+   }
+   /^}/ {
+      fun = ""
+   }
+   fun != "" {
+      for (s = $0; match(s, /@[A-Za-z0-9_.$]+/); s = substr(s, RSTART + RLENGTH))
+         if ((f = substr(s, RSTART + 1, RLENGTH - 1)) in callers && !index(callers[f] " ", " " fun " "))
+            callers[f] = callers[f] " " fun
+   }
+   END {
+      for (i = 1; i <= n; ++i)
+         if (name[i] in kept)
+            print name[i] ":" callers[name[i]]
+         else {
+            print "::error::Nothing in lib/picolib.so reaches " name[i] " of picolib/sandbox.c"
+            bad = 1
+         }
+      exit bad
+   }
+' "$tmp/sandbox" "$tmp/picolib.ll" || fail=1
+
 opt -passes=strip-dead-prototypes -S -o "$tmp/abi.ll" "$ir"
 ABI_C="src/lib.so.c picolib/sandbox.c picolib/picolib.h" ABI_API="evaluate picolisp reflect stoplisp" .github/abi.sh "$target" "$tmp/abi.ll" || fail=1
 

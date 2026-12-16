@@ -87,7 +87,6 @@ upp?
 lowc
 uppc
 fold
-path
 read
 peek
 char
@@ -97,8 +96,6 @@ eof
 from
 till
 line
-in
-out
 input
 output
 echo
@@ -108,11 +105,9 @@ space
 print
 printsp
 println
-ext
 any
 sym
 str
-load
 apply
 pass
 fun
@@ -187,7 +182,6 @@ job
 let
 let?
 use
-buf
 tco
 tc
 catch
@@ -313,11 +307,6 @@ env
 date
 time
 quit
-cmd
-file
-argv
-opt
-lisp
 args
 next
 arg
@@ -336,13 +325,10 @@ expr
 subr
 undef
 redef
-sysdefs
 daemon
 patch
 cache
 tab
-script
-once
 finish
 pad
 align
@@ -351,7 +337,6 @@ less
 uniq
 qsym
 loc
--symbols
 private
 local
 import
@@ -418,8 +403,6 @@ $tim
 stamp
 dirname
 basename
-ssl
 here
 prEval
 nlCrnl
-_rcpt
