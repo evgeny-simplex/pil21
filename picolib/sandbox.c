@@ -18,6 +18,8 @@ int32_t sandbox_gErrno(void) {return Errno;}
 char *sandbox_strErrno(void) {return Error;}
 
 int32_t sandbox_openRd(char *nm) {return noFile();}
+int32_t sandbox_openWr(char *nm) {return noFile();}
+int32_t sandbox_openRdWrAppend(char *nm) {return noFile();}
 
 intptr_t sandbox_write(int32_t fd, void *p, size_t n) {
    FILE *f = fd == 1? stdout : fd == 2? stderr : NULL;

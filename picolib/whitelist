@@ -96,6 +96,7 @@ eof
 from
 till
 line
+out
 input
 output
 echo
