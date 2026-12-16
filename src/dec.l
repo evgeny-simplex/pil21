@@ -466,15 +466,16 @@ box64 eval run)
             (and (pair X) (evList X)) ) ) ) )
 
 # Runtime checks
-(local) (stkChk bufChk sigChk)
+(local) (stkChk stkMargin bufChk sigChk)
 
 (inline stkChk (Exe)
    (when (> (val $StkLimit) (stack))
       (stkErr Exe) ) )
 
-(inline bufChk (Exe N)
-   (when (> (+ (i64 (val $StkLimit)) N) (i64 (stack)))
-      (stkErr Exe) ) )
+(inline stkMargin (Siz)
+   (+ (shr Siz 6) 4096) )
+
+(de i64 bufChk (any i64))
 
 (inline sigChk (Exe)
    (when (volatile $Signal)

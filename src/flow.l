@@ -963,7 +963,7 @@
             (prog1
                (run X)
                (set Y (val P)  $Bind (val 3 P)) ) )
-         (let (P (val $Bind)  Q P)
+         (let (P (val $Bind)  Q P  Bad 0)
             (loop
                (let Z (++ Y)
                   (if (atom Z)  # Single symbol
@@ -978,8 +978,10 @@
                                  (set U Tos)
                                  (setq Tos U) ) )
                            (unless (nil? (car Z))  # Skip NIL
-                              (let S (needChkVar Exe @)
-                                 (set $Bind (setq P (push (val S) S P))) ) )
+                              (let S @
+                                 (if (or (num? S) (and (>= S $Nil) (>= $T S)))
+                                    (setq Bad S)
+                                    (set $Bind (setq P (push (val S) S P))) ) ) )
                            (loop
                               (? (pair (cdr Z))  # Right subtree
                                  (let U Z  # Go right
@@ -987,8 +989,10 @@
                                     (set 2 U Tos)
                                     (setq Tos (| U 8)) ) )
                               (unless (nil? @)  # Dotted structure symbol
-                                 (let S (needChkVar Exe @)
-                                    (set $Bind (setq P (push (val S) S P))) ) )
+                                 (let S @
+                                    (if (or (num? S) (and (>= S $Nil) (>= $T S)))
+                                       (setq Bad S)
+                                       (set $Bind (setq P (push (val S) S P))) ) ) )
                               (loop
                                  (unless Tos
                                     (goto 1) )
@@ -1002,6 +1006,8 @@
                                     (set 2 U Z)
                                     (setq Z U) ) ) ) ) )
                      (: 1
+                        (when Bad
+                           (protErr Exe (needVar Exe Bad)) )
                         (setDestruct Z (eval (car Y))) ) ) )
                (? (atom (shift Y))) )
             (prog1
@@ -1168,7 +1174,7 @@
 (de loadCoEnv ((i8* . Crt) Ret2)
    (let Crt: (coroutine (set $Current Crt))
       (memcpy (env) (Crt: (env)) (env T) T)
-      (set $StkLimit (ofs (Crt: lim) (shr (val $StkSize) 4)))
+      (set $StkLimit (ofs (Crt: lim) (stkMargin (val $StkSize))))
       (getCrtEnv (Crt:))
       (set $At (Crt: at))
       (Crt: at 0)  # Running
@@ -1202,7 +1208,7 @@
          $Make 0
          $Yoke 0
          $Current (Dst:)
-         $StkLimit (ofs (Dst: lim) (shr (val $StkSize) 4)) )
+         $StkLimit (ofs (Dst: lim) (stkMargin (val $StkSize))) )
       (when (symb? Tag)
          (put Tag ZERO (| (i64 (Dst:)) 2)) )
       (set $Ret (run X)  $Ret2 0)
@@ -1305,6 +1311,13 @@
                                  (unless (== Tag ((coroutine Crt) tag))
                                     (coErr Exe Tag) )
                                  (: 1
+                                    (let P ((coroutine Crt) (env $CtlFrames i8*))
+                                       (while (and P (<> P ((coroutine Crt) ctl)))
+                                          (let Ctl: (ctFrame P)
+                                             (if (ge0 (Ctl: fd))
+                                                (close @)
+                                                (unLock (- (inc (Ctl: fd))) 0 0) )
+                                             (setq P (Ctl: link)) ) ) )
                                     (let (P ((coroutine Crt) (env $ErrFrames i8*))  Q (i8* null))  # Close ErrFrames
                                        (while (and P (<> P ((coroutine Crt) err)))
                                           (let Err: (ctFrame P)
@@ -1465,10 +1478,16 @@
                            (when (== (val (ofs E I)) (val (ofs B I)))
                               (set (ofs E I) (val (ofs (i8** (Org: (env $InFrames))) I))) )
                            (? (== 4 (inc 'I))) ) )
+                     (let N (Ca: (env $NsLink any))
+                        (unless (and (>= N (i64 (Src: lim))) (> (i64 (Src:)) N))
+                           (Ca: (env $NsLink any) (Org: (env $NsLink any))) ) )
                      (setq Ca (Ca: link))
                      (Ca: link P)
                      (setq P (Ca:)) ) )
                (Src: (env $Catch i8*) P) )
+            (let N (Src: (env $NsLink any))
+               (unless (and (>= N (i64 (Src: lim))) (> (i64 (Src:)) N))
+                  (Src: (env $NsLink any) (Org: (env $NsLink any))) ) )
             (let P (Org: (env $CtlFrames i8*))  # Restore CtlFrames
                (Src: ctl P)
                (while Ctl

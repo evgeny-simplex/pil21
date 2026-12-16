@@ -678,6 +678,7 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
 uint64_t ffiCall(ffi *p, uint64_t lst) {
    uint64_t x, y, z;
    int i, nargs = length(lst);
+   bufChk(0, 16 * nargs);
    uint64_t value[nargs];
    void *ptr[nargs];
    uint64_t rc = 0;
@@ -692,7 +693,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
             value[i] = (uint64_t)"";
          else {
             uint64_t nm = name(val(tail(x)));
-            bufString(nm, (char*)(value[i] = (uint64_t)alloca(bufSize(nm))));
+            bufString(nm, (char*)(value[i] = (uint64_t)alloca(bufChk(0, bufSize(nm)))));
          }
       }
       else if (car(x) == (uint64_t)(SymTab + T))  // Direct Lisp value
@@ -707,7 +708,7 @@ uint64_t ffiCall(ffi *p, uint64_t lst) {
       }
       else if (!atom(y)) {  // Structure
          int64_t d, n = car(car(y)) >> 4;
-         char *q = alloca(n);
+         char *q = alloca(bufChk(0, n));
 
          value[i] = (uint64_t)q;
          for (;;) {

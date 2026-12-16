@@ -169,6 +169,13 @@
 (test (1 8)
    (let (((A . NIL) NIL NIL D) '((1 2 3) (4 5 6) 7 8 9))
       (list A D) ) )
+(for E
+   '((let ((A (B . T)) (1 2)) A)
+      (let ((A T) (1 2)) A)
+      (let ((A 7) (1 2)) A) )
+   (let S (sym E)
+      (test T (bool (catch '("Protected" "Variable expected") (eval E))))
+      (test S (sym E)) ) )
 
 ### and ###
 (test 7 (and T 123 7))
@@ -540,6 +547,28 @@
 (test (7 8 9 next)
    (in (list *CMD (tmp "coCatch.l"))
       (list (read) (read) (read) (read)) ) )
+(let N (let F (open "/dev/null") (close F) F)
+   (co 'tstL (ctl (tmp "ctl") (in (tmp "ctl") (ctl NIL (yield 1)))))
+   (co 'tstL)
+   (test N (let F (open "/dev/null") (close F) F)) )
+(out (tmp "lk"))
+(test 0
+   (in (tmp "lk")
+      (co 'tstLk (ctl NIL (yield 1)))
+      (co 'tstLk)
+      (in
+         (list *CMD
+            (pack "-in \"" (tmp "lk") "\" (println (%@ \"getLock\" 'I (fd) (0 . N) (0 . N)))")
+            "-bye" )
+         (read) ) ) )
+(out (tmp "nsA.l")
+   (println '(co 'tstN (yield) (symbols T 'tstNs 'pico)))
+   (println '(co 'tstM (catch 'x (yield) (throw 'x)) (symbols T 'tstMs 'pico))) )
+(for X '((tstN tstNs pico) (tstM tstMs pico))
+   (out (tmp "nsB.l") (println (list 'co (lit (car X)) T)))
+   (test (cdr X)
+      (in (list *CMD (pack "-load \"" (tmp "nsA.l") "\"") (tmp "nsB.l") "-println (symbols)" "-bye")
+         (read) ) ) )
 
 
 ### exec ###
@@ -576,10 +605,30 @@
                   (need 10000 "x")
                   (list (pack (need 100000 "x")))
                   (cons "/nonexistent" (need 300 (pack (need 32768 "x")))) ) ) ) ) ) )
-(for F '(call exec)
+(for F '(call exec '(L (in L)) '(L (out L)))
    (test '("Stack overflow" "Stack overflow" "Stack overflow")
-      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" F ")") "-bye")
+      (in (list *CMD (tmp "bufs.l") (pack "-println (tstBufs '" (sym F) ")") "-bye")
          (read) ) ) )
+(out (tmp "bufs2.l")
+   (println
+      '(println
+         (co 'tstBufs2
+            (mapcar
+               '((E) (catch '("Stack overflow") (eval E)))
+               (list
+                  (list 'path (pack (need 100000 "x")))
+                  (list 'format (>> -1000000 1))
+                  (list 'native "@" "strlen" ''N (pack (need 100000 "x")))
+                  (list 'native "@" "memset" NIL ''(NIL (100000)) 0 0)
+                  (list 'pool `(tmp "blk") (10)) ) ) ) ) ) )
+(test (need 5 "Stack overflow")
+   (in (list *CMD (tmp "bufs2.l") "-bye")
+      (read) ) )
+(let N (let F (open "/dev/null") (close F) F)
+   (co 'tstPipeBuf
+      (catch '("Stack overflow") (in (list (pack (need 100000 "x")))))
+      (catch '("Stack overflow") (out (list (pack (need 100000 "x"))))) )
+   (test N (let F (open "/dev/null") (close F) F)) )
 
 
 ### kill ###
@@ -627,12 +676,21 @@
 (test "Coroutine not found"
    (co 'tstCoErr
       (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
-(test 'done
+(for N (64 16)
+   (test 'done
+      (in
+         (list *CMD (pack "-stack " N)
+            "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
+            "-bye" )
+         (read) ) ) )
+(let L
    (in
-      (list *CMD
+      (list "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD "-stack 4"
          "-println (co 'tstS (catch '(\"Stack overflow\") (let F '(() (F)) (F))) 'done)"
          "-bye" )
-      (read) ) )
+      (make (until (eof) (link (line T)))) )
+   (test T (bool (find '((S) (sub? "Stack overflow" S)) L)))
+   (test NIL (find '((S) (sub? "Stack overwritten" S)) L)) )
 
 
 ### this ###

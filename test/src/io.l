@@ -209,6 +209,12 @@
 (in (tmp "rd24")
    (test 5 (rd))
    (test -5 (rd)) )
+(out (tmp "sym0")
+   (wr 33 97 98 99 0 0 0 0 0 34 97 98 99 0 0 0 0 0 13 97 0 98 37 97 0 98 0 0 0 0 0 0) )
+(in (tmp "sym0")
+   (test T (== 'abc (rd)))
+   (test "abc" (rd))
+   (test T (== (rd) (rd))) )
 (out (tmp "plio") (wr 3 2 1 3 3 1 4 14 2 2 1 4 14 2 4 14 1 4 14 2 3))
 (in (tmp "plio")
    (test NIL (rd))
@@ -220,6 +226,13 @@
       (test 7 (car L))
       (test T (== L (cdr L))) ) )
 (test NIL (buf P 1 (byte P 3) (plio P)))
+(out (tmp "beg") (do 100000 (wr 1)))
+(test "Stack overflow"
+   (in
+      (list *CMD
+         (pack "-println (co 'tstBeg (catch '(\"Stack overflow\") (in \"" (tmp "beg") "\" (rd))))")
+         "-bye" )
+      (read) ) )
 
 (pipe
    (for N 4096
