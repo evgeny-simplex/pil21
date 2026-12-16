@@ -40,6 +40,12 @@ jobs:
           make -C src ../lib/picolisp.so
           clang -o frames .github/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: runner.os == 'Linux'
+        run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
+      - name: Probe serve in the library IR
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: grep -n -A1 -e '^define .*@serve(' -e '^define .*@picolisp(' -e 'call .*@serve(' src/base*.so.ll
 
   armv7:
     runs-on: ubuntu-24.04
@@ -97,6 +103,12 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames .github/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
+      - name: Probe serve in the library IR
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: grep -n -A1 -e '^define .*@serve(' -e '^define .*@picolisp(' -e 'call .*@serve(' src/base*.so.ll
 
   armv7-native:
     runs-on: ubuntu-24.04-arm
@@ -146,3 +158,9 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames .github/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib setarch linux32 ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: script -qec "LD_LIBRARY_PATH=lib setarch linux32 ./frames /nonexistent" /dev/null
+      - name: Probe serve in the library IR
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: grep -n -A1 -e '^define .*@serve(' -e '^define .*@picolisp(' -e 'call .*@serve(' src/base*.so.ll
