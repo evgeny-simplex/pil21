@@ -3,6 +3,7 @@
 (symbols '(llvm))
 
 (exclude
+   serve
    picolisp
    evaluate
    reflect

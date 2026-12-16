@@ -28,12 +28,18 @@ __attribute__((noinline, optnone)) static void guarded(int depth) {
       }
 }
 
-int main(void) {
+int main(int argc, char **argv) {
    _Alignas(16) char stack[1024 * 1024];
-   static char *av[] = {"frames", NULL};
+   static char *av[] = {"frames", NULL, NULL};
    char *n;
    int depth, ok;
 
+   if (argc > 1) {
+      av[1] = argv[1];
+      ok = !picolisp(stack, sizeof(stack), 2, av);
+      printf("picolisp returns %s when the start file %s fails\n", ok ? "NO" : "YES", argv[1]);
+      return !ok;
+   }
    if (!picolisp(stack, sizeof(stack), 1, av)) {
       fprintf(stderr, "picolisp failed\n");
       return 1;
