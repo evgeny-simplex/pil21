@@ -103,12 +103,16 @@ awk '/^`/ {nextfile} sub(/^\(de /, "") {sub(/[ )].*/, ""); print}' lib.l lib/mis
 
 $cc -o "$tmp/host" picolib/test/host.c lib/picolib.so
 LD_LIBRARY_PATH=lib $run "$tmp/host" "$tmp/outcomes" "$tmp/runtime.l" picolib/test/sandbox.l \
-   $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) | tee "$tmp/stdout" || fail=1
-if ! grep -qx 'picolib writes to stdout' "$tmp/stdout"
-then
-   echo "::error::Output of picolib is missing on stdout"
-   fail=1
-fi
+   $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) 2> "$tmp/stderr" | tee "$tmp/stdout" || fail=1
+cat "$tmp/stderr" >&2
+for f in stdout stderr
+do
+   if ! grep -qx "picolib writes to $f" "$tmp/$f"
+   then
+      echo "::error::Output of picolib is missing on $f"
+      fail=1
+   fi
+done
 if diff picolib/test/outcomes "$tmp/outcomes"
 then
    echo "picolib defines $(comm -12 "$tmp/whitelist" "$tmp/runtime" | wc -l) of the $(wc -l < "$tmp/runtime") definitions of lib.l and lib/misc.l, those of picolib/whitelist, as these files do, and none of the others with internal names; they call no builtin or runtime function left out"

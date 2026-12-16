@@ -3,7 +3,7 @@
 (pico~for S
    '(read write close isatty tcgetattr putc_unlocked fflush fileno
       getenv getpid fork pipe dup2 setpgid signal waitpid execvp dlsym
-      openRd fcntlCloExec strErrno gErrno
+      openRd openWr openRdWrAppend fcntlCloExec strErrno gErrno
       getUsec getDate getGmDate getTime getGmTime setRaw setCooked
       rdLock wrLock unLock dlOpen )
    (pico~put S 'lfs (pico~pack "sandbox_" S)) )

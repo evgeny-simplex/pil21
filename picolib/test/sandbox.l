@@ -4,6 +4,7 @@
          (quit "'test' failed" "Pat") ) ) )
 
 (prinl "picolib writes to stdout")
+(out 2 (prinl "picolib writes to stderr"))
 
 (test NIL (read))
 (test 0 *Pid)
@@ -12,6 +13,8 @@
 (test 0 (time))
 (test NIL (time T))
 
+(out "README")
+(out "+README")
 (fork)
 
 (test "Stack overflow"
