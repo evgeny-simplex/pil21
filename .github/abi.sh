@@ -65,6 +65,10 @@ sort -o "$tmp/def" "$tmp/def"
    do
       echo "   (void*)&_Cb$i,"
    done
+   for f in ${ABI_API-}
+   do
+      echo "   (void*)&$f,"
+   done
    awk '{ print "   (void*)&" $1 "," }' "$tmp/ir"
    echo '};'
 } > "$tmp/abi.c"

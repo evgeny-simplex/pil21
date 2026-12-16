@@ -16,9 +16,9 @@ symbols() {
 
 echo "Imports of lib/picolib.so:"
 symbols --undefined-only | tee "$tmp/imports"
-if comm -23 "$tmp/imports" <(sort -u src/lib/picolib.imports) | grep .
+if comm -23 "$tmp/imports" <(sort -u picolib/imports) | grep .
 then
-   echo "::error::lib/picolib.so imports the names above, which src/lib/picolib.imports does not list"
+   echo "::error::lib/picolib.so imports the names above, which picolib/imports does not list"
    fail=1
 fi
 
@@ -40,34 +40,34 @@ awk '
       print substr($0, RSTART + 1, RLENGTH - 1)
    }
 ' "$ir" | sort > "$tmp/builtins"
-if sort src/lib/picolib.builtins | diff - "$tmp/builtins"
+if sort picolib/builtins | diff - "$tmp/builtins"
 then
-   echo "The symbol table holds the $(wc -l < "$tmp/builtins") builtins of src/lib/picolib.builtins"
+   echo "The symbol table holds the $(wc -l < "$tmp/builtins") builtins of picolib/builtins"
 else
-   echo "::error::The symbol table's builtins differ from src/lib/picolib.builtins"
+   echo "::error::The symbol table's builtins differ from picolib/builtins"
    fail=1
 fi
 
 opt -passes=strip-dead-prototypes -S -o "$tmp/abi.ll" "$ir"
-ABI_C="src/lib.so.c src/lib.picolib.c" .github/abi.sh "$target" "$tmp/abi.ll" || fail=1
+ABI_C="src/lib.so.c picolib/sandbox.c picolib/picolib.h" ABI_API="evaluate picolisp reflect stoplisp" .github/abi.sh "$target" "$tmp/abi.ll" || fail=1
 
-$cc -o "$tmp/frames" .github/frames.c lib/picolib.so
+$cc -o "$tmp/frames" test/frames.c lib/picolib.so
 LD_LIBRARY_PATH=lib $run "$tmp/frames" || fail=1
 LD_LIBRARY_PATH=lib $run "$tmp/frames" /nonexistent || fail=1
 
-$cc -o "$tmp/picolib" .github/picolib.c lib/picolib.so
-LD_LIBRARY_PATH=lib $run "$tmp/picolib" "$tmp/outcomes" lib.l .github/sandbox.l \
+$cc -o "$tmp/host" picolib/test/host.c lib/picolib.so
+LD_LIBRARY_PATH=lib $run "$tmp/host" "$tmp/outcomes" lib.l picolib/test/sandbox.l \
    $(sed -n 's/^ *"@\(test\/src\/.*\.l\)".*/\1/p' lib/test.l) | tee "$tmp/stdout" || fail=1
 if ! grep -qx 'picolib writes to stdout' "$tmp/stdout"
 then
    echo "::error::Output of picolib is missing on stdout"
    fail=1
 fi
-if diff .github/picolib.outcomes "$tmp/outcomes"
+if diff picolib/test/outcomes "$tmp/outcomes"
 then
-   echo "$(wc -l < "$tmp/outcomes") forms do not pass, as .github/picolib.outcomes lists"
+   echo "$(wc -l < "$tmp/outcomes") forms do not pass, as picolib/test/outcomes lists"
 else
-   echo "::error::Outcomes differ from .github/picolib.outcomes; all outcomes:"
+   echo "::error::Outcomes differ from picolib/test/outcomes; all outcomes:"
    cat "$tmp/outcomes"
    fail=1
 fi

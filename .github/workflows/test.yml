@@ -46,8 +46,8 @@ jobs:
       - name: picolib
         if: runner.os == 'Linux'
         run: |
-          make -C src picolib
-          .github/picolib.sh $(clang -dumpmachine) src/base.picolib.ll
+          make -C picolib
+          picolib/test/check.sh $(clang -dumpmachine) picolib/base.ll
 
   armv7:
     runs-on: ubuntu-24.04
@@ -114,8 +114,8 @@ jobs:
           CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
           PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
         run: |
-          make -C src picolib TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
-          .github/picolib.sh armv7a-linux-gnueabihf src/base32.picolib.ll
+          make -C picolib TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          picolib/test/check.sh armv7a-linux-gnueabihf picolib/base32.ll
 
   armv7-native:
     runs-on: ubuntu-24.04-arm
@@ -175,5 +175,5 @@ jobs:
           PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
           RUN: setarch linux32
         run: |
-          make -C src picolib TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
-          .github/picolib.sh armv7a-linux-gnueabihf src/base32.picolib.ll
+          make -C picolib TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
+          picolib/test/check.sh armv7a-linux-gnueabihf picolib/base32.ll

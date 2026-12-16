@@ -3,9 +3,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
-
-int picolisp(char *, int, int, char **);
-char *evaluate(char *);
+#include "../picolib.h"
 
 static char *slurp(char *name) {
    FILE *f = fopen(name, "rb");

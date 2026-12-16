@@ -1,12 +1,12 @@
-.github/sandbox.l: (in "README")	in: Open error: No such file or directory
-.github/sandbox.l: (out "README")	out: Open error: No such file or directory
-.github/sandbox.l: (out "+README")	out: Open error: No such file or directory
-.github/sandbox.l: (in '("sh" "-c" "exit"))	in: Pipe error: Function not implemented
-.github/sandbox.l: (out '("sh" "-c" "exit"))	out: Pipe error: Function not implemented
-.github/sandbox.l: (fork)	fork: Undefined
-.github/sandbox.l: (any (pack (need 1000000 "(")))	exit 1
-.github/sandbox.l: (let L NIL	exit 1
-.github/sandbox.l: (bye 3)	exit 3
+picolib/test/sandbox.l: (in "README")	in: Open error: No such file or directory
+picolib/test/sandbox.l: (out "README")	out: Open error: No such file or directory
+picolib/test/sandbox.l: (out "+README")	out: Open error: No such file or directory
+picolib/test/sandbox.l: (in '("sh" "-c" "exit"))	in: Pipe error: Function not implemented
+picolib/test/sandbox.l: (out '("sh" "-c" "exit"))	out: Pipe error: Function not implemented
+picolib/test/sandbox.l: (fork)	fork: Undefined
+picolib/test/sandbox.l: (any (pack (need 1000000 "(")))	exit 1
+picolib/test/sandbox.l: (let L NIL	exit 1
+picolib/test/sandbox.l: (bye 3)	exit 3
 test/src/main.l: (let N 6	alarm: Undefined
 test/src/main.l: (unless (member *OS '("SunOS" "OpenBSD" "Cygwin" "AIX" "HP-UX" "IRIX64"))	sigio: Undefined
 test/src/main.l: (test	fork: Undefined
@@ -59,6 +59,7 @@ test/src/main.l: (test (if (= 8 long) 4294967297 2147483647)	%@: Undefined
 test/src/main.l: (let W (if (= 1 (%@ "strtol" 'I "4294967297" 0 10)) 8 4)	%@: Undefined
 test/src/main.l: (buf P 16	struct: Undefined
 test/src/main.l: (for F	pipe: Undefined
+test/src/main.l: (test (5 5)	pipe: Undefined
 test/src/main.l: (test "Stack overflow"	pipe: Undefined
 test/src/main.l: (when (= *OS "Linux")	in: Pipe error: Function not implemented
 test/src/main.l: (test NIL	pipe: Undefined
@@ -204,13 +205,21 @@ test/src/flow.l: (out (tmp "coTwice.l")	call: Undefined
 test/src/flow.l: (test '("Coroutine not found" a b)	call: Undefined
 test/src/flow.l: (out (tmp "coCatch.l")	call: Undefined
 test/src/flow.l: (test (7 8 9 next)	call: Undefined
+test/src/flow.l: (let N (let F (open "/dev/null") (close F) F)	open: Undefined
+test/src/flow.l: (out (tmp "lk"))	call: Undefined
+test/src/flow.l: (test 0	call: Undefined
+test/src/flow.l: (out (tmp "nsA.l")	call: Undefined
+test/src/flow.l: (for X '((tstN tstNs pico) (tstM tstMs pico))	call: Undefined
 test/src/flow.l: (test [2]	pipe: Undefined
 test/src/flow.l: (test T (call "test" "-d" (path "@test")))	call: Undefined
 test/src/flow.l: (test NIL (call "test" "-f" (path "@test")))	call: Undefined
 test/src/flow.l: (test "Stack overflow"	in: Pipe error: Function not implemented
 test/src/flow.l: (test "Stack overflow" [2]	in: Pipe error: Function not implemented
 test/src/flow.l: (out (tmp "bufs.l")	call: Undefined
-test/src/flow.l: (for F '(call exec)	call: Undefined
+test/src/flow.l: (for F '(call exec '(L (in L)) '(L (out L)))	call: Undefined
+test/src/flow.l: (out (tmp "bufs2.l")	call: Undefined
+test/src/flow.l: (test (need 5 "Stack overflow")	call: Undefined
+test/src/flow.l: (let N (let F (open "/dev/null") (close F) F) [2]	open: Undefined
 test/src/flow.l: (test T (kill *Pid 0))	kill: Undefined
 test/src/flow.l: (test 3 (! + 1 2))	!: Undefined
 test/src/flow.l: (test 3 (!! T + 1 2))	!!: Undefined
@@ -221,7 +230,8 @@ test/src/flow.l: (test T (and (num? (out '("cat") (opid))) T))	out: Pipe error: 
 test/src/flow.l: (test NIL (detach))	detach: Undefined
 test/src/flow.l: (unless (fork) (detach) (bye))	fork: Undefined
 test/src/flow.l: (test "Can't fork"	pipe: Undefined
-test/src/flow.l: (test 'done	in: Pipe error: Function not implemented
+test/src/flow.l: (for N (64 16)	in: Pipe error: Function not implemented
+test/src/flow.l: (let L	in: Pipe error: Function not implemented
 test/src/flow.l: (err "/dev/null"	err: Undefined
 test/src/flow.l: (test 1 (catch 'tstX (ctl NIL (throw 'tstX 1))))	ctl: Undefined
 test/src/flow.l: (test 1 (catch 'tstX (err "/dev/null" (throw 'tstX 1))))	err: Undefined
@@ -347,9 +357,13 @@ test/src/io.l: (test "def" (in (tmp "prin") (line T)))	call: Undefined
 test/src/io.l: (let L (list (id 1 2) (cons (id 3 9) 'a) (cons (id 2 7) 'b))	id: Undefined
 test/src/io.l: (out (tmp "rd24") (wr 96 10) (do 23 (wr 0)) (wr 96 11) (do 23 (wr 0)))	call: Undefined
 test/src/io.l: (in (tmp "rd24")	call: Undefined
+test/src/io.l: (out (tmp "sym0")	call: Undefined
+test/src/io.l: (in (tmp "sym0")	call: Undefined
 test/src/io.l: (out (tmp "plio") (wr 3 2 1 3 3 1 4 14 2 2 1 4 14 2 4 14 1 4 14 2 3))	call: Undefined
 test/src/io.l: (in (tmp "plio")	call: Undefined
 test/src/io.l: (test NIL (buf P 1 (byte P 3) (plio P)))	byte: Undefined
+test/src/io.l: (out (tmp "beg") (do 100000 (wr 1)))	call: Undefined
+test/src/io.l: (test "Stack overflow"	call: Undefined
 test/src/io.l: (pipe	pipe: Undefined
 test/src/io.l: (pipe [2]	pipe: Undefined
 test/src/io.l: (pipe [3]	pipe: Undefined
@@ -650,6 +664,7 @@ test/src/db.l: (test "Bad DB file"	call: Undefined
 test/src/net.l: (test '(a b c)	port: Undefined
 test/src/net.l: (test '(a b c) [2]	port: Undefined
 test/src/net.l: (test -1 (%@ "recv" (if (= 8 long) 'N 'I) -1 1 1 0))	%@: Undefined
+test/src/net.l: (test NIL	%@: Undefined
 test/src/ext.l: (test "PSLSFSNTSNNLSF"	ext:Snx: Undefined
 test/src/ext.l: (test "PSLSFSNT"	ext:Snx: Undefined
 test/src/ext.l: (test "TQ=="	pipe: Undefined

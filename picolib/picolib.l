@@ -18,7 +18,7 @@
                      (pico~asoq 'symTab
                         (pico~in "glob.l"
                            (pico~make (pico~while (pico~read) (pico~link pico~@))) ) ) ) ) )
-            (pico~in "lib/picolib.builtins"
+            (pico~in "../picolib/builtins"
                (pico~make (pico~while (pico~read) (pico~link pico~@))) ) )
          '($Signal iSignal sigChk sig sigTerm sighandler signals
             initReadline rlHide rlShow tabComplete
