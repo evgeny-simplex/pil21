@@ -33,7 +33,7 @@
                                     (pico~quit "Not a 'de' form" (pico~pack Line)) )
                                  (pico~push 'Runtime
                                     (pico~pack (pico~car (pico~split (pico~nth Line 5) " " ")"))) )
-                                 (pico~setq Keep (pico~member (pico~car Runtime) Whitelist)) )
+                                 (pico~setq Keep T) )
                               (pico~and Keep (pico~link "\n" Line)) ) ) )
                      "\n(====)" ) ) ) )
          '("../lib.l" "../lib/misc.l") ) )
