@@ -37,6 +37,9 @@ End Safe *Safe)
 (de llvm~patch Lst
    (setq *Patch Lst) )
 
+(de llvm~noinline Lst
+   (setq *NoInline Lst) )
+
 (de llvm~lfs Lst
    (when *Ptr32
       (for X Lst
@@ -636,7 +639,7 @@ End Safe *Safe)
                      (prin ", " (type A)) ) ) )
             (cond
                (Ext (prinl ")"))
-               (Body (prinl ") align 8 {")) )
+               (Body (prinl ")" (and (memq Sym *NoInline) " noinline") " align 8 {")) )
             (def This
                (list 'pico~@
                   (make
