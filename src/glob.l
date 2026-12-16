@@ -547,6 +547,7 @@
    (NIL "trail" _Trail)
    (NIL "up" _Up)
    (NIL "history" _History)
+   (NIL "probe" _Probe)
    ($LastSym "version" _Version) )
 
 # GC relevant data

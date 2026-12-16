@@ -44,9 +44,10 @@ jobs:
         if: runner.os == 'Linux'
         run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
       - name: picolib
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
           make -C src picolib
+          grep -c '@_Probe(' src/base.ll src/base.picolib.ll || true
           .github/picolib.sh $(clang -dumpmachine) src/base.picolib.ll
 
   armv7:

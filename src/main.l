@@ -2048,6 +2048,9 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
             (set $Ret2 (mkStr Str)) )
          (longjmp QuitRst 3) ) ) )
 
+(de _Probe (Exe)
+   $T )
+
 # (version ['flg]) -> lst
 # (version 'lst) -> lst
 (de _Version (Exe)
