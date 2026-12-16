@@ -1990,46 +1990,49 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       $InFile null
       $OutFile null ) )
 
+(de NIL serve ((i32 . Ac) (i8** . Av))
+   (init Ac Av)
+   (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
+   (pushOutFile
+      (set $Stdout (b8+ (ioFrame T)))
+      (initOutFile 1)  # Standard output
+      0 )
+   (pushInFile
+      (set $Stdin (b8+ (ioFrame T)))
+      (initInFile 0 null)  # Standard input
+      0 )
+   (set Tio (=0 (tcgetattr 0 OrgTermio)))  # Save terminal I/O
+   (signals)
+   (initReadline)
+   (ifn (setjmp QuitRst)
+      (loadAll 0)
+      (stoplisp)
+      (ret NO) )
+   (set $Ret
+      (case (setjmp QuitRst)
+         (0 (longjmp SoRst 1))
+         (1 (any (strdup ($ "-ERR-"))))
+         (2  # 2: evaluate
+            (let E
+               (save
+                  (parse
+                     (name (val (tail (mkStr (i8* (val $Ret))))))
+                     YES (hex "20") 1 ) )  # Blank, EOF
+               (setq E (safe (eval E)))
+               (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
+               (print E)
+               (let Nm (name (val (tail (endString))))
+                  (any (strdup (bufString Nm (b8 (bufChk 0 (bufSize Nm)))))) ) ) )
+         (T  # 3: reflect
+            (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
+   (longjmp SoRst 1) )
+
 (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
    (if (setjmp SoRst)
       YES
       (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
       (set $StkLimit (set $SysStkLimit (ofs Stk (stkMargin Siz))))
-      (init Ac Av)
-      (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
-      (pushOutFile
-         (set $Stdout (b8+ (ioFrame T)))
-         (initOutFile 1)  # Standard output
-         0 )
-      (pushInFile
-         (set $Stdin (b8+ (ioFrame T)))
-         (initInFile 0 null)  # Standard input
-         0 )
-      (set Tio (=0 (tcgetattr 0 OrgTermio)))  # Save terminal I/O
-      (signals)
-      (initReadline)
-      (ifn (setjmp QuitRst)
-         (loadAll 0)
-         (stoplisp)
-         (ret NO) )
-      (set $Ret
-         (case (setjmp QuitRst)
-            (0 (longjmp SoRst 1))
-            (1 (any (strdup ($ "-ERR-"))))
-            (2  # 2: evaluate
-               (let E
-                  (save
-                     (parse
-                        (name (val (tail (mkStr (i8* (val $Ret))))))
-                        YES (hex "20") 1 ) )  # Blank, EOF
-                  (setq E (safe (eval E)))
-                  (begString (push 4 NIL ZERO NIL NIL NIL))  # [cnt last name link fun ptr]
-                  (print E)
-                  (let Nm (name (val (tail (endString))))
-                     (any (strdup (bufString Nm (b8 (bufChk 0 (bufSize Nm)))))) ) ) )
-            (T  # 3: reflect
-               (evExe $Reflect (val $Ret) (val $Ret2)) ) ) )
-      (longjmp SoRst 1) ) )
+      (serve Ac Av) ) )
 
 (de i8* evaluate ((i8* . Str))
    (if (setjmp SoRst)
