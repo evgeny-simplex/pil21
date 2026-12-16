@@ -34,6 +34,15 @@ jobs:
       - name: Declarations match the C prototypes
         if: runner.os == 'Linux'
         run: .github/abi.sh $(clang -dumpmachine) src/base.ll src/ext.ll src/ht.ll
+      - name: Host frames around evaluate
+        if: runner.os == 'Linux'
+        run: |
+          make -C src ../lib/picolisp.so
+          clang -o frames test/frames.c lib/picolisp.so
+          LD_LIBRARY_PATH=lib ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: runner.os == 'Linux'
+        run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
 
   armv7:
     runs-on: ubuntu-24.04
@@ -84,6 +93,16 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o soTest soTest.c lib/picolisp.so lib/ext.so lib/ht.so
           test "$(LD_LIBRARY_PATH=lib ./soTest '(* 3 4)' </dev/null | head -1)" = '-> 12'
+      - name: Host frames around evaluate
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
+             TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames test/frames.c lib/picolisp.so
+          LD_LIBRARY_PATH=lib ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
 
   armv7-native:
     runs-on: ubuntu-24.04-arm
@@ -126,3 +145,13 @@ jobs:
           MAKEFLAGS: TARGET=armv7a-linux-gnueabihf
           PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
         run: setarch linux32 ./pil lib/test.l -bye +
+      - name: Host frames around evaluate
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src ../lib/picolisp.so \
+             TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
+          clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames test/frames.c lib/picolisp.so
+          LD_LIBRARY_PATH=lib setarch linux32 ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: script -qec "LD_LIBRARY_PATH=lib setarch linux32 ./frames /nonexistent" /dev/null
