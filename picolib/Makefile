@@ -37,11 +37,11 @@ picolib.bc: base.bc ../src/lib.so.bc sandbox.bc
 base.bc: base$(PTR32).ll
 	$(ASM) -o base.bc base$(PTR32).ll
 
-base.ll: picolib.l builtins ../src/*.l ../src/lib/llvm.l
+base.ll: picolib.l whitelist ../lib.l ../lib/misc.l ../src/*.l ../src/lib/llvm.l
 	cd ../src && $(PIL) lib/llvm.l -quiche ../picolib/picolib.l main.l -bye > ../picolib/base.ll
 	rm ../src/base.map
 
-base32.ll: picolib.l builtins ../src/*.l ../src/lib/llvm.l
+base32.ll: picolib.l whitelist ../lib.l ../lib/misc.l ../src/*.l ../src/lib/llvm.l
 	cd ../src && $(PIL) lib/llvm.l -ptr32 -quiche ../picolib/picolib.l main.l -bye > ../picolib/base32.ll
 
 ../src/lib.so.bc: ../src/pico.h ../src/lib.so.c
