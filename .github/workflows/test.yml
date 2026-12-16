@@ -40,6 +40,9 @@ jobs:
           make -C src ../lib/picolisp.so
           clang -o frames test/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: runner.os == 'Linux'
+        run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
 
   armv7:
     runs-on: ubuntu-24.04
@@ -97,6 +100,9 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames test/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
 
   armv7-native:
     runs-on: ubuntu-24.04-arm
@@ -146,3 +152,6 @@ jobs:
              TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
           clang --target=armv7a-linux-gnueabihf -fuse-ld=lld -o frames test/frames.c lib/picolisp.so
           LD_LIBRARY_PATH=lib setarch linux32 ./frames
+      - name: picolisp() returns NO when a start file fails
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: script -qec "LD_LIBRARY_PATH=lib setarch linux32 ./frames /nonexistent" /dev/null

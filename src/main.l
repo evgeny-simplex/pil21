@@ -1990,6 +1990,8 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
       $InFile null
       $OutFile null ) )
 
+(noinline serve)
+
 (de NIL serve ((i32 . Ac) (i8** . Av))
    (init Ac Av)
    (pushOutFile (b8+ (ioFrame T)) (initOutFile 2) 0)  # Standard error
@@ -2007,7 +2009,7 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (ifn (setjmp QuitRst)
       (loadAll 0)
       (stoplisp)
-      (ret NO) )
+      (longjmp SoRst 2) )
    (set $Ret
       (case (setjmp QuitRst)
          (0 (longjmp SoRst 1))
@@ -2028,11 +2030,13 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
    (longjmp SoRst 1) )
 
 (de i1 picolisp ((i8* . Stk) (i32 . Siz) (i32 . Ac) (i8** . Av))
-   (if (setjmp SoRst)
-      YES
-      (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
-      (set $StkLimit (set $SysStkLimit (ofs Stk (stkMargin Siz))))
-      (serve Ac Av) ) )
+   (case (setjmp SoRst)
+      (0
+         (stack (i8* (& (i64 (ofs Stk Siz)) -16)))
+         (set $StkLimit (set $SysStkLimit (ofs Stk (stkMargin Siz))))
+         (serve Ac Av) )
+      (1 YES)
+      (T NO) ) )
 
 (de i8* evaluate ((i8* . Str))
    (if (setjmp SoRst)
