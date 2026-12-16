@@ -1,12 +1,15 @@
 (symbols '(llvm))
 
 (pico~for S
-   '(read write close pread pwrite isatty tcgetattr putc_unlocked fflush fileno
+   '(read write close isatty tcgetattr putc_unlocked fflush fileno
       getenv getpid fork pipe dup2 setpgid signal waitpid execvp dlsym
-      openRd openWr openRdWrAppend fcntlCloExec strErrno gErrno
+      openRd fcntlCloExec strErrno gErrno
       getUsec getDate getGmDate getTime getGmTime setRaw setCooked
       rdLock wrLock unLock dlOpen )
    (pico~put S 'lfs (pico~pack "sandbox_" S)) )
+
+(pico~for S '(pread pwrite)
+   (pico~put S 'lfs (pico~pack S 64)) )
 
 (pico~let
    (Whitelist

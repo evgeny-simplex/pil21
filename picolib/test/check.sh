@@ -63,7 +63,7 @@ awk '
    /^define / {
       match($0, /@[^(]+\(/)
       fun = substr($0, RSTART + 1, RLENGTH - 2)
-      kept[fun] = 1
+      kept[fun] = /^define internal / ? "" : " public"
       next
    }
    /^}/ {
@@ -77,7 +77,7 @@ awk '
    END {
       for (i = 1; i <= n; ++i)
          if (name[i] in kept)
-            print name[i] ":" callers[name[i]]
+            print name[i] ":" kept[name[i]] callers[name[i]]
          else {
             print "::error::Nothing in lib/picolib.so reaches " name[i] " of picolib/sandbox.c"
             bad = 1
