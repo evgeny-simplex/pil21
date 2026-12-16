@@ -43,6 +43,11 @@ jobs:
       - name: picolisp() returns NO when a start file fails
         if: runner.os == 'Linux'
         run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
+      - name: picolib
+        if: runner.os == 'Linux'
+        run: |
+          make -C picolib
+          picolib/test/check.sh $(clang -dumpmachine) picolib/base.ll
 
   armv7:
     runs-on: ubuntu-24.04
@@ -103,6 +108,14 @@ jobs:
       - name: picolisp() returns NO when a start file fails
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: script -qec "LD_LIBRARY_PATH=lib ./frames /nonexistent" /dev/null
+      - name: picolib
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: |
+          make -C picolib TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          picolib/test/check.sh armv7a-linux-gnueabihf picolib/base32.ll
 
   armv7-native:
     runs-on: ubuntu-24.04-arm
@@ -155,3 +168,12 @@ jobs:
       - name: picolisp() returns NO when a start file fails
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: script -qec "LD_LIBRARY_PATH=lib setarch linux32 ./frames /nonexistent" /dev/null
+      - name: picolib
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+          RUN: setarch linux32
+        run: |
+          make -C picolib TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
+          picolib/test/check.sh armv7a-linux-gnueabihf picolib/base32.ll
