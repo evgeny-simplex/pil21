@@ -29,6 +29,11 @@ jobs:
         run: |
           make -C src -B base.ll ext.ll ht.ll base32.ll ext32.ll ht32.ll
           git diff --exit-code src/base.ll src/ext.ll src/ht.ll src/base32.ll src/ext32.ll src/ht32.ll lib/map
+      - name: The generator applies every patch entry of a function
+        if: runner.os == 'Linux'
+        run: |
+          ./pil src/lib/llvm.l test/patch.l -bye | tee patch.ll
+          test $(grep -c 'call i64 @new[12]()' patch.ll) = 2
       - name: Test
         run: ./pil lib/test.l -bye +
       - name: Declarations match the C prototypes
