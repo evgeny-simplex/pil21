@@ -86,6 +86,15 @@ awk '
    }
 ' "$tmp/sandbox" "$tmp/picolib.ll" || fail=1
 
+opt -passes=internalize,globaldce -internalize-public-api-list=picolisp,evaluate,reflect,stoplisp -S -o "$tmp/kept.ll" "$ir"
+if grep -E '^define [^@]*@(pushErrFile|pushCtlFile)\(' "$tmp/kept.ll"
+then
+   echo "::error::picolib keeps the functions above, which push error and control frames, while picolib/picolib.l excludes popErrFiles and popCtlFiles"
+   fail=1
+else
+   echo "picolib keeps neither pushErrFile nor pushCtlFile, so error and control frames stay empty, as the exclusion of popErrFiles and popCtlFiles requires"
+fi
+
 opt -passes=strip-dead-prototypes -S -o "$tmp/abi.ll" "$ir"
 ABI_C="src/lib.so.c picolib/sandbox.c picolib/picolib.h" ABI_API="evaluate picolisp reflect stoplisp" .github/abi.sh "$target" "$tmp/abi.ll" || fail=1
 

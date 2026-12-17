@@ -1,15 +1,6 @@
 (symbols '(llvm))
 
-(pico~for S
-   '(read write close isatty tcgetattr putc_unlocked fflush fileno
-      getenv getpid fork pipe dup2 setpgid signal waitpid execvp dlsym
-      openRd openWr openRdWrAppend fcntlCloExec strErrno gErrno
-      getUsec getDate getGmDate getTime getGmTime setRaw setCooked
-      rdLock wrLock unLock dlOpen )
-   (pico~put S 'lfs (pico~pack "sandbox_" S)) )
-
-(pico~for S '(pread pwrite)
-   (pico~put S 'lfs (pico~pack S 64)) )
+(pico~put 'write 'lfs "sandbox_write")
 
 (pico~let
    (Whitelist
@@ -55,14 +46,37 @@
             '($Signal iSignal sigChk sig sigTerm sighandler signals
                initReadline rlHide rlShow tabComplete
                fetchChar natBuf natErr natRetFloat natRetDouble natRetBuf ffi
-               main ) ) ) )
+               main
+               setRaw setCooked popErrFiles popCtlFiles ) ) ) )
    (pico~eval
-      (pico~list 'patch
-         '(_getStdin (T . @X) (T -1))
+      (pico~cons 'patch
          (pico~list 'serve '(loadAll 0)
             (pico~append
                '(prog)
                (pico~mapcar
                   '((Text) (pico~list 'repl 0 'null (pico~list 'mkStr (pico~list '$ Text))))
                   Texts )
-               '((loadAll 0)) ) ) ) ) )
+               '((loadAll 0)) ) )
+         '((serve (set Tio (=0 (tcgetattr 0 OrgTermio))) 0)
+            (init (when (getenv ($ "HOME")) . @X) 0)
+            (init (cnt (i64 (getpid))) ZERO)
+            (init (set $USec (getUsec YES)) 0)
+            (initInFile (In: tty (n0 (isatty (In: fd Fd)))) (In: tty (=0 (In: fd Fd))))
+            (initOutFile (Out: tty (n0 (isatty (Out: fd Fd)))) (Out: tty (== 1 (Out: fd Fd))))
+            (_getStdin (cond . @X) -1)
+            (wrBytes (let E (gErrno) . @X) (? YES NO))
+            (rdOpen ((sym? X) . @X) ((sym? X) (err Exe X ($ "Open error") null)))
+            (rdOpen (T (bufChk . @X) . @Y) (T (err Exe 0 ($ "Pipe error") null)))
+            (wrOpen ((sym? X) . @X) ((sym? X) (err Exe X ($ "Open error") null)))
+            (wrOpen (T (bufChk . @X) . @Y) (T (err Exe 0 ($ "Pipe error") null)))
+            (popInFiles (ifn (Io: pid) (In: chr (val $Chr)) . @X) (In: chr (val $Chr)))
+            (popOutFiles (when (Io: pid) . @X) 0)
+            (_Co (while (and P (<> P ((coroutine Crt) @F))) . @X) 0)
+            (_Co (when (and (ge0 (@F fd)) (Io: pid)) . @X) 0)
+            (sharedLib (let (Nm (xName Sym) . @X) . @Y) NO)
+            (_Date (let N (@F) . @X) $Nil)
+            (_Time (cnt (getTime)) ZERO)
+            (_Time (if (lt0 (getGmTime)) $Nil . @X) $Nil)
+            (db (>= F (val $DBs)) YES)
+            (isLife (> (val $DBs) F) NO)
+            (newId (>= (dec 'N) (val $DBs)) YES) ) ) ) )
