@@ -603,7 +603,7 @@ End Safe *Safe)
          '(() (link "call void @llvm.donothing()")) )
       (when Body
          (prinl)
-         (let? L (asoq Sym *Patch)
+         (for L (filter '((L) (== Sym (car L))) *Patch)
             (pico~patch Body (cadr L) (caddr L)) ) )
       (setq *Ssa -1)
       (off *Bind *Phi *Safe)
