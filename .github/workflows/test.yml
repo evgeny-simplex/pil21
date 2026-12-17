@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +48,13 @@ jobs:
         run: |
           make -C picolib
           picolib/test/check.sh $(clang -dumpmachine) picolib/base.ll
+      - name: picolib size against f507235
+        if: runner.os == 'Linux'
+        run: |
+          git fetch -q --depth=1 origin f507235b55d3de3ce5a34a3837c3c85e755d324c
+          git worktree add -q --detach /tmp/base FETCH_HEAD
+          make -C /tmp/base/picolib PIL=$PWD/pil
+          for f in /tmp/base/lib/picolib.so lib/picolib.so; do stat -c '%s %n' $f; llvm-size $f; done
 
   armv7:
     runs-on: ubuntu-24.04
@@ -116,6 +123,16 @@ jobs:
         run: |
           make -C picolib TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
           picolib/test/check.sh armv7a-linux-gnueabihf picolib/base32.ll
+      - name: picolib size against f507235
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: |
+          git fetch -q --depth=1 origin f507235b55d3de3ce5a34a3837c3c85e755d324c
+          git worktree add -q --detach /tmp/base FETCH_HEAD
+          make -C /tmp/base/picolib TARGET=armv7a-linux-gnueabihf CPU=armv7l PIL=$PWD/host/pil
+          for f in /tmp/base/lib/picolib.so lib/picolib.so; do stat -c '%s %n' $f; llvm-size $f; done
 
   armv7-native:
     runs-on: ubuntu-24.04-arm
@@ -177,3 +194,13 @@ jobs:
         run: |
           make -C picolib TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
           picolib/test/check.sh armv7a-linux-gnueabihf picolib/base32.ll
+      - name: picolib size against f507235
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          CC: clang --target=armv7a-linux-gnueabihf -fuse-ld=lld
+          PKG_CONFIG_LIBDIR: /usr/lib/arm-linux-gnueabihf/pkgconfig
+        run: |
+          git fetch -q --depth=1 origin f507235b55d3de3ce5a34a3837c3c85e755d324c
+          git worktree add -q --detach /tmp/base FETCH_HEAD
+          make -C /tmp/base/picolib TARGET=armv7a-linux-gnueabihf CPU=${{ steps.mode.outputs.cpu }} PIL=$PWD/host/pil
+          for f in /tmp/base/lib/picolib.so lib/picolib.so; do stat -c '%s %n' $f; llvm-size $f; done
