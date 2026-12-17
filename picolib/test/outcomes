@@ -1,5 +1,5 @@
-picolib/test/sandbox.l: (out "README")	out: Open error: No such file or directory
-picolib/test/sandbox.l: (out "+README")	out: Open error: No such file or directory
+picolib/test/sandbox.l: (out "README")	out: Open error
+picolib/test/sandbox.l: (out "+README")	out: Open error
 picolib/test/sandbox.l: (fork)	fork: Undefined
 picolib/test/sandbox.l: (any (pack (need 1000000 "(")))	exit 1
 picolib/test/sandbox.l: (let L NIL	exit 1
@@ -109,8 +109,8 @@ test/src/main.l: (let A 7	protect: Undefined
 test/src/main.l: (test T (and (num? (usec T)) T))	usec: Undefined
 test/src/main.l: (test "7" (sys "PIL_TST_VAR" 7))	sys: Undefined
 test/src/main.l: (test "7" (sys "PIL_TST_VAR"))	sys: Undefined
-test/src/main.l: (test (version T) (out "/dev/null" (version 0)))	out: Open error: No such file or directory
-test/src/main.l: (test (version T) (out "/dev/null" (version)))	out: Open error: No such file or directory
+test/src/main.l: (test (version T) (out "/dev/null" (version 0)))	out: Open error
+test/src/main.l: (test (version T) (out "/dev/null" (version)))	out: Open error
 test/src/main.l: (test "[DLL]" (catch '("[DLL]") (native "/nonexistent.so" "f")))	native: Undefined
 test/src/main.l: (buf P 8	buf: Undefined
 test/src/main.l: (test T (call *CMD "-ctty \"/dev/null\"" "-bye"))	call: Undefined
@@ -120,8 +120,8 @@ test/src/main.l: (test '(("a" "b" "c") "a" "b" ("c") (NIL NIL))	in: Undefined
 test/src/main.l: (out (tmp "argv2.l")	tmp: Undefined
 test/src/main.l: (test '(NIL NIL NIL)	in: Undefined
 test/src/main.l: (let (A 7  F T)	prompt: Undefined
-test/src/main.l: (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))	out: Open error: No such file or directory
-test/src/main.l: (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) (list 'equal))) T))	out: Open error: No such file or directory
+test/src/main.l: (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) '(equal))) T))	out: Open error
+test/src/main.l: (test T (and (out "/dev/null" (prove (goal '((equal 3 3))) (list 'equal))) T))	out: Open error
 test/src/main.l: (test 'abc (native "@" "memcpy" T (adr 'abc) (adr 'abc) 0))	native: Undefined
 test/src/main.l: (test "Bad ffi" (catch '("Bad ffi") (native "@" "tstNoSuchFunction" 'I)))	native: Undefined
 test/src/main.l: (test "A" (native "@" "toupper" 'C 97)) [2]	native: Undefined
@@ -230,7 +230,7 @@ test/src/flow.l: (test 3 (!! T + 1 2))	!!: Undefined
 test/src/flow.l: (test "No Break" (catch '("No Break") (e)))	e: Undefined
 test/src/flow.l: (test '("/nonexistent/cmd: Can't exec")	pipe: Undefined
 test/src/flow.l: (test T (and (num? (in '("echo" "a") (ipid))) T))	in: Undefined
-test/src/flow.l: (test T (and (num? (out '("cat") (opid))) T))	out: Pipe error: Function not implemented
+test/src/flow.l: (test T (and (num? (out '("cat") (opid))) T))	out: Pipe error
 test/src/flow.l: (test NIL (detach))	detach: Undefined
 test/src/flow.l: (unless (fork) (detach) (bye))	fork: Undefined
 test/src/flow.l: (test "Can't fork"	pipe: Undefined
@@ -251,7 +251,7 @@ test/src/flow.l: (test 2 (co 'tstCoI T))	'test' failed
 test/src/flow.l: (test "abc" (co 'tstCoI T))	'test' failed
 test/src/flow.l: (test 1 (co 'tstCoJ (out (tmp "coout2") (yield 1))))	tmp: Undefined
 test/src/flow.l: (test 1 (co 'tstCoK (in (tmp "co") (yield 1))))	in: Undefined
-test/src/flow.l: (test 1 (co 'tstCoL (out '("cat") (yield 1))))	out: Pipe error: Function not implemented
+test/src/flow.l: (test 1 (co 'tstCoL (out '("cat") (yield 1))))	out: Pipe error
 test/src/flow.l: (err "/dev/null" [2]	err: Undefined
 test/src/flow.l: (err "/dev/null" [3]	err: Undefined
 test/src/flow.l: (test "Can't fork" [2]	pipe: Undefined
@@ -261,11 +261,11 @@ test/src/flow.l: (test 2 (tstr> (new '(+TstR))))	'test' failed
 test/src/flow.l: (test 1 (co 'tstE2 (err "/dev/null" (yield 1)) 2))	err: Undefined
 test/src/flow.l: (test 2 (co 'tstE2 T))	'test' failed
 test/src/flow.l: (test 7 (co 'tstP1 (in '("echo" "1") (yield 7))))	in: Undefined
-test/src/flow.l: (test 7 (co 'tstP2 (out '("cat") (yield 7))))	out: Pipe error: Function not implemented
+test/src/flow.l: (test 7 (co 'tstP2 (out '("cat") (yield 7))))	out: Pipe error
 test/src/flow.l: (test 3 (err "/dev/null" ($ tstTr NIL (+ 1 2))))	err: Undefined
 test/src/flow.l: (test 32512 (err "/dev/null" (call *CMD "-exec \"/nonexistent/cmd\" \"a\" \"b\"") @@))	err: Undefined
 test/src/flow.l: (test T (bool (in '("true") (ipid))))	in: Undefined
-test/src/flow.l: (test T (bool (out '("cat") (opid))))	out: Pipe error: Function not implemented
+test/src/flow.l: (test T (bool (out '("cat") (opid))))	out: Pipe error
 test/src/flow.l: (out (tmp "coorg.l")	tmp: Undefined
 test/src/flow.l: (test '("5" "\"Coroutine not found\"" "tstC -- Coroutine not found")	in: Undefined
 test/src/flow.l: (test 7	in: Undefined
@@ -309,7 +309,7 @@ test/src/subr.l: (test '((@C (NIL @X @X)))	goal: Undefined
 test/src/subr.l: (test '(((@I . 1)) ((@I . 2)) ((@I . 3)))	solve: Undefined
 test/src/subr.l: (test '(((@I . 3)) ((@I . 4)) ((@I . 5)) ((@I . 6)) ((@I . 7)))	solve: Undefined
 test/src/subr.l: (test '(((@I . 7)) ((@I . 5)) ((@I . 3)))	solve: Undefined
-test/src/subr.l: (test '((@X . 3)) [2]	out: Open error: No such file or directory
+test/src/subr.l: (test '((@X . 3)) [2]	out: Open error
 test/src/subr.l: (for X	tmp: Undefined
 test/src/subr.l: (test '((@A . 3) (@B . 3)) (prove (goal '(@A 3 (^ @B (-> @A 1))))))	goal: Undefined
 test/src/subr.l: (test NIL (prove (goal '(@A 3 (^ @B (-> @A 2))))))	goal: Undefined
@@ -318,13 +318,13 @@ test/src/subr.l: (test 7 (cdr (assoc '@Z (prove (goal '((^ @Z 7)))))))	goal: Und
 test/src/subr.l: (test 1 (cdr (assoc '@Z (prove (goal '((^ @Z (car '(1 . @Y)))))))))	goal: Undefined
 test/src/subr.l: (test 7 (cdr (assoc '@Z (prove (goal '((^ @Z (setq *TstU 1) 7)))))))	goal: Undefined
 test/src/subr.l: (test NIL (prove (goal '((fail))) 7))	goal: Undefined
-test/src/subr.l: (test T (out "/dev/null" (prove (goal '((member 2 (1 2)))) '(member))))	out: Open error: No such file or directory
+test/src/subr.l: (test T (out "/dev/null" (prove (goal '((member 2 (1 2)))) '(member))))	out: Open error
 test/src/subr.l: (let (N 0  *Sig1 '((inc 'N)))	goal: Undefined
 test/src/subr.l: (let (D1 NIL  D2 NIL)	goal: Undefined
-test/src/subr.l: (test T (out "/dev/null" (prove (goal '((true) (member 2 (1 2)))) '(member))))	out: Open error: No such file or directory
+test/src/subr.l: (test T (out "/dev/null" (prove (goal '((true) (member 2 (1 2)))) '(member))))	out: Open error
 test/src/subr.l: (be tstUnif (@A) (^ @ (unify '(@A))))	be: Undefined
 test/src/subr.l: (test NIL (prove (goal '((equal @A 2) (tstUnif 1)))))	goal: Undefined
-test/src/subr.l: (let D1 NIL	out: Open error: No such file or directory
+test/src/subr.l: (let D1 NIL	out: Open error
 test/src/subr.l: (let (N 0  *Sig1 '((inc 'N))  A NIL  B NIL)	call: Undefined
 test/src/big.l: (for X	tmp: Undefined
 test/src/big.l: (test -9000000000000000000 (native "@" "atoll" 'N "-9000000000000000000"))	native: Undefined
@@ -401,7 +401,7 @@ test/src/io.l: (test "Protected" (catch '("Protected") (key NIL T)))	key: Undefi
 test/src/io.l: (out (tmp "eof") (prin "\""))	tmp: Undefined
 test/src/io.l: (test "EOF Overrun" (catch '("EOF Overrun") (in (tmp "eof") (read))))	in: Undefined
 test/src/io.l: (for E '((err "/nonexistent/x") (ctl "/nonexistent/x"))	err: Undefined
-test/src/io.l: (let L (list NIL)	out: Open error: No such file or directory
+test/src/io.l: (let L (list NIL)	out: Open error
 test/src/io.l: (for X	tmp: Undefined
 test/src/io.l: (out (tmp "plio") (pr (circ 1 2)))	tmp: Undefined
 test/src/io.l: (test T (= (circ 1 2) (in (tmp "plio") (rd))))	in: Undefined
@@ -418,7 +418,7 @@ test/src/io.l: (out (tmp "prin") (prin '{A1} "x" 12))	tmp: Undefined
 test/src/io.l: (test "{A1}x12" (in (tmp "prin") (line T)))	in: Undefined
 test/src/io.l: (out (tmp "rd") (wr 1 2 3 4 5 6 7 8 9 (+ 1 9)))	tmp: Undefined
 test/src/io.l: (in (tmp "rd")	in: Undefined
-test/src/io.l: (let N 2	out: Open error: No such file or directory
+test/src/io.l: (let N 2	out: Open error
 test/src/io.l: (out (tmp "tok") (prin "a_b.c d"))	tmp: Undefined
 test/src/io.l: (test 'a_b (in (tmp "tok") (read (pack "_") (pack "."))))	in: Undefined
 test/src/io.l: (for C '("ä" "€" "😀")	pipe: Undefined
