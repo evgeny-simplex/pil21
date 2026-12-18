@@ -12,13 +12,15 @@ mkdir -p $out
 (cd src && $pil lib/llvm.l -ptr32 -quiche ../picolib/picolib.l main.l ../picolib/wasm/wasm.l -bye) > $out/base32.ll
 grep -n 'define .*@wasm' $out/base32.ll
 opt -O2 -mtriple=$arm -o $out/base.bc $out/base32.ll
-PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig make -C src lib.so.bc TARGET=$arm CPU=armv7l PIL=$pil
+sed -E 's/^int (chance|isLowc|isUppc|isLetterOrDigit|fseekOfs|fseek0|seek0|truncate0|reopenTty|readyIn|readyOut)\(/_Bool \1(/' \
+   src/lib.so.c > $out/lib.so.c
+clang --target=$arm -O3 -w -c -fPIC -Isrc -D_OS='"Linux"' -D_CPU='"armv7l"' -emit-llvm -o $out/lib.so.bc $out/lib.so.c
 make -C picolib sandbox.bc TARGET=$arm
-llvm-link $out/base.bc src/lib.so.bc picolib/sandbox.bc |
+llvm-link $out/base.bc $out/lib.so.bc picolib/sandbox.bc |
    opt -passes=internalize,globaldce -internalize-public-api-list=wasmInit,wasmEval,stoplisp -o $out/picolib.bc
 llvm-dis -o $out/arm.ll $out/picolib.bc
 sed -E -e '/^target (datalayout|triple)/d' -e 's/"target-(cpu|features)"="[^"]*"//g' -e 's/ arm_aapcs(_vfp)?cc//g' \
-   $out/arm.ll > $out/neutral.ll
+   -e 's/ range\(i[0-9]+ -?[0-9]+, -?[0-9]+\)//g' $out/arm.ll > $out/neutral.ll
 grep -oE '^declare [^@]*@[A-Za-z0-9_.]+' $out/neutral.ll | sed 's/.*@//' | sort -u | tee $out/declared
 
 wcc=(clang --target=wasm32-wasip1 --sysroot=$sysroot)
@@ -30,6 +32,7 @@ do
    esac
    llc -O2 -mtriple=wasm32-wasip1 -mattr=+exception-handling -wasm-enable-sjlj $eh -filetype=obj \
       -o $out/picolib-$v.o $out/neutral.ll || continue
+   llvm-nm $out/picolib-$v.o | grep -i bitcast || true
    for h in test run
    do
       "${wcc[@]}" -O2 -c picolib/wasm/$h.c -o $out/$h.o
