@@ -1,0 +1,172 @@
+name: wasm
+
+on:
+  push:
+    branches: [ep/picolib-wasm-spike]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain and PicoLisp on x86-64
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          sudo dpkg --add-architecture armhf
+          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+          printf '%s\n' 'Types: deb' 'URIs: http://ports.ubuntu.com/ubuntu-ports' 'Suites: noble noble-updates noble-security' \
+             'Components: main universe' 'Architectures: armhf' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' |
+             sudo tee /etc/apt/sources.list.d/armhf.sources
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm.gpg
+          echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' |
+             sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y make clang-23 llvm-23 lld-23 libreadline-dev libffi-dev pkg-config \
+             gcc-arm-linux-gnueabihf libreadline-dev:armhf libffi-dev:armhf libxxhash-dev:armhf
+          echo /usr/lib/llvm-23/bin >> "$GITHUB_PATH"
+          git worktree add --detach host
+          PATH=/usr/lib/llvm-23/bin:$PATH make -C host/src ../lib/sysdefs ../bin/picolisp
+      - name: WASI sysroot
+        run: |
+          tag=$(gh release view -R WebAssembly/wasi-sdk --json tagName -q .tagName)
+          echo "wasi-sdk $tag"
+          mkdir -p "$RUNNER_TEMP/wasi"
+          gh release download "$tag" -R WebAssembly/wasi-sdk -D "$RUNNER_TEMP/wasi" -p 'wasi-sysroot-*.tar.gz' -p 'libclang_rt.builtins-wasm32-wasi-*.tar.gz'
+          for f in "$RUNNER_TEMP"/wasi/*.tar.gz; do tar -xzf "$f" -C "$RUNNER_TEMP/wasi"; done
+          ls "$RUNNER_TEMP/wasi"
+          echo "SYSROOT=$(find "$RUNNER_TEMP/wasi" -maxdepth 1 -type d -name 'wasi-sysroot-*')" >> "$GITHUB_ENV"
+          echo "BUILTINS=$(find "$RUNNER_TEMP/wasi" -name 'libclang_rt.builtins*.a' | head -1)" >> "$GITHUB_ENV"
+          find "$RUNNER_TEMP/wasi" -name 'libsetjmp*'
+      - name: Build
+        run: bash picolib/wasm/build.sh "$PWD/host/pil" "$SYSROOT" "$BUILTINS"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: wasm
+          path: picolib/wasm/out
+
+  wasmtime:
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm
+          path: picolib/wasm/out
+      - name: Wasmtime
+        run: |
+          chmod +x picolib/wasm/out/run-native
+          gh release download -R bytecodealliance/wasmtime -D "$RUNNER_TEMP" -p 'wasmtime-v*-x86_64-linux.tar.xz'
+          tar -xJf "$RUNNER_TEMP"/wasmtime-v*-x86_64-linux.tar.xz -C "$RUNNER_TEMP"
+          echo "$(dirname "$(find "$RUNNER_TEMP" -name wasmtime -type f)")" >> "$GITHUB_PATH"
+      - name: Options
+        continue-on-error: true
+        run: |
+          wasmtime --version
+          wasmtime run --help | head -80
+          wasmtime run -W help
+          wasmtime run -C help | head -60
+      - name: Probe each module and engine
+        continue-on-error: true
+        run: |
+          out=picolib/wasm/out
+          for v in legacy exnref
+          do
+             for e in "--target pulley64" ""
+             do
+                echo "=== $v ${e:-cranelift}"
+                timeout 60 wasmtime run $e -W exceptions=y --dir . $out/run-$v.wasm '(+ 1 2)' '(catch (quote x) (throw (quote x) 7))' '(car 1)'
+                echo "exit $?"
+             done
+          done
+      - name: Probe under Pulley
+        continue-on-error: true
+        run: bash picolib/wasm/probe.sh picolib/wasm/out wasmtime run --target pulley64 -W exceptions=y,max-wasm-stack=4194304 --dir . picolib/wasm/out/run-exnref.wasm
+      - name: Metering
+        continue-on-error: true
+        run: |
+          out=picolib/wasm/out
+          echo "== fuel"
+          time timeout 300 wasmtime run --target pulley64 -W exceptions=y,fuel=2000000000 --dir . $out/run-exnref.wasm '(let N 0 (loop (inc (quote N))))'
+          echo "exit $?"
+          echo "== fuel for the bench"
+          w='(de layout (N) (make (for I N (link (list (quote row) I (cons (* I 8) (+ I 16)) (pack "w" I) (if (gt0 (% I 3)) (quote text) (quote image)))))))'
+          for f in 1000000000 10000000000 100000000000
+          do
+             timeout 300 wasmtime run --target pulley64 -W exceptions=y,fuel=$f --dir . $out/run-exnref.wasm "$w" '(let S 0 (do 2000 (inc (quote S) (length (layout 200)))) S)'
+             echo "fuel $f: exit $?"
+          done
+          echo "== memory limit 64 MiB"
+          timeout 300 wasmtime run --target pulley64 -W exceptions=y,max-memory-size=67108864 --dir . $out/run-exnref.wasm '(let L NIL (loop (push (quote L) (need 100000 0))))'
+          echo "exit $?"
+          echo "== wall-clock timeout"
+          timeout 300 wasmtime run --target pulley64 -W exceptions=y,timeout=2s --dir . $out/run-exnref.wasm '(loop)'
+          echo "exit $?"
+      - name: Suite under Pulley
+        continue-on-error: true
+        run: bash picolib/wasm/suite.sh picolib/wasm/out pulley wasmtime run --target pulley64 -W exceptions=y,max-wasm-stack=4194304 --dir . picolib/wasm/out/test-exnref.wasm
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: wasmtime-outcomes
+          path: |
+            picolib/wasm/out/outcomes-*
+            picolib/wasm/out/skip-*
+            picolib/wasm/out/diff-*
+
+  wamr:
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm
+          path: picolib/wasm/out
+      - name: WAMR classic interpreter with exception handling
+        run: |
+          chmod +x picolib/wasm/out/run-native
+          tag=$(gh release view -R bytecodealliance/wasm-micro-runtime --json tagName -q .tagName)
+          echo "WAMR $tag"
+          git clone --depth 1 --branch "$tag" https://github.com/bytecodealliance/wasm-micro-runtime "$RUNNER_TEMP/wamr"
+          grep -rn 'INSTRUCTION_METERING\|instruction' "$RUNNER_TEMP/wamr/product-mini/platforms/posix/main.c" | head -20
+          grep -n 'max-mem\|memory' "$RUNNER_TEMP/wamr/product-mini/platforms/posix/main.c" | head -20
+          cmake -S "$RUNNER_TEMP/wamr/product-mini/platforms/linux" -B "$RUNNER_TEMP/wamr-build" -DCMAKE_BUILD_TYPE=Release \
+             -DWAMR_BUILD_INTERP=1 -DWAMR_BUILD_FAST_INTERP=0 -DWAMR_BUILD_AOT=0 -DWAMR_BUILD_JIT=0 -DWAMR_BUILD_FAST_JIT=0 \
+             -DWAMR_BUILD_LIBC_WASI=1 -DWAMR_BUILD_EXCE_HANDLING=1 -DWAMR_BUILD_INSTRUCTION_METERING=1
+          cmake --build "$RUNNER_TEMP/wamr-build" -j4
+          echo "$RUNNER_TEMP/wamr-build" >> "$GITHUB_PATH"
+      - name: Options
+        continue-on-error: true
+        run: iwasm --help || true
+      - name: Probe each module
+        continue-on-error: true
+        run: |
+          for v in legacy exnref
+          do
+             echo "=== $v"
+             timeout 60 iwasm --stack-size=33554432 --dir=. picolib/wasm/out/run-$v.wasm '(+ 1 2)' '(catch (quote x) (throw (quote x) 7))' '(car 1)'
+             echo "exit $?"
+          done
+      - name: Probe
+        continue-on-error: true
+        run: bash picolib/wasm/probe.sh picolib/wasm/out iwasm --stack-size=33554432 --dir=. picolib/wasm/out/run-legacy.wasm
+      - name: Suite
+        continue-on-error: true
+        run: bash picolib/wasm/suite.sh picolib/wasm/out wamr iwasm --stack-size=33554432 --dir=. picolib/wasm/out/test-legacy.wasm
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: wamr-outcomes
+          path: |
+            picolib/wasm/out/outcomes-*
+            picolib/wasm/out/skip-*
+            picolib/wasm/out/diff-*
