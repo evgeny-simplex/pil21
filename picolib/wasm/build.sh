@@ -25,10 +25,11 @@ wcc=(clang --target=wasm32-wasip1 --sysroot=$sysroot)
 for v in legacy exnref
 do
    case $v in
-      legacy) eh=(-mllvm -wasm-use-legacy-eh=true) ;;
-      exnref) eh=(-mllvm -wasm-use-legacy-eh=false) ;;
+      legacy) eh=-wasm-use-legacy-eh=true ;;
+      exnref) eh=-wasm-use-legacy-eh=false ;;
    esac
-   "${wcc[@]}" -O2 -mexception-handling -mllvm -wasm-enable-sjlj "${eh[@]}" -c $out/neutral.ll -o $out/picolib-$v.o || continue
+   llc -O2 -mtriple=wasm32-wasip1 -mattr=+exception-handling -wasm-enable-sjlj $eh -filetype=obj \
+      -o $out/picolib-$v.o $out/neutral.ll || continue
    for h in test run
    do
       "${wcc[@]}" -O2 -c picolib/wasm/$h.c -o $out/$h.o
