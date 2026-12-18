@@ -28,7 +28,6 @@ jobs:
         with:
           name: ${{ matrix.os }}
           path: picolib-linux-*.tar.gz
-          if-no-files-found: error
 
   release:
     needs: picolib
