@@ -9,10 +9,11 @@ test/src/main.l: (unless (member *OS '("SunOS" "OpenBSD" "Cygwin" "AIX" "HP-UX" 
 test/src/main.l: (test	fork: Undefined
 test/src/main.l: (test NIL (pipe (prog (kill *Pid) (pr 7)) (rd)))	pipe: Undefined
 test/src/main.l: (test 7 (pipe (protect (kill *Pid) (pr 7)) (rd)))	pipe: Undefined
-test/src/main.l: (test (18 18)	byte: Undefined
+test/src/main.l: (test (18 18)	adr: Undefined
 test/src/main.l: (test "ABC"	native: Undefined
 test/src/main.l: (test '(7 abc)	pipe: Undefined
 test/src/main.l: (test (- (** 2 62))	buf: Undefined
+test/src/main.l: (let (X (box 7)  L (123))	adr: Undefined
 test/src/main.l: (test "PicoLisp" (sys "TEST" "PicoLisp"))	sys: Undefined
 test/src/main.l: (test "PicoLisp" (sys "TEST"))	sys: Undefined
 test/src/main.l: (let U (usec)	usec: Undefined
@@ -155,6 +156,8 @@ test/src/main.l: (when (= 1 (%@ "strtol" 'I "4294967297" 0 10))	%@: Undefined
 test/src/main.l: (test "A" (%@ "llabs" 'C (65 . N)))	%@: Undefined
 test/src/main.l: (test NIL (struct 7 NIL))	struct: Undefined
 test/src/main.l: (buf P 8 [3]	buf: Undefined
+test/src/main.l: (test 'tstAdr (adr `(adr 'tstAdr)))	adr: Undefined
+test/src/main.l: (test 'tstAdr (adr (+ 18446744073709551616 (adr 'tstAdr))))	adr: Undefined
 test/src/main.l: (test "Too many callbacks"	lisp: Undefined
 test/src/main.l: (for N 99	lisp: Undefined
 test/src/main.l: (let S (intern "tstSysProp")	sys: Undefined

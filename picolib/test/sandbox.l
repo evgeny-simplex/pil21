@@ -16,6 +16,10 @@
 (out "README")
 (out "+README")
 (fork)
+(test '("Undefined" "Undefined")
+   (list
+      (catch '("Undefined") (adr 'x))
+      (catch '("Undefined") (adr 0)) ) )
 
 (test "Stack overflow"
    (catch '(NIL)
