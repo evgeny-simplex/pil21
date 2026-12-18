@@ -20,7 +20,9 @@ llvm-link $out/base.bc $out/lib.so.bc picolib/sandbox.bc |
    opt -passes=internalize,globaldce -internalize-public-api-list=wasmInit,wasmEval,stoplisp -o $out/picolib.bc
 llvm-dis -o $out/arm.ll $out/picolib.bc
 sed -E -e '/^target (datalayout|triple)/d' -e 's/"target-(cpu|features)"="[^"]*"//g' -e 's/ arm_aapcs(_vfp)?cc//g' \
-   -e 's/ range\(i[0-9]+ -?[0-9]+, -?[0-9]+\)//g' $out/arm.ll > $out/neutral.ll
+   -e 's/ range\(i[0-9]+ -?[0-9]+, -?[0-9]+\)//g' \
+   -e 's/^(define internal [^@]*@_[A-Za-z0-9_]+\(i64[^,)]*)\)/\1, i64 %wasmFun)/' $out/arm.ll > $out/neutral.ll
+grep -c 'i64 %wasmFun)' $out/neutral.ll
 grep -oE '^declare [^@]*@[A-Za-z0-9_.]+' $out/neutral.ll | sed 's/.*@//' | sort -u | tee $out/declared
 
 wcc=(clang --target=wasm32-wasip1 --sysroot=$sysroot)

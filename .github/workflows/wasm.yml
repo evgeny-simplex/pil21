@@ -82,7 +82,7 @@ jobs:
              for e in "--target pulley64" ""
              do
                 echo "=== $v ${e:-cranelift}"
-                timeout 60 wasmtime run $e -W exceptions=y --dir . $out/run-$v.wasm '(+ 1 2)' '(catch (quote x) (throw (quote x) 7))' '(car 1)'
+                timeout 60 wasmtime run $e -W exceptions=y --dir . $out/run-$v.wasm "(+ 1 2)" "(catch 'x (throw 'x 7))" "(car 1)"
                 echo "exit $?"
              done
           done
@@ -91,24 +91,7 @@ jobs:
         run: bash picolib/wasm/probe.sh picolib/wasm/out wasmtime run --target pulley64 -W exceptions=y,max-wasm-stack=4194304 --dir . picolib/wasm/out/run-exnref.wasm
       - name: Metering
         continue-on-error: true
-        run: |
-          out=picolib/wasm/out
-          echo "== fuel"
-          time timeout 300 wasmtime run --target pulley64 -W exceptions=y,fuel=2000000000 --dir . $out/run-exnref.wasm '(let N 0 (loop (inc (quote N))))'
-          echo "exit $?"
-          echo "== fuel for the bench"
-          w='(de layout (N) (make (for I N (link (list (quote row) I (cons (* I 8) (+ I 16)) (pack "w" I) (if (gt0 (% I 3)) (quote text) (quote image)))))))'
-          for f in 1000000000 10000000000 100000000000
-          do
-             timeout 300 wasmtime run --target pulley64 -W exceptions=y,fuel=$f --dir . $out/run-exnref.wasm "$w" '(let S 0 (do 2000 (inc (quote S) (length (layout 200)))) S)'
-             echo "fuel $f: exit $?"
-          done
-          echo "== memory limit 64 MiB"
-          timeout 300 wasmtime run --target pulley64 -W exceptions=y,max-memory-size=67108864 --dir . $out/run-exnref.wasm '(let L NIL (loop (push (quote L) (need 100000 0))))'
-          echo "exit $?"
-          echo "== wall-clock timeout"
-          timeout 300 wasmtime run --target pulley64 -W exceptions=y,timeout=2s --dir . $out/run-exnref.wasm '(loop)'
-          echo "exit $?"
+        run: bash picolib/wasm/meter.sh picolib/wasm/out/run-exnref.wasm
       - name: Suite under Pulley
         continue-on-error: true
         run: bash picolib/wasm/suite.sh picolib/wasm/out pulley wasmtime run --target pulley64 -W exceptions=y,max-wasm-stack=4194304 --dir . picolib/wasm/out/test-exnref.wasm
@@ -154,7 +137,7 @@ jobs:
           for v in legacy exnref
           do
              echo "=== $v"
-             timeout 60 iwasm --stack-size=33554432 --dir=. picolib/wasm/out/run-$v.wasm '(+ 1 2)' '(catch (quote x) (throw (quote x) 7))' '(car 1)'
+             timeout 60 iwasm --stack-size=33554432 --dir=. picolib/wasm/out/run-$v.wasm "(+ 1 2)" "(catch 'x (throw 'x 7))" "(car 1)"
              echo "exit $?"
           done
       - name: Probe
