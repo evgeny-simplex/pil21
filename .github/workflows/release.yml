@@ -3,7 +3,10 @@ name: release
 on:
   push:
     tags:
-      - 'picolib-*'
+      - 'picolib-[0-9]*'
+
+permissions:
+  contents: read
 
 jobs:
   picolib:
@@ -23,7 +26,7 @@ jobs:
           make -C picolib
           picolib/test/check.sh $(clang -dumpmachine) picolib/base.ll
       - name: Archive
-        run: tar -czf picolib-linux-$(uname -m).tar.gz -C lib picolib.so -C ../picolib picolib.h
+        run: tar -czf picolib-linux-$(uname -m).tar.gz -C lib picolib.so -C ../picolib picolib.h -C .. COPYING
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.os }}
