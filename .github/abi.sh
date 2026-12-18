@@ -3,7 +3,7 @@ set -euo pipefail
 
 target=$1
 shift
-lib=$(realpath "$(dirname "$0")/../src/lib.c")
+lib=$(realpath ${ABI_C:-"$(dirname "$0")/../src/lib.c"})
 tmp=$(mktemp -d)
 export LC_ALL=C
 
@@ -50,7 +50,7 @@ sort -o "$tmp/def" "$tmp/def"
 
 {
    echo '#define _GNU_SOURCE'
-   echo "#include \"$lib\""
+   printf '#include "%s"\n' $lib
    echo '#include <pty.h>'
    echo '#include <utmp.h>'
    echo 'int main(int, char**);'
@@ -64,6 +64,10 @@ sort -o "$tmp/def" "$tmp/def"
    for i in $(seq 24)
    do
       echo "   (void*)&_Cb$i,"
+   done
+   for f in ${ABI_API-}
+   do
+      echo "   (void*)&$f,"
    done
    awk '{ print "   (void*)&" $1 "," }' "$tmp/ir"
    echo '};'
