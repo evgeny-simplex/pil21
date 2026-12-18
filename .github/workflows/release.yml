@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'picolib-*'
+
+jobs:
+  picolib:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build on Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config libxxhash-dev
+          make -C src
+      - name: picolib
+        run: |
+          make -C picolib
+          picolib/test/check.sh $(clang -dumpmachine) picolib/base.ll
+      - name: Archive
+        run: tar -czf picolib-linux-$(uname -m).tar.gz -C lib picolib.so -C ../picolib picolib.h
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: picolib-linux-*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: picolib
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum picolib-linux-*.tar.gz | tee SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes "" picolib-linux-*.tar.gz SHA256SUMS
