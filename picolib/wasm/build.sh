@@ -11,6 +11,7 @@ mkdir -p $out
 
 (cd src && $pil lib/llvm.l -ptr32 -quiche ../picolib/picolib.l main.l ../picolib/wasm/wasm.l -bye) > $out/base32.ll
 grep -n 'define .*@wasm' $out/base32.ll
+awk '/^define i1 @wasmInit/,/^}/' $out/base32.ll | grep -c 'call i64 @repl'
 opt -O2 -mtriple=$arm -o $out/base.bc $out/base32.ll
 sed -E 's/^int (chance|isLowc|isUppc|isLetterOrDigit|fseekOfs|fseek0|seek0|truncate0|reopenTty|readyIn|readyOut)\(/_Bool \1(/' \
    src/lib.so.c > $out/lib.so.c
