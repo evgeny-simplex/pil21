@@ -34,11 +34,12 @@ jobs:
           tag=$(gh release view -R WebAssembly/wasi-sdk --json tagName -q .tagName)
           echo "wasi-sdk $tag"
           mkdir -p "$RUNNER_TEMP/wasi"
-          gh release download "$tag" -R WebAssembly/wasi-sdk -D "$RUNNER_TEMP/wasi" -p 'wasi-sysroot-*.tar.gz' -p 'libclang_rt.builtins-wasm32-wasi-*.tar.gz'
+          gh release download "$tag" -R WebAssembly/wasi-sdk -D "$RUNNER_TEMP/wasi" -p 'wasi-sysroot-*.tar.gz' -p 'libclang_rt*.tar.gz'
           for f in "$RUNNER_TEMP"/wasi/*.tar.gz; do tar -xzf "$f" -C "$RUNNER_TEMP/wasi"; done
           ls "$RUNNER_TEMP/wasi"
           echo "SYSROOT=$(find "$RUNNER_TEMP/wasi" -maxdepth 1 -type d -name 'wasi-sysroot-*')" >> "$GITHUB_ENV"
-          echo "BUILTINS=$(find "$RUNNER_TEMP/wasi" -name 'libclang_rt.builtins*.a' | head -1)" >> "$GITHUB_ENV"
+          find "$RUNNER_TEMP/wasi" -name 'libclang_rt.builtins*.a'
+          echo "BUILTINS=$( (find "$RUNNER_TEMP/wasi" -name 'libclang_rt.builtins*.a' | grep 'wasip1/'; find "$RUNNER_TEMP/wasi" -name 'libclang_rt.builtins*.a') | head -1)" >> "$GITHUB_ENV"
           find "$RUNNER_TEMP/wasi" -name 'libsetjmp*'
       - name: Build
         run: bash picolib/wasm/build.sh "$PWD/host/pil" "$SYSROOT" "$BUILTINS"
