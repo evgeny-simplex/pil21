@@ -24,6 +24,13 @@ echo "exit $?"
 echo "== wall-clock timeout 2 s"
 time timeout 300 "${p[@]}" -W exceptions=y,timeout=2s $m "(loop)"
 echo "exit $?"
+for s in 4194304 67108864
+do
+   echo "== deep recursion under max-wasm-stack=$s"
+   timeout 300 "${p[@]}" -W exceptions=y,max-wasm-stack=$s $m "(catch '(NIL) (any (pack (need 1000000 \"(\"))))" "(+ 1 2)" 2>&1 |
+      grep -vE '^ +[0-9]+: +0x'
+   echo "exit $?"
+done
 echo "== bench under Cranelift, for reference"
 for i in 1 2 3
 do

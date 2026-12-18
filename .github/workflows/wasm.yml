@@ -73,27 +73,12 @@ jobs:
           wasmtime run --help | head -80
           wasmtime run -W help
           wasmtime run -C help | head -60
-      - name: Probe each module and engine
-        continue-on-error: true
-        run: |
-          out=picolib/wasm/out
-          for v in legacy exnref
-          do
-             for e in "--target pulley64" ""
-             do
-                echo "=== $v ${e:-cranelift}"
-                timeout 60 wasmtime run $e -W exceptions=y --dir . $out/run-$v.wasm "(+ 1 2)" "(catch 'x (throw 'x 7))" "(car 1)"
-                echo "exit $?"
-             done
-          done
-      - name: Probe under Pulley
-        continue-on-error: true
-        run: bash picolib/wasm/probe.sh picolib/wasm/out wasmtime run --target pulley64 -W exceptions=y,max-wasm-stack=4194304 --dir . picolib/wasm/out/run-exnref.wasm
       - name: Metering
         continue-on-error: true
         run: bash picolib/wasm/meter.sh picolib/wasm/out/run-exnref.wasm
       - name: Suite under Pulley
         continue-on-error: true
+        timeout-minutes: 20
         run: bash picolib/wasm/suite.sh picolib/wasm/out pulley wasmtime run --target pulley64 -W exceptions=y,max-wasm-stack=4194304 --dir . picolib/wasm/out/test-exnref.wasm
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -101,7 +86,8 @@ jobs:
           name: wasmtime-outcomes
           path: |
             picolib/wasm/out/outcomes-*
-            picolib/wasm/out/skip-*
+            picolib/wasm/out/suite-*/*/skip
+            picolib/wasm/out/suite-*/*/outcomes
             picolib/wasm/out/diff-*
 
   wamr:
@@ -131,20 +117,18 @@ jobs:
       - name: Options
         continue-on-error: true
         run: iwasm --help || true
-      - name: Probe each module
+      - name: Deep recursion
         continue-on-error: true
         run: |
-          for v in legacy exnref
+          for s in 33554432 268435456
           do
-             echo "=== $v"
-             timeout 60 iwasm --stack-size=33554432 --dir=. picolib/wasm/out/run-$v.wasm "(+ 1 2)" "(catch 'x (throw 'x 7))" "(car 1)"
+             echo "== deep recursion under --stack-size=$s"
+             timeout 300 iwasm --stack-size=$s --dir=. picolib/wasm/out/run-legacy.wasm "(catch '(NIL) (any (pack (need 1000000 \"(\"))))" "(+ 1 2)"
              echo "exit $?"
           done
-      - name: Probe
-        continue-on-error: true
-        run: bash picolib/wasm/probe.sh picolib/wasm/out iwasm --stack-size=33554432 --dir=. picolib/wasm/out/run-legacy.wasm
       - name: Suite
         continue-on-error: true
+        timeout-minutes: 20
         run: bash picolib/wasm/suite.sh picolib/wasm/out wamr iwasm --stack-size=33554432 --dir=. picolib/wasm/out/test-legacy.wasm
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -152,5 +136,6 @@ jobs:
           name: wamr-outcomes
           path: |
             picolib/wasm/out/outcomes-*
-            picolib/wasm/out/skip-*
+            picolib/wasm/out/suite-*/*/skip
+            picolib/wasm/out/suite-*/*/outcomes
             picolib/wasm/out/diff-*
